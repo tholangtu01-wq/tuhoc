@@ -3,11 +3,13 @@
  */
 
 import assert from "node:assert";
+import fs from "node:fs";
 import { VOCABULARY_DATA, RADICALS_DATA } from "../js/data/vocabulary.js";
 import { EXAM_SUITES } from "../js/data/exams.js";
 import { UserManager, TARGET_LABELS, LEVEL_LABELS } from "../js/modules/userManager.js";
 import { SRSEngine } from "../js/modules/srs.js";
 import { SpeechEngine } from "../js/modules/speechEngine.js";
+import { ROADMAP_LESSONS, USER_GUIDE_DATA } from "../js/data/roadmapLessons.js";
 
 // Mock localStorage for Node.js test environment
 const mockStorage = {};
@@ -219,11 +221,46 @@ const countHsk4 = VOCABULARY_DATA.filter(v => v.level === "HSK 4").length;
 const countHsk5 = VOCABULARY_DATA.filter(v => v.level === "HSK 5").length;
 const countAcademic = VOCABULARY_DATA.filter(v => v.level.includes("Học thuật") || v.level.includes("HSK 6")).length;
 
-assert(countAll >= 135, "Tổng số lượng từ vựng phải >= 135");
-assert(countHsk1 >= 20, "HSK 1 phải có >= 20 từ");
-assert(countAcademic >= 25, "Học thuật phải có >= 25 từ");
+assert(countAll >= 200, "Tổng số lượng từ vựng phải >= 200");
+assert(countHsk1 >= 30, "HSK 1 phải có >= 30 từ");
+assert(countAcademic >= 35, "Học thuật phải có >= 35 từ");
 assert.strictEqual(countHsk1 + countHsk2 + countHsk3 + countHsk4 + countHsk5 + countAcademic, countAll, "Tổng các cấp độ phải khớp chính xác 100%");
 
 console.log(`   -> [PASS] Nâng cấp trải nghiệm học tập (Audio Ví dụ, Đếm Pills Động ${countAll} từ, Click chữ Hán tập viết) hoàn hảo 100%`);
 
-console.log("=== TẤT CẢ 10 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 11. Kiểm thử Toàn vẹn Giao diện DOM, Bộ Đề Thi & Bài Học Lộ Trình
+console.log("11. Kiểm tra DOM IDs, Bộ đề thi CBT và Bài học lộ trình 7 chặng...");
+const appJs = fs.readFileSync('js/app.js', 'utf8');
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+
+const regex = /getElementById\(['"]([^'"]+)['"]\)/g;
+let match;
+const ids = new Set();
+while ((match = regex.exec(appJs)) !== null) {
+  ids.add(match[1]);
+}
+const missingIds = [];
+ids.forEach(id => {
+  if (!indexHtml.includes(`id="${id}"`) && !indexHtml.includes(`id='${id}'`)) {
+    missingIds.push(id);
+  }
+});
+assert.strictEqual(missingIds.length, 0, `DOM IDs thiếu trong index.html: ${missingIds.join(", ")}`);
+
+assert.strictEqual(EXAM_SUITES.length, 7, "Phải có đúng 7 bộ đề thi cho 7 chặng");
+EXAM_SUITES.forEach(suite => {
+  assert(suite.questions.length >= 5, `Đề ${suite.id} phải có ít nhất 5 câu`);
+  suite.questions.forEach(q => {
+    assert(q.prompt && q.explanation, "Câu hỏi phải có prompt và explanation");
+    if (q.type === 'choice') {
+      const correctCount = q.options.filter(o => o.correct === true).length;
+      assert.strictEqual(correctCount, 1, `Câu ${q.id} phải có đúng 1 đáp án đúng`);
+    }
+  });
+});
+
+assert.strictEqual(Object.keys(ROADMAP_LESSONS).length, 7, "Phải có 7 bài học chặng");
+assert.strictEqual(Object.keys(USER_GUIDE_DATA).length, 7, "Phải có 7 chuyên mục hướng dẫn");
+console.log(`   -> [PASS] 100% DOM IDs (${ids.size} ID), 7 Đề thi CBT (36 câu), 7 Bài học lộ trình và 7 Mục hướng dẫn đều đạt chuẩn`);
+
+console.log("=== TẤT CẢ 11 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

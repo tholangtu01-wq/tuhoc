@@ -549,6 +549,16 @@ class AppController {
     const categorySelect = document.getElementById("categoryFilterSelect");
     const pills = document.querySelectorAll("#vocabLevelPills .level-pill-btn");
 
+    if (categorySelect) {
+      const currentVal = categorySelect.value || "all";
+      const uniqueCats = Array.from(new Set(VOCABULARY_DATA.map(v => v.category))).sort();
+      categorySelect.innerHTML = `<option value="all">Tất cả chủ đề (${uniqueCats.length} chủ đề)</option>` +
+        uniqueCats.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+      if (uniqueCats.includes(currentVal) || currentVal === "all") {
+        categorySelect.value = currentVal;
+      }
+    }
+
     const render = () => {
       this.updateVocabPillsCount();
       const q = (searchInput?.value || "").trim().toLowerCase();

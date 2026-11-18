@@ -155,13 +155,13 @@
     <section id="tabVocab" class="tab-pane" role="tabpanel">
       <!-- BỘ LỌC CẤP ĐỘ NHANH (QUICK HSK LEVEL PILLS) -->
       <div class="level-pills-bar" id="vocabLevelPills">
-        <button type="button" class="level-pill-btn active" data-level="all">Tất Cả (<span id="countPillAll">135</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk1">HSK 1 (<span id="countPillHsk1">21</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk2">HSK 2 (<span id="countPillHsk2">21</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk3">HSK 3 (<span id="countPillHsk3">20</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk4">HSK 4 (<span id="countPillHsk4">22</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk5">HSK 5 (<span id="countPillHsk5">25</span>)</button>
-        <button type="button" class="level-pill-btn" data-level="academic">Học Thuật (<span id="countPillAcademic">26</span>)</button>
+        <button type="button" class="level-pill-btn active" data-level="all">Tất Cả (<span id="countPillAll">205</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk1">HSK 1 (<span id="countPillHsk1">32</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk2">HSK 2 (<span id="countPillHsk2">32</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk3">HSK 3 (<span id="countPillHsk3">32</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk4">HSK 4 (<span id="countPillHsk4">34</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk5">HSK 5 (<span id="countPillHsk5">37</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="academic">Học Thuật (<span id="countPillAcademic">38</span>)</button>
         <button type="button" class="level-pill-btn" data-level="notebook">⭐ Sổ Tay (<span id="countPillNotebook">0</span>)</button>
       </div>
 
@@ -914,13 +914,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v9"></script>
+  <script type="module" src="js/app.js?v=20261119v10"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v9').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v10').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {
