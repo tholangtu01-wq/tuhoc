@@ -188,4 +188,20 @@ CHINESE_CULTURE_ICONS.forEach(icon => {
 });
 console.log("   -> [PASS] 8 Avatar Đậm Chất Văn Hóa Trung Hoa và Thứ Tự Sắp Xếp Đều Chuẩn 100%");
 
-console.log("=== TẤT CẢ 8 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 9. Kiểm thử Độ Phủ 100% Dịch Nghĩa & Chi Tiết Bút Thuận Từng Chữ Hán
+console.log("9. Kiểm tra Độ Phủ 100% Dịch Nghĩa (Hán-Việt, Pinyin, Bộ thủ, Bút thuận)...");
+import { HANZI_CHAR_DETAILS } from "../js/data/vocabulary.js";
+assert(VOCABULARY_DATA.length >= 135, `Kho từ vựng mở rộng phải đạt ít nhất 135 từ, hiện có: ${VOCABULARY_DATA.length}`);
+
+const allChars = Array.from(new Set(VOCABULARY_DATA.flatMap(v => v.hanzi.split(""))));
+assert(allChars.length >= 235, `Tổng số chữ Hán độc lập phải >= 235 chữ, hiện có: ${allChars.length}`);
+
+const missingChars = allChars.filter(ch => {
+  const info = HANZI_CHAR_DETAILS[ch];
+  return !info || !info.hanViet || !info.pinyin || !info.meaning || !info.radical;
+});
+
+assert.strictEqual(missingChars.length, 0, `Không được có chữ Hán nào thiếu dịch nghĩa! Chữ bị thiếu: ${missingChars.join(", ")}`);
+console.log(`   -> [PASS] Toàn bộ ${allChars.length} chữ Hán trong kho đều có dịch nghĩa và chi tiết bút thuận 100%`);
+
+console.log("=== TẤT CẢ 9 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

@@ -1,6 +1,7 @@
 /**
  * tiengtrungdema — Kho Du Lieu Tu Vung & Bo Thu Chuan Hanzii
  * Phan bo chi tiet theo HSK 1, HSK 2, HSK 3, HSK 4, HSK 5, HSK 6 & Tu Vung Hoc Thuat Chuyen Sau
+ * Cung cap 100% Phien am, Han Viet, Bo thu va Thu vien But thuan cho tung ky tu
  */
 
 export const VOCABULARY_DATA = [
@@ -210,7 +211,161 @@ export const VOCABULARY_DATA = [
     exampleVi: "Khi học tập trong thư viện xin mọi người nói khẽ."
   },
 
-  // ============================== HSK 2 (NỀN TẢNG - 12 TỪ) ==============================
+    {
+    id: "hsk1-013",
+    hanzi: "你好",
+    traditional: "你好",
+    pinyin: "nǐhǎo",
+    hanViet: "Nhĩ Hảo",
+    meaning: "Xin chào! Lời chào hỏi thông dụng và lịch sự nhất trong tiếng Trung.",
+    partOfSpeech: "Khẩu ngữ / Cảm thán",
+    level: "HSK 1",
+    category: "Giao tiếp căn bản",
+    radical: "亻(Nhân) & 女 (Nữ)",
+    strokeCount: 13,
+    etymology: "你 (người đối diện) + 好 (người phụ nữ ôm con, tượng trưng cho sự tốt lành).",
+    exampleZh: "你好！很高兴认识你。",
+    examplePinyin: "Nǐ hǎo! Hěn gāoxìng rènshi nǐ.",
+    exampleVi: "Xin chào! Rất vui được làm quen với bạn."
+  },
+  {
+    id: "hsk1-014",
+    hanzi: "学生",
+    traditional: "學生",
+    pinyin: "xuéshēng",
+    hanViet: "Học Sinh",
+    meaning: "Học sinh, sinh viên, người đang học tập.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 1",
+    category: "Giáo dục & Đời sống",
+    radical: "子 (Tử) & 生 (Sinh)",
+    strokeCount: 13,
+    etymology: "学 (học tập) + 生 (mầm cây mới mọc, người trẻ tuổi).",
+    exampleZh: "我们学校有很多外国留学生。",
+    examplePinyin: "Wǒmen xuéxiào yǒu hěnduō wàiguó liúxuéshēng.",
+    exampleVi: "Trường chúng tôi có rất nhiều lưu học sinh nước ngoài."
+  },
+  {
+    id: "hsk1-015",
+    hanzi: "吃饭",
+    traditional: "吃飯",
+    pinyin: "chīfàn",
+    hanViet: "Ngật Phạn",
+    meaning: "Ăn cơm, dùng bữa.",
+    partOfSpeech: "Động từ",
+    level: "HSK 1",
+    category: "Ẩm thực & Đời sống",
+    radical: "口 (Khẩu) & 饣(Thực)",
+    strokeCount: 13,
+    etymology: "吃 (dùng miệng ăn) + 饭 (bữa cơm chín dẻo).",
+    exampleZh: "我们一起去食堂吃饭吧。",
+    examplePinyin: "Wǒmen yīqǐ qù shítáng chīfàn ba.",
+    exampleVi: "Chúng mình cùng đến nhà ăn dùng bữa nhé."
+  },
+  {
+    id: "hsk1-016",
+    hanzi: "喝水",
+    traditional: "喝水",
+    pinyin: "hēshuǐ",
+    hanViet: "Hát Thủy",
+    meaning: "Uống nước, nạp nước cho cơ thể.",
+    partOfSpeech: "Cụm động từ",
+    level: "HSK 1",
+    category: "Sức khỏe & Sinh hoạt",
+    radical: "口 (Khẩu) & 水 (Thủy)",
+    strokeCount: 16,
+    etymology: "喝 (mở miệng nuốt nước) + 水 (dòng nước chảy).",
+    exampleZh: "运动后要多喝温水。",
+    examplePinyin: "Yùndòng hòu yào duō hē wēnshuǐ.",
+    exampleVi: "Sau khi vận động nên uống nhiều nước ấm."
+  },
+  {
+    id: "hsk1-017",
+    hanzi: "苹果",
+    traditional: "蘋果",
+    pinyin: "píngguǒ",
+    hanViet: "Bình Quả",
+    meaning: "Quả táo tây.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 1",
+    category: "Ẩm thực & Trái cây",
+    radical: "艹 (Thảo) & 木 (Mộc)",
+    strokeCount: 16,
+    etymology: "苹 (loài cỏ thơm bình) + 果 (trái cây ngọt ngào).",
+    exampleZh: "这个红苹果又甜又脆。",
+    examplePinyin: "Zhège hóng píngguǒ yòu tián yòu cuì.",
+    exampleVi: "Quả táo đỏ này vừa ngọt lại vừa giòn."
+  },
+  {
+    id: "hsk1-018",
+    hanzi: "明天",
+    traditional: "明天",
+    pinyin: "míngtiān",
+    hanViet: "Minh Thiên",
+    meaning: "Ngày mai, tương lai gần.",
+    partOfSpeech: "Danh từ chỉ thời gian",
+    level: "HSK 1",
+    category: "Thời gian",
+    radical: "日 (Nhật) & 大 (Đại)",
+    strokeCount: 12,
+    etymology: "明 (mặt trời và mặt trăng soi sáng) + 天 (bầu trời một ngày mới).",
+    exampleZh: "明天上午我们有汉语听力考试。",
+    examplePinyin: "Míngtiān shàngwǔ wǒmen yǒu hànyǔ tīnglì kǎoshì.",
+    exampleVi: "Sáng mai chúng tôi có bài thi nghe tiếng Trung."
+  },
+  {
+    id: "hsk1-019",
+    hanzi: "昨天",
+    traditional: "昨天",
+    pinyin: "zuótiān",
+    hanViet: "Tạc Thiên",
+    meaning: "Ngày hôm qua, ngày vừa trôi qua.",
+    partOfSpeech: "Danh từ chỉ thời gian",
+    level: "HSK 1",
+    category: "Thời gian",
+    radical: "日 (Nhật) & 大 (Đại)",
+    strokeCount: 13,
+    etymology: "昨 (mặt trời ngày đã qua) + 天 (bầu trời).",
+    exampleZh: "昨天我们在图书馆自习了一整天。",
+    examplePinyin: "Zuótiān wǒmen zài túshūguǎn zìxí le yī zhěng tiān.",
+    exampleVi: "Hôm qua chúng tôi đã tự học ở thư viện cả một ngày."
+  },
+  {
+    id: "hsk1-020",
+    hanzi: "汉语",
+    traditional: "漢語",
+    pinyin: "hànyǔ",
+    hanViet: "Hán Ngữ",
+    meaning: "Tiếng Hán, tiếng Trung Quốc hiện đại.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 1",
+    category: "Ngôn ngữ & Văn hóa",
+    radical: "氵(Thủy) & 讠(Ngôn)",
+    strokeCount: 14,
+    etymology: "汉 (dân tộc Hán, sông Hán Thủy) + 语 (lời nói ngôn ngữ).",
+    exampleZh: "学好汉语为我打开了通向世界的大门。",
+    examplePinyin: "Xuéhǎo hànyǔ wèi wǒ dǎkāi le tōngxiàng shìjiè de dàmén.",
+    exampleVi: "Học tốt tiếng Trung đã mở ra cho tôi cánh cửa đến với thế giới."
+  },
+  {
+    id: "hsk1-021",
+    hanzi: "名字",
+    traditional: "名字",
+    pinyin: "míngzi",
+    hanViet: "Danh Tự",
+    meaning: "Tên họ, tên gọi của người hoặc vật.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 1",
+    category: "Xưng hô & Giao tiếp",
+    radical: "口 (Khẩu) & 宀 (Miên)",
+    strokeCount: 12,
+    etymology: "名 (gọi tên khi trời tối) + 字 (chữ viết định danh).",
+    exampleZh: "请问您的中文名字怎么写？",
+    examplePinyin: "Qǐngwèn nín de zhōngwén míngzi zěnme xiě?",
+    exampleVi: "Xin hỏi tên tiếng Trung của bạn viết như thế nào?"
+  },
+
+// ============================== HSK 2 (NỀN TẢNG - 12 TỪ) ==============================
   {
     id: "hsk2-001",
     hanzi: "准备",
@@ -416,7 +571,161 @@ export const VOCABULARY_DATA = [
     exampleVi: "Toàn thể thầy trò nhà trường nhiệt liệt chào đón các tân du học sinh."
   },
 
-  // ============================== HSK 3 (TRUNG CẤP CƠ SỞ - 12 TỪ) ==============================
+    {
+    id: "hsk2-013",
+    hanzi: "早上",
+    traditional: "早上",
+    pinyin: "zǎoshang",
+    hanViet: "Tảo Thượng",
+    meaning: "Buổi sáng sớm, ban mai.",
+    partOfSpeech: "Danh từ chỉ thời gian",
+    level: "HSK 2",
+    category: "Thời gian & Đời sống",
+    radical: "日 (Nhật) & 一 (Nhất)",
+    strokeCount: 9,
+    etymology: "早 (mặt trời mọc sớm) + 上 (phía trên).",
+    exampleZh: "早上空气非常清新，适合晨练。",
+    examplePinyin: "Zǎoshang kōngqì fēicháng qīngxīn, shìhé chénliàn.",
+    exampleVi: "Buổi sáng không khí rất trong lành, thích hợp tập thể dục."
+  },
+  {
+    id: "hsk2-014",
+    hanzi: "晚上",
+    traditional: "晚上",
+    pinyin: "wǎnshang",
+    hanViet: "Vãn Thượng",
+    meaning: "Buổi tối, ban đêm.",
+    partOfSpeech: "Danh từ chỉ thời gian",
+    level: "HSK 2",
+    category: "Thời gian & Đời sống",
+    radical: "日 (Nhật) & 一 (Nhất)",
+    strokeCount: 14,
+    etymology: "晚 (mặt trời lặn muộn) + 上 (thời gian tới).",
+    exampleZh: "晚上我和朋友约好去听音乐会。",
+    examplePinyin: "Wǎnshang wǒ hé péngyou yuēhǎo qù tīng yīnyuèhuì.",
+    exampleVi: "Buổi tối tôi đã hẹn với bạn đi nghe hòa nhạc."
+  },
+  {
+    id: "hsk2-015",
+    hanzi: "跑步",
+    traditional: "跑步",
+    pinyin: "pǎobù",
+    hanViet: "Bào Bộ",
+    meaning: "Chạy bộ, môn thể thao rèn luyện sức bền.",
+    partOfSpeech: "Động từ",
+    level: "HSK 2",
+    category: "Thể thao & Sức khỏe",
+    radical: "足 (Túc) & 止 (Chỉ)",
+    strokeCount: 19,
+    etymology: "跑 (chân bước chạy nhanh) + 步 (bước chân đều đặn).",
+    exampleZh: "坚持每天跑步可以增强心肺功能。",
+    examplePinyin: "Jiānchí měitiān pǎobù kěyǐ zēngqiáng xīnfèi gōngnéng.",
+    exampleVi: "Kiên trì chạy bộ mỗi ngày có thể tăng cường chức năng tim phổi."
+  },
+  {
+    id: "hsk2-016",
+    hanzi: "身体",
+    traditional: "身體",
+    pinyin: "shēntǐ",
+    hanViet: "Thân Thể",
+    meaning: "Cơ thể, thân thể, sức khỏe con người.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 2",
+    category: "Sức khỏe & Con người",
+    radical: "身 (Thân) & 亻(Nhân)",
+    strokeCount: 14,
+    etymology: "身 (thân mình hoàn chỉnh) + 体 (thể phách tứ chi).",
+    exampleZh: "祝您身体健康，工作顺利！",
+    examplePinyin: "Zhù nín shēntǐ jiànkāng, gōngzuò shùnlì!",
+    exampleVi: "Chúc bạn dồi dào sức khỏe, công việc thuận lợi!"
+  },
+  {
+    id: "hsk2-017",
+    hanzi: "生病",
+    traditional: "生病",
+    pinyin: "shēngbìng",
+    hanViet: "Sinh Bệnh",
+    meaning: "Bị ốm, mắc bệnh.",
+    partOfSpeech: "Động từ",
+    level: "HSK 2",
+    category: "Y tế & Sức khỏe",
+    radical: "生 (Sinh) & 疒(Nạch)",
+    strokeCount: 15,
+    etymology: "生 (nảy sinh ra) + 病 (tật bệnh nằm trên giường bệnh).",
+    exampleZh: "天气转凉了，大家要注意保暖别生病。",
+    examplePinyin: "Tiānqì zhuǎn liáng le, dàjiā yào zhùyì bǎonuǎn bié shēngbìng.",
+    exampleVi: "Thời tiết chuyển lạnh rồi, mọi người chú ý giữ ấm đừng để bị ốm nhé."
+  },
+  {
+    id: "hsk2-018",
+    hanzi: "晴天",
+    traditional: "晴天",
+    pinyin: "qíngtiān",
+    hanViet: "Tình Thiên",
+    meaning: "Ngày nắng ráo, trời trong xanh không mưa.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 2",
+    category: "Thời tiết & Tự nhiên",
+    radical: "日 (Nhật) & 大 (Đại)",
+    strokeCount: 16,
+    etymology: "晴 (mặt trời chiếu sáng bầu trời xanh) + 天 (trời).",
+    exampleZh: "今天是难得的晴天，适合去郊游。",
+    examplePinyin: "Jīntiān shì nándé de qíngtiān, shìhé qù jiāoyóu.",
+    exampleVi: "Hôm nay là một ngày nắng hiếm có, rất thích hợp đi dã ngoại."
+  },
+  {
+    id: "hsk2-019",
+    hanzi: "车站",
+    traditional: "車站",
+    pinyin: "chēzhàn",
+    hanViet: "Xa Trạm",
+    meaning: "Bến xe, trạm dừng xe buýt hoặc tàu hỏa.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 2",
+    category: "Giao thông & Đời sống",
+    radical: "车 (Xa) & 立 (Lập)",
+    strokeCount: 14,
+    etymology: "车 (xe cộ) + 站 (nơi xe đứng dừng chân).",
+    exampleZh: "我们在高铁车站等您。",
+    examplePinyin: "Wǒmen zài gāotiě chēzhàn děng nín.",
+    exampleVi: "Chúng tôi đợi bạn ở ga tàu cao tốc."
+  },
+  {
+    id: "hsk2-020",
+    hanzi: "机场",
+    traditional: "機場",
+    pinyin: "jīchǎng",
+    hanViet: "Cơ Trường",
+    meaning: "Sân bay, cảng hàng không.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 2",
+    category: "Giao thông & Du lịch",
+    radical: "木 (Mộc) & 土 (Thổ)",
+    strokeCount: 12,
+    etymology: "机 (phi cơ máy bay) + 场 (bãi đất rộng bằng phẳng).",
+    exampleZh: "从市区乘地铁直达国际机场只需半小时。",
+    examplePinyin: "Cóng shìqū chéng dìtiě zhídá guójì jīchǎng zhǐ xū bàn xiǎoshí.",
+    exampleVi: "Từ trung tâm thành phố đi tàu điện ngầm đến thẳng sân bay quốc tế chỉ mất nửa tiếng."
+  },
+  {
+    id: "hsk2-021",
+    hanzi: "买东西",
+    traditional: "買東西",
+    pinyin: "mǎi dōngxi",
+    hanViet: "Mãi Đông Tây",
+    meaning: "Mua sắm đồ đạc, đi chợ siêu thị.",
+    partOfSpeech: "Cụm động từ",
+    level: "HSK 2",
+    category: "Mua sắm & Tiêu dùng",
+    radical: "乙 (Ất) & 一 (Nhất)",
+    strokeCount: 17,
+    etymology: "买 (dùng tiền mua) + 东西 (đồ đạc bốn phương gom lại).",
+    exampleZh: "周末我常去大型超市买生活用品。",
+    examplePinyin: "Zhōumò wǒ cháng qù dàxíng chāoshì mǎi shēnghuó yòngpǐn.",
+    exampleVi: "Cuối tuần tôi thường đến siêu thị lớn để mua đồ dùng sinh hoạt."
+  },
+
+// ============================== HSK 3 (TRUNG CẤP CƠ SỞ - 12 TỪ) ==============================
   {
     id: "hsk3-001",
     hanzi: "提高",
@@ -622,7 +931,144 @@ export const VOCABULARY_DATA = [
     exampleVi: "Thực nghiệm này nghiên cứu mối quan hệ nhân quả giữa nhiệt độ và tốc độ phản ứng hóa học."
   },
 
-  // ============================== HSK 4 (TRUNG CẤP NÂNG CAO - 14 TỪ) ==============================
+    {
+    id: "hsk3-013",
+    hanzi: "打算",
+    traditional: "打算",
+    pinyin: "dǎsuàn",
+    hanViet: "Đả Toán",
+    meaning: "Dự định, tính toán kế hoạch sắp tới.",
+    partOfSpeech: "Động từ / Danh từ",
+    level: "HSK 3",
+    category: "Kế hoạch & Dự định",
+    radical: "扌(Thủ) & 竹 (Trúc)",
+    strokeCount: 19,
+    etymology: "打 (khởi sự thực hiện) + 算 (dùng bàn tính tính toán kế hoạch).",
+    exampleZh: "你毕业以后有什么发展打算？",
+    examplePinyin: "Nǐ bìyè yǐhòu yǒu shénme fāzhǎn dǎsuàn?",
+    exampleVi: "Sau khi tốt nghiệp bạn có dự định phát triển thế nào?"
+  },
+  {
+    id: "hsk3-014",
+    hanzi: "习惯",
+    traditional: "習慣",
+    pinyin: "xíguàn",
+    hanViet: "Tập Quán",
+    meaning: "Thói quen, tập quán; quen với môi trường mới.",
+    partOfSpeech: "Danh từ / Động từ",
+    level: "HSK 3",
+    category: "Tâm lý & Hành vi",
+    radical: "习 (Tập) & 忄(Tâm)",
+    strokeCount: 14,
+    etymology: "习 (luyện tập thường xuyên) + 惯 (tâm quen thuộc nếp sống).",
+    exampleZh: "养成良好的学习习惯将让你终身受益。",
+    examplePinyin: "Yǎngchéng liánghǎo de xuéxí xíguàn jiāng ràng nǐ zhōngshēn shòuyì.",
+    exampleVi: "Rèn luyện thói quen học tập tốt sẽ giúp bạn hưởng lợi cả đời."
+  },
+  {
+    id: "hsk3-015",
+    hanzi: "认真",
+    traditional: "認真",
+    pinyin: "rènzhēn",
+    hanViet: "Nhận Chân",
+    meaning: "Chăm chỉ, nghiêm túc, cẩn trọng.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 3",
+    category: "Phẩm chất & Thái độ",
+    radical: "讠(Ngôn) & 目 (Mục)",
+    strokeCount: 14,
+    etymology: "认 (nhận rõ chân tướng) + 真 (chân thật không dối trá).",
+    exampleZh: "他做实验的态度极其严谨认真。",
+    examplePinyin: "Tā zuò shíyàn de tàidu jíqí yánjǐn rènzhēn.",
+    exampleVi: "Thái độ làm thí nghiệm của anh ấy vô cùng nghiêm cẩn và nghiêm túc."
+  },
+  {
+    id: "hsk3-016",
+    hanzi: "热情",
+    traditional: "熱情",
+    pinyin: "rèqíng",
+    hanViet: "Nhiệt Tình",
+    meaning: "Nhiệt tình, niềm nở, đầy nhiệt huyết.",
+    partOfSpeech: "Tính từ / Danh từ",
+    level: "HSK 3",
+    category: "Cảm xúc & Giao tiếp",
+    radical: "灬 (Hỏa) & 忄(Tâm)",
+    strokeCount: 21,
+    etymology: "热 (ngọn lửa nóng bỏng) + 情 (tình cảm chân thành).",
+    exampleZh: "当地市民热情地为游客指引路线。",
+    examplePinyin: "Dāngdì shìmín rèqíng de wèi yóukè zhǐyǐn lùxiàn.",
+    exampleVi: "Người dân địa phương nhiệt tình chỉ đường cho du khách."
+  },
+  {
+    id: "hsk3-017",
+    hanzi: "经常",
+    traditional: "經常",
+    pinyin: "jīngcháng",
+    hanViet: "Kinh Thường",
+    meaning: "Thường xuyên, lặp đi lặp lại thành quy luật.",
+    partOfSpeech: "Phó từ",
+    level: "HSK 3",
+    category: "Tần suất",
+    radical: "纟(Mịch) & 巾 (Cân)",
+    strokeCount: 19,
+    etymology: "经 (sợi tơ dọc theo trục) + 常 (quy tắc thường lệ).",
+    exampleZh: "学术研究需要经常查阅最新前沿文献。",
+    examplePinyin: "Xuéshù yánjiū xūyào jīngcháng cháyuè zuìxīn qiányán wénxiàn.",
+    exampleVi: "Nghiên cứu học thuật cần thường xuyên tra cứu tài liệu tiên phong mới nhất."
+  },
+  {
+    id: "hsk3-018",
+    hanzi: "相信",
+    traditional: "相信",
+    pinyin: "xiāngxìn",
+    hanViet: "Tương Tín",
+    meaning: "Tin tưởng, tín nhiệm, tin là có thực.",
+    partOfSpeech: "Động từ",
+    level: "HSK 3",
+    category: "Tâm lý & Nhận thức",
+    radical: "目 (Mục) & 亻(Nhân)",
+    strokeCount: 18,
+    etymology: "相 (nhìn nhau thấu suốt) + 信 (lời nói người thật thà).",
+    exampleZh: "我相信只要持之以恒，就一定能取得成功。",
+    examplePinyin: "Wǒ xiāngxìn zhǐyào chízhīyǐhéng, jiù yīdìng néng qǔdé chénggōng.",
+    exampleVi: "Tôi tin rằng chỉ cần kiên trì bền bỉ thì nhất định sẽ đạt được thành công."
+  },
+  {
+    id: "hsk3-019",
+    hanzi: "照顾",
+    traditional: "照顧",
+    pinyin: "zhàogù",
+    hanViet: "Chiếu Cố",
+    meaning: "Chăm sóc, chăm nom, để tâm chu đáo.",
+    partOfSpeech: "Động từ",
+    level: "HSK 3",
+    category: "Tình cảm & Đời sống",
+    radical: "灬 (Hỏa) & 页(Hiệt)",
+    strokeCount: 23,
+    etymology: "照 (chiếu ánh sáng trông nom) + 顾 (quay đầu nhìn ngó chăm sóc).",
+    exampleZh: "在异国他乡留学要学会好好照顾自己。",
+    examplePinyin: "Zài yìguó tāxiāng liúxué yào xuéhuì hǎohǎo zhàogù zìjǐ.",
+    exampleVi: "Đi du học nơi xứ người cần học cách tự chăm sóc tốt cho bản thân."
+  },
+  {
+    id: "hsk3-020",
+    hanzi: "努力",
+    traditional: "努力",
+    pinyin: "nǔlì",
+    hanViet: "Nỗ Lực",
+    meaning: "Cố gắng, nỗ lực hết mình.",
+    partOfSpeech: "Động từ / Tính từ",
+    level: "HSK 3",
+    category: "Phẩm chất & Hành vi",
+    radical: "力 (Lực) & 力 (Lực)",
+    strokeCount: 9,
+    etymology: "努 (dồn sức) + 力 (sức mạnh cơ bắp).",
+    exampleZh: "一份耕耘一份收获，越努力越幸运。",
+    examplePinyin: "Yī fèn gēngyún yī fèn shōuhuò, yuè nǔlì yuè xìngyùn.",
+    exampleVi: "Một phần cày bừa một phần thu hoạch, càng nỗ lực càng may mắn."
+  },
+
+// ============================== HSK 4 (TRUNG CẤP NÂNG CAO - 14 TỪ) ==============================
   {
     id: "hsk4-001",
     hanzi: "研究",
@@ -862,7 +1308,144 @@ export const VOCABULARY_DATA = [
     exampleVi: "Các học viên cao học đang cẩn thận chỉnh lý các số liệu sơ cấp của cuộc khảo sát câu hỏi."
   },
 
-  // ============================== HSK 5 (CAO CẤP & VĂN BẢN HỌC THUẬT - 18 TỪ) ==============================
+    {
+    id: "hsk4-015",
+    hanzi: "流行",
+    traditional: "流行",
+    pinyin: "liúxíng",
+    hanViet: "Lưu Hành",
+    meaning: "Thịnh hành, lan tỏa phổ biến, mốt thời thượng.",
+    partOfSpeech: "Tính từ / Động từ",
+    level: "HSK 4",
+    category: "Xã hội & Xu hướng",
+    radical: "氵(Thủy) & 行 (Hành)",
+    strokeCount: 16,
+    etymology: "流 (chảy xiết lan rộng) + 行 (đi khắp mọi nơi).",
+    exampleZh: "人工智能技术正在各行各业迅速流行与普及。",
+    examplePinyin: "Réngōng zhìnéng jìshù zhèngzài gèháng gèyè xùnsù liúxíng yǔ pǔjí.",
+    exampleVi: "Công nghệ trí tuệ nhân tạo đang nhanh chóng thịnh hành và phổ cập trong mọi ngành nghề."
+  },
+  {
+    id: "hsk4-016",
+    hanzi: "积累",
+    traditional: "積累",
+    pinyin: "jīlěi",
+    hanViet: "Tích Lũy",
+    meaning: "Tích lũy vốn liếng, kinh nghiệm, tri thức theo năm tháng.",
+    partOfSpeech: "Động từ / Danh từ",
+    level: "HSK 4",
+    category: "Học tập & Sự nghiệp",
+    radical: "禾 (Hòa) & 糸 (Mịch)",
+    strokeCount: 21,
+    etymology: "积 (lúa thóc tích dần) + 累 (chồng chất đống cao).",
+    exampleZh: "学术能力的提升依赖于长期的知识积累。",
+    examplePinyin: "Xuéshù nénglì de tíshēng yīlài yú chángqī de zhīshi jīlěi.",
+    exampleVi: "Sự nâng cao năng lực học thuật phụ thuộc vào quá trình tích lũy tri thức lâu dài."
+  },
+  {
+    id: "hsk4-017",
+    hanzi: "态度",
+    traditional: "態度",
+    pinyin: "tàidu",
+    hanViet: "Thái Độ",
+    meaning: "Thái độ, cách nhìn nhận và ứng xử đối với sự việc.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 4",
+    category: "Tâm lý & Ứng xử",
+    radical: "心 (Tâm) & 广 (Quảng)",
+    strokeCount: 17,
+    etymology: "态 (dáng vẻ trong lòng) + 度 (mức độ đo lường).",
+    exampleZh: "端正的学习态度是取得优异成绩的前提。",
+    examplePinyin: "Duānzhèng de xuéxí tàidu shì qǔdé yōuyì chéngjì de qiántí.",
+    exampleVi: "Thái độ học tập đúng đắn là tiền đề để đạt được thành tích xuất sắc."
+  },
+  {
+    id: "hsk4-018",
+    hanzi: "严格",
+    traditional: "嚴格",
+    pinyin: "yángé",
+    hanViet: "Nghiêm Cách",
+    meaning: "Nghiêm khắc, chặt chẽ, chuẩn mực cao.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 4",
+    category: "Tiêu chuẩn & Quản lý",
+    radical: "一 (Nhất) & 木 (Mộc)",
+    strokeCount: 17,
+    etymology: "严 (nghiêm cẩn không lơi lỏng) + 格 (khung khổ quy cách).",
+    exampleZh: "该项科研成果经过了同行专家的严格评审。",
+    examplePinyin: "Gāi xiàng kēyán chéngguǒ jīngguò le tóngháng zhuānjiā de yángé píngshěn.",
+    exampleVi: "Thành quả nghiên cứu này đã trải qua sự bình duyệt nghiêm ngặt của các chuyên gia đồng ngành."
+  },
+  {
+    id: "hsk4-019",
+    hanzi: "诚实",
+    traditional: "誠實",
+    pinyin: "chéngshí",
+    hanViet: "Thành Thực",
+    meaning: "Trung thực, chân thật, không gian dối.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 4",
+    category: "Đạo đức & Phẩm hạnh",
+    radical: "讠(Ngôn) & 宀 (Miên)",
+    strokeCount: 16,
+    etymology: "诚 (lời nói chân thành) + 实 (sự thật không dối lừa).",
+    exampleZh: "诚实守信是立身处世的核心准则。",
+    examplePinyin: "Chéngshí shǒuxìn shì lìshēn chǔshì de héxīn zhǔnzé.",
+    exampleVi: "Trung thực giữ chữ tín là chuẩn tắc cốt lõi để lập thân xử thế."
+  },
+  {
+    id: "hsk4-020",
+    hanzi: "顺利",
+    traditional: "順利",
+    pinyin: "shùnlì",
+    hanViet: "Thuận Lợi",
+    meaning: "Suôn sẻ, thuận buồm xuôi gió, không gặp trở ngại.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 4",
+    category: "Tiến trình & Sự nghiệp",
+    radical: "页(Hiệt) & 刂(Đao)",
+    strokeCount: 16,
+    etymology: "顺 (thuận theo dòng chảy) + 利 (sắc bén thông suốt).",
+    exampleZh: "祝贺你的论文顺利通过盲审与答辩！",
+    examplePinyin: "Zhùhè nǐ de lùnwén shùnlì tōngguò mángshěn yǔ dábbiàn!",
+    exampleVi: "Chúc mừng luận văn của bạn thuận lợi vượt qua vòng thẩm định kín và bảo vệ!"
+  },
+  {
+    id: "hsk4-021",
+    hanzi: "关键",
+    traditional: "關鍵",
+    pinyin: "guānjiàn",
+    hanViet: "Quan Kiện",
+    meaning: "Mấu chốt, then chốt, quyết định sự thành bại.",
+    partOfSpeech: "Danh từ / Tính từ",
+    level: "HSK 4",
+    category: "Logic & Nhận định",
+    radical: "丷 (Bát) & 钅(Kim)",
+    strokeCount: 19,
+    etymology: "关 (cửa ải cốt yếu) + 键 (then chốt cài cửa).",
+    exampleZh: "找到问题的关键核心才能对症下药。",
+    examplePinyin: "Zhǎodào wèntí de guānjiàn héxīn cái néng duìzhèngxiàyào.",
+    exampleVi: "Tìm ra then chốt mấu chốt của vấn đề mới có thể giải quyết đúng trọng tâm."
+  },
+  {
+    id: "hsk4-022",
+    hanzi: "尽管",
+    traditional: "儘管",
+    pinyin: "jǐnguǎn",
+    hanViet: "Tẫn Quản",
+    meaning: "Cho dù, dẫu rằng; cứ việc, thoải mái.",
+    partOfSpeech: "Liên từ / Phó từ",
+    level: "HSK 4",
+    category: "Liên từ logic",
+    radical: "尸 (Thi) & 竹 (Trúc)",
+    strokeCount: 20,
+    etymology: "尽 (dốc hết khả năng) + 管 (quản lý mặc dù).",
+    exampleZh: "尽管科研之路充满挑战，但他从未言弃。",
+    examplePinyin: "Jǐnguǎn kēyán zhī lù chōngmǎn tiǎozhàn, dàn tā cóngwèi yánqì.",
+    exampleVi: "Dẫu rằng con đường nghiên cứu đầy rẫy thử thách, nhưng anh ấy chưa từng từ bỏ."
+  },
+
+// ============================== HSK 5 (CAO CẤP & VĂN BẢN HỌC THUẬT - 18 TỪ) ==============================
   {
     id: "hsk5-001",
     hanzi: "论文",
@@ -1170,7 +1753,127 @@ export const VOCABULARY_DATA = [
     exampleVi: "Đề tài này đi sâu nghiên cứu cơ chế điều hòa phân tử của quá trình tự thực tế bào."
   },
 
-  // ============================== HỌC THUẬT & HSK 6 (CHUYÊN SÂU LUẬN VĂN - 18 TỪ) ==============================
+    {
+    id: "hsk5-019",
+    hanzi: "深刻",
+    traditional: "深刻",
+    pinyin: "shēnkè",
+    hanViet: "Thâm Khắc",
+    meaning: "Sâu sắc, thấu triệt bản chất, ghi tạc trong lòng.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 5",
+    category: "Nhận thức & Phân tích",
+    radical: "氵(Thủy) & 刂(Đao)",
+    strokeCount: 19,
+    etymology: "深 (vực nước sâu thẳm) + 刻 (khắc sâu vào bia đá).",
+    exampleZh: "这一历史事件给我们留下了深刻的教训与思考。",
+    examplePinyin: "Zhè yī lìshǐ shìjiàn gěi wǒmen liúxià le shēnkè de jiàoxùn yǔ sīkǎo.",
+    exampleVi: "Sự kiện lịch sử này đã để lại cho chúng ta bài học và suy ngẫm sâu sắc."
+  },
+  {
+    id: "hsk5-020",
+    hanzi: "显著",
+    traditional: "顯著",
+    pinyin: "xiǎnzhù",
+    hanViet: "Hiển Trứ",
+    meaning: "Rõ rệt, nổi bật, có ý nghĩa thống kê cao.",
+    partOfSpeech: "Tính từ",
+    level: "HSK 5",
+    category: "Nghiên cứu & Đo lường",
+    radical: "日 (Nhật) & 艹 (Thảo)",
+    strokeCount: 20,
+    etymology: "显 (hiển hiện rõ ràng) + 著 (nổi bật trước mắt).",
+    exampleZh: "计量回归结果表明核心解释变量在1%水平上显著。",
+    examplePinyin: "Jìliàng huíguī jiéguǒ biǎomíng héxīn jiěshì biànliàng zài 1% shuǐpíng shang xiǎnzhù.",
+    exampleVi: "Kết quả hồi quy định lượng chỉ ra rằng biến giải thích cốt lõi có ý nghĩa thống kê ở mức 1%."
+  },
+  {
+    id: "hsk5-021",
+    hanzi: "矛盾",
+    traditional: "矛盾",
+    pinyin: "máodùn",
+    hanViet: "Mâu Thuẫn",
+    meaning: "Mâu thuẫn, xung đột giữa hai mặt đối lập trong một sự vật.",
+    partOfSpeech: "Danh từ / Tính từ",
+    level: "HSK 5",
+    category: "Triết học & Biện chứng",
+    radical: "矛 (Mâu) & 目 (Mục)",
+    strokeCount: 14,
+    etymology: "矛 (ngọn giáo đâm thủng vạn vật) + 盾 (chiếc khiên đỡ được mọi ngọn giáo).",
+    exampleZh: "抓住主要矛盾是破解发展难题的根本方法。",
+    examplePinyin: "Zhuāzhù zhǔyào máodùn shì pòjiě fāzhǎn nántí de gēnběn fāngfǎ.",
+    exampleVi: "Nắm bắt mâu thuẫn chủ yếu là phương pháp căn bản để tháo gỡ nan đề phát triển."
+  },
+  {
+    id: "hsk5-022",
+    hanzi: "策略",
+    traditional: "策略",
+    pinyin: "cèlüè",
+    hanViet: "Sách Lược",
+    meaning: "Chiến lược, phương sách hành động để đạt mục tiêu.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 5",
+    category: "Quản trị & Chiến lược",
+    radical: "竹 (Trúc) & 田 (Điền)",
+    strokeCount: 23,
+    etymology: "策 (kế sách mưu lược) + 略 (mưu lược định hướng).",
+    exampleZh: "企业必须根据国际市场动态灵活调整竞争策略。",
+    examplePinyin: "Qǐyè bìxū gēnjù guójì shìchǎng dòngtài línghuó tiáozhěng jìngzhēng cèlüè.",
+    exampleVi: "Doanh nghiệp phải linh hoạt điều chỉnh chiến lược cạnh tranh dựa trên biến động thị trường quốc tế."
+  },
+  {
+    id: "hsk5-023",
+    hanzi: "探讨",
+    traditional: "探討",
+    pinyin: "tàntǎo",
+    hanViet: "Thám Thảo",
+    meaning: "Thảo luận sâu, đào sâu nghiên cứu tìm hiểu vấn đề.",
+    partOfSpeech: "Động từ",
+    level: "HSK 5",
+    category: "Học thuật & Thảo luận",
+    radical: "扌(Thủ) & 讠(Ngôn)",
+    strokeCount: 16,
+    etymology: "探 (thăm dò khảo sát) + 讨 (thảo luận mổ xẻ).",
+    exampleZh: "本文拟深入探讨数字经济对产业结构升级的驱动机制。",
+    examplePinyin: "Běnwén nǐ shēnrù tàntǎo shùzì jīngjì duì chǎnyè jiégòu shēngjí de qūdòng jīzhì.",
+    exampleVi: "Bài viết này dự kiến đi sâu tìm hiểu cơ chế thúc đẩy của kinh tế số đối với sự nâng cấp cơ cấu ngành."
+  },
+  {
+    id: "hsk5-024",
+    hanzi: "突破",
+    traditional: "突破",
+    pinyin: "tūpò",
+    hanViet: "Đột Phá",
+    meaning: "Đột phá ranh giới, tạo bước ngoặt lớn vượt qua giới hạn cũ.",
+    partOfSpeech: "Động từ / Danh từ",
+    level: "HSK 5",
+    category: "Sáng tạo & Đổi mới",
+    radical: "穴 (Huyệt) & 石 (Thạch)",
+    strokeCount: 19,
+    etymology: "突 (đột ngột lao qua) + 破 (phá tan rào cản).",
+    exampleZh: "该团队在量子计算芯片关键技术上取得了重大突破。",
+    examplePinyin: "Gāi tuánduì zài liàngzǐ jìsuàn xīanpiàn guānjiàn jìshù shang qǔdé le zhòngdà tūpò.",
+    exampleVi: "Nhóm nghiên cứu này đã đạt được đột phá trọng đại trên công nghệ then chốt chip tính toán lượng tử."
+  },
+  {
+    id: "hsk5-025",
+    hanzi: "逻辑",
+    traditional: "邏輯",
+    pinyin: "luóji",
+    hanViet: "La Tập",
+    meaning: "Logic, quy luật tư duy hợp lý, tính mạch lạc.",
+    partOfSpeech: "Danh từ",
+    level: "HSK 5",
+    category: "Tư duy & Học thuật",
+    radical: "罒 (Võng) & 车 (Xa)",
+    strokeCount: 21,
+    etymology: "Phiên âm từ chữ 'Logic' phương Tây mang ý nghĩa tính chặt chẽ trong suy luận.",
+    exampleZh: "学术论文的论证过程必须具备严密的内在逻辑。",
+    examplePinyin: "Xuéshù lùnwén de lùnzhèng guòchéng bìxū jùbèi yánmì de nèizài luóji.",
+    exampleVi: "Quá trình lập luận của luận văn học thuật phải có tính logic nội tại chặt chẽ."
+  },
+
+// ============================== HỌC THUẬT & HSK 6 (CHUYÊN SÂU LUẬN VĂN - 18 TỪ) ==============================
   {
     id: "acad-001",
     hanzi: "答辩",
@@ -1476,191 +2179,176 @@ export const VOCABULARY_DATA = [
     exampleZh: "专著深入剖析了新兴市场经济体金融危机爆发的深层结构性原因。",
     examplePinyin: "Zhuānzhù shēnrù pōuxī le xīnxīng shìchǎng jīngjìtǐ jīnróng wēijī bàofā de shēncéng jiégòuxìng yuányīn.",
     exampleVi: "Chuyên khảo đi sâu mổ xẻ phân tích nguyên nhân mang tính cấu trúc tầng sâu dẫn đến bùng nổ khủng hoảng tài chính tại các nền kinh tế thị trường mới nổi."
+  },
+
+  {
+    id: "acad-019",
+    hanzi: "循序渐进",
+    traditional: "循序漸進",
+    pinyin: "xún xù jiàn jìn",
+    hanViet: "Tuần Tự Tiệm Tiến",
+    meaning: "Theo thứ tự lớp lang mà tiến lên từng bước, không nóng vội.",
+    partOfSpeech: "Thành ngữ 4 chữ (Định ngữ/Vị ngữ)",
+    level: "Học thuật / HSK 6",
+    category: "Phương pháp luận & Thành ngữ",
+    radical: "彳(Xích)",
+    strokeCount: 38,
+    etymology: "循 (tuân theo) + 序 (trật tự) + 渐 (từng chút một) + 进 (tiến lên).",
+    exampleZh: "外语学习是一个循序渐进、厚积薄发的长期工程。",
+    examplePinyin: "Wàiyǔ xuéxí shì yī gè xúnxù-jiànjìn, hòujī-bófā de chángqī gōngchéng.",
+    exampleVi: "Học ngoại ngữ là một công trình lâu dài tuần tự từng bước và tích lũy dày dặn."
+  },
+  {
+    id: "acad-020",
+    hanzi: "相辅相成",
+    traditional: "相輔相成",
+    pinyin: "xiāng fǔ xiāng chéng",
+    hanViet: "Tương Phụ Tương Thành",
+    meaning: "Hai bên tương trợ và hỗ trợ lẫn nhau, cùng tạo nên thành công.",
+    partOfSpeech: "Thành ngữ 4 chữ",
+    level: "Học thuật / HSK 6",
+    category: "Triết học & Mối quan hệ",
+    radical: "车 (Xa)",
+    strokeCount: 35,
+    etymology: "相 (lẫn nhau) + 辅 (phò trợ) + 相 (lẫn nhau) + 成 (làm nên việc lớn).",
+    exampleZh: "理论创新与实践检验是相辅相成、密不可分的统一整体。",
+    examplePinyin: "Lǐlùn chuàngxīn yǔ shíjiàn jiǎnyàn shì xiāngfǔ-xiāngchéng, mìbùkěfēn de tǒngyī zhěngtǐ.",
+    exampleVi: "Đổi mới lý luận và kiểm nghiệm thực tiễn là một chỉnh thể thống nhất bổ trợ lẫn nhau, không thể tách rời."
+  },
+  {
+    id: "acad-021",
+    hanzi: "显而易见",
+    traditional: "顯而易見",
+    pinyin: "xiǎn ér yì jiàn",
+    hanViet: "Hiển Nhi Dị Kiến",
+    meaning: "Rõ ràng dễ thấy, hiển nhiên không cần chứng minh thêm.",
+    partOfSpeech: "Thành ngữ 4 chữ",
+    level: "Học thuật / HSK 6",
+    category: "Lập luận học thuật",
+    radical: "日 (Nhật)",
+    strokeCount: 27,
+    etymology: "显 (hiển hiện rõ ràng) + 而 (mà lại) + 易 (dễ dàng) + 见 (trông thấy).",
+    exampleZh: "制度创新对激发市场活力的积极影响是显而易见的。",
+    examplePinyin: "Zhìdù chuàngxīn duì jīfā shìchǎng huólì de jījí yǐngxiǎng shì xiǎn'éryìjiàn de.",
+    exampleVi: "Tác động tích cực của đổi mới thể chế đối với việc khơi thông sức sống thị trường là rất rõ ràng dễ thấy."
+  },
+  {
+    id: "acad-022",
+    hanzi: "毋庸置疑",
+    traditional: "毋庸置疑",
+    pinyin: "wú yōng zhì yí",
+    hanViet: "Vô Dung Trí Nghi",
+    meaning: "Không còn nghi ngờ gì nữa, sự thật hiển nhiên tuyệt đối.",
+    partOfSpeech: "Thành ngữ 4 chữ",
+    level: "Học thuật / HSK 6",
+    category: "Lập luận học thuật",
+    radical: "毋 (Vô)",
+    strokeCount: 42,
+    etymology: "毋 (không được) + 庸 (cần đến) + 置 (đặt ra) + 疑 (nghi ngờ).",
+    exampleZh: "科技进步是驱动现代化经济体系发展的核心引擎，这一点毋庸置疑。",
+    examplePinyin: "Kējì jìnbù shì qūdòng xiàndàihuà jīngjì tǐxì fāzhǎn de héxīn yǐnqíng, zhè yī diǎn wúyōngzhìyí.",
+    exampleVi: "Tiến bộ công nghệ là đầu tàu cốt lõi thúc đẩy hệ thống kinh tế hiện đại phát triển, điều này là không cần bàn cãi."
+  },
+  {
+    id: "acad-023",
+    hanzi: "独辟蹊径",
+    traditional: "獨闢蹊徑",
+    pinyin: "dú pì xī jìng",
+    hanViet: "Độc Tích Hề Kính",
+    meaning: "Khai phá lối đi riêng độc đáo chưa từng có ai đi.",
+    partOfSpeech: "Thành ngữ 4 chữ",
+    level: "Học thuật / HSK 6",
+    category: "Nghiên cứu & Sáng tạo",
+    radical: "犭(Khuyển)",
+    strokeCount: 47,
+    etymology: "独 (độc lập một mình) + 辟 (khai mở) + 蹊 (lối nhỏ) + 径 (con đường mới).",
+    exampleZh: "优秀学者在选题时善于独辟蹊径，寻找前人尚未涉足的研究盲区。",
+    examplePinyin: "Yōuxiù xuézhě zài xuǎntí shí shànyú dúpì-xījìng, xúnzhǎo qiánrén shàngwèi shèzú de yánjiū mángqū.",
+    exampleVi: "Học giả xuất sắc khi chọn đề tài rất giỏi mở lối đi riêng, tìm kiếm những vùng trống nghiên cứu người đi trước chưa chạm tới."
+  },
+  {
+    id: "acad-024",
+    hanzi: "范式转移",
+    traditional: "範式轉移",
+    pinyin: "fànshì zhuǎnyí",
+    hanViet: "Phạm Thức Chuyển Di",
+    meaning: "Chuyển dịch mô hình mẫu (Kuhn Paradigm Shift trong triết học khoa học).",
+    partOfSpeech: "Thuật ngữ học thuật",
+    level: "Học thuật / HSK 6",
+    category: "Triết học & Phương pháp luận",
+    radical: "艹 (Thảo)",
+    strokeCount: 33,
+    etymology: "范式 (mô hình mẫu nghiên cứu) + 转移 (chuyển đổi hệ quy chiếu toàn diện).",
+    exampleZh: "生成式大语言模型的崛起标志着人工智能领域正在经历深刻的范式转移。",
+    examplePinyin: "Shēngchéngshì dà yǔyán móxíng de juéqǐ biāozhì zhe réngōng zhìnéng lǐngyù zhèngzài jīnglì shēnkè de fànshì zhuǎnyí.",
+    exampleVi: "Sự trỗi dậy của mô hình ngôn ngữ lớn tạo sinh đánh dấu lĩnh vực trí tuệ nhân tạo đang trải qua sự chuyển dịch mô hình sâu sắc."
+  },
+  {
+    id: "acad-025",
+    hanzi: "实证检验",
+    traditional: "實證檢驗",
+    pinyin: "shízhèng jiǎnyàn",
+    hanViet: "Thực Chứng Kiểm Nghiệm",
+    meaning: "Kiểm định thực nghiệm bằng số liệu và phương pháp định lượng khoa học.",
+    partOfSpeech: "Thuật ngữ học thuật",
+    level: "Học thuật / HSK 6",
+    category: "Phương pháp nghiên cứu (IMRaD)",
+    radical: "宀 (Miên)",
+    strokeCount: 38,
+    etymology: "实证 (bằng cớ thực tế có thể lặp lại) + 检验 (kiểm tra đo lường).",
+    exampleZh: "本文利用跨国面板数据模型对核心理论假说进行了严密的实证检验。",
+    examplePinyin: "Běnwén lìyòng kuàguó miànbǎn shùjù móxíng duì héxīn lǐlùn jiǎshuō jìnxíng le yánmì de shízhèng jiǎnyàn.",
+    exampleVi: "Bài viết sử dụng mô hình dữ liệu bảng xuyên quốc gia để tiến hành kiểm định thực nghiệm chặt chẽ cho giả thuyết lý luận cốt lõi."
+  },
+  {
+    id: "acad-026",
+    hanzi: "边际效应",
+    traditional: "邊際效應",
+    pinyin: "biānjì xiàoyìng",
+    hanViet: "Biên Tế Hiệu Ứng",
+    meaning: "Hiệu ứng cận biên (Marginal Effect trong kinh tế học và toán ứng dụng).",
+    partOfSpeech: "Thuật ngữ học thuật",
+    level: "Học thuật / HSK 6",
+    category: "Kinh tế & Thống kê",
+    radical: "辶 (Sước)",
+    strokeCount: 29,
+    etymology: "边际 (tại điểm rìa gia tăng một đơn vị) + 效应 (tác động hiệu ứng).",
+    exampleZh: "资本投入随着规模扩张呈现出边际效应递减的经济学规律。",
+    examplePinyin: "Zīběn tóurù suízhe guīmó kuòzhāng chéngxiàn chū biānjì xiàoyìng dìjiǎn de jīngjìxué guīlǜ.",
+    exampleVi: "Đầu tư tư bản cùng với sự mở rộng quy mô thể hiện quy luật kinh tế học hiệu ứng cận biên giảm dần."
   }
 ];
+
 
 // ============================== TỪ ĐIỂN TỪNG CHỮ HÁN PHỤC VỤ LUYỆN VIẾT ==============================
 // Cung cap day du Phien am Pinyin, Am Han Viet, Nghia tieng Viet, Bo thu va Tu ghep tieu bieu
 export const HANZI_CHAR_DETAILS = {
-  "研": {
-    pinyin: "yán",
-    hanViet: "Nghiên",
-    meaning: "Mài đá, nghiền ngẫm, nghiên cứu, tìm tòi sâu sắc",
-    radical: "石 (Thạch - Đá)",
-    strokes: 9,
-    strokeType: "Tả hữu kết cấu (Trái sang phải)",
-    compounds: "研究 (yánjiū - Nghiên cứu), 钻研 (zuānyán - Đào sâu nghiên cứu), 科研 (kēyán - Nghiên cứu khoa học)"
-  },
-  "究": {
-    pinyin: "jiū",
-    hanViet: "Cứu",
-    meaning: "Vào tận hang cùng, tìm hiểu đến tận cùng chân lý",
-    radical: "穴 (Huyệt - Hang động)",
-    strokes: 7,
-    strokeType: "Thượng hạ kết cấu (Trên xuống dưới)",
-    compounds: "研究 (yánjiū - Nghiên cứu), 追究 (zhuījiū - Truy cứu trách nhiệm), 究竟 (jiùjìng - Rốt cuộc)"
-  },
-  "论": {
-    pinyin: "lùn",
-    hanViet: "Luận",
-    meaning: "Bàn luận, phân tích lý lẽ, bài luận văn nghị luận",
-    radical: "讠(Ngôn - Lời nói)",
-    strokes: 6,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "论文 (lùnwén - Luận văn), 理论 (lǐlùn - Lý luận), 讨论 (tǎolùn - Thảo luận)"
-  },
-  "文": {
-    pinyin: "wén",
-    hanViet: "Văn",
-    meaning: "Văn hóa, chữ viết, văn bản, văn chương",
-    radical: "文 (Văn)",
-    strokes: 4,
-    strokeType: "Đơn thể tự (Chữ đơn độc lập)",
-    compounds: "论文 (lùnwén - Luận văn), 文化 (wénhuà - Văn hóa), 文献 (wénxiàn - Tài liệu)"
-  },
-  "实": {
-    pinyin: "shí",
-    hanViet: "Thực",
-    meaning: "Chân thực, có thực thể, sự thật, thực tế",
-    radical: "宀 (Miên - Mái nhà)",
-    strokes: 8,
-    strokeType: "Thượng hạ kết cấu",
-    compounds: "实验 (shíyàn - Thực nghiệm), 实际 (shíjì - Thực tế), 证实 (zhèngshí - Chứng thực)"
-  },
-  "验": {
-    pinyin: "yàn",
-    hanViet: "Nghiệm",
-    meaning: "Kiểm nghiệm, xem xét thực tế, khảo nghiệm",
-    radical: "马 (Mã - Con ngựa)",
-    strokes: 11,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "实验 (shíyàn - Thí nghiệm), 检验 (jiǎnyàn - Kiểm nghiệm), 经验 (jīngyàn - Kinh nghiệm)"
-  },
-  "数": {
-    pinyin: "shù / shǔ",
-    hanViet: "Số",
-    meaning: "Con số, số liệu, tính toán, định lượng",
-    radical: "攵 (Phác - Đánh khẽ)",
-    strokes: 13,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "数据 (shùjù - Số liệu), 数字 (shùzì - Con số), 数量 (shùliàng - Số lượng)"
-  },
-  "据": {
-    pinyin: "jù",
-    hanViet: "Cứ / Căn Cứ",
-    meaning: "Bằng chứng, căn cứ, dựa vào làm chuẩn",
-    radical: "扌(Thủ - Tay)",
-    strokes: 11,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "数据 (shùjù - Dữ liệu), 根据 (gēnjù - Căn cứ vào), 证据 (zhèngjù - Bằng chứng)"
-  },
-  "分": {
-    pinyin: "fēn",
-    hanViet: "Phân",
-    meaning: "Phân chia, tách ra, chia nhỏ để xem xét",
-    radical: "刀 (Đao - Con dao)",
-    strokes: 4,
-    strokeType: "Thượng hạ kết cấu",
-    compounds: "分析 (fēnxī - Phân tích), 分配 (fēnpèi - Phân phối), 分类 (fēnlèi - Phân loại)"
-  },
-  "析": {
-    pinyin: "xī",
-    hanViet: "Tích",
-    meaning: "Chẻ gỗ theo thớ để quan sát, mổ xẻ phân tích bản chất",
-    radical: "木 (Mộc - Cây gỗ)",
-    strokes: 8,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "分析 (fēnxī - Phân tích), 剖析 (pōuxī - Mổ xẻ sâu sắc), 解析 (jiěxī - Giải tích)"
-  },
-  "学": {
-    pinyin: "xué",
-    hanViet: "Học",
-    meaning: "Học tập, tiếp thu tri thức, ngành học thuật",
-    radical: "子 (Tử - Con cái)",
-    strokes: 8,
-    strokeType: "Thượng hạ kết cấu",
-    compounds: "学习 (xuéxí - Học tập), 学术 (xuéshù - Học thuật), 大学 (dàxué - Đại học)"
-  },
-  "习": {
-    pinyin: "xí",
-    hanViet: "Tập",
-    meaning: "Luyện tập nhiều lần thành quen, thói quen tập quán",
-    radical: "乙 (Ất)",
+  "上": {
+    pinyin: "shàng",
+    hanViet: "Thượng / Lên",
+    meaning: "Ở trên, đi lên, phía trên, bắt đầu (làm việc)",
+    radical: "一 (Nhất)",
     strokes: 3,
     strokeType: "Đơn thể tự",
-    compounds: "学习 (xuéxí - Học tập), 练习 (liànxí - Luyện tập), 习惯 (xíguàn - Thói quen)"
+    compounds: "上午 (shàngwǔ - Buổi sáng), 上课 (shàngkè - Lên lớp), 上班 (shàngbān - Đi làm)"
   },
-  "老": {
-    pinyin: "lǎo",
-    hanViet: "Lão",
-    meaning: "Người cao tuổi, từng trải, già dặn, tôn kính",
-    radical: "耂 (Lão)",
-    strokes: 6,
-    strokeType: "Thượng hạ kết cấu",
-    compounds: "老师 (lǎoshī - Thầy cô), 老人 (lǎorén - Người già), 古老 (gǔlǎo - Cổ kính)"
-  },
-  "师": {
-    pinyin: "shī",
-    hanViet: "Sư",
-    meaning: "Thầy dạy học, người làm mẫu mực, quân đội",
-    radical: "巾 (Cân)",
-    strokes: 6,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "老师 (lǎoshī - Giáo viên), 导师 (dǎoshī - Người hướng dẫn), 大师 (dàshī - Bậc thầy)"
-  },
-  "大": {
-    pinyin: "dà",
-    hanViet: "Đại",
-    meaning: "To lớn, vĩ đại, quy mô rộng lớn",
-    radical: "大 (Đại)",
-    strokes: 3,
-    strokeType: "Đơn thể tự",
-    compounds: "大学 (dàxué - Đại học), 大陆 (dàlù - Đại lục), 大家 (dàjiā - Mọi người)"
-  },
-  "电": {
-    pinyin: "diàn",
-    hanViet: "Điện",
-    meaning: "Tia chớp, năng lượng điện, điện tử",
-    radical: "雨 (Vũ)",
+  "东": {
+    pinyin: "dōng",
+    hanViet: "Đông",
+    meaning: "Phương Đông, chủ nhà, đồ vật",
+    radical: "一 (Nhất)",
     strokes: 5,
     strokeType: "Đơn thể tự",
-    compounds: "电脑 (diànnǎo - Máy vi tính), 电话 (diànhuà - Điện thoại), 电影 (diànyǐng - Phim ảnh)"
+    compounds: "东西 (dōngxi - Đồ đạc), 东方 (dōngfāng - Phương Đông), 东道主 (dōngdàozhǔ - Chủ nhà)"
   },
-  "脑": {
-    pinyin: "nǎo",
-    hanViet: "Não",
-    meaning: "Bộ não, trí tuệ, cơ quan tư duy trung ương",
-    radical: "月 (Nguyệt/Nhục)",
-    strokes: 10,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "电脑 (diànnǎo - Máy tính), 头脑 (tóunǎo - Trí óc), 脑力 (nǎolì - Trí lực)"
-  },
-  "书": {
-    pinyin: "shū",
-    hanViet: "Thư",
-    meaning: "Sách vở, thư tín, ghi chép viết lách",
-    radical: "乛 (Ất)",
-    strokes: 4,
-    strokeType: "Đơn thể tự",
-    compounds: "书籍 (shūjí - Sách báo), 书法 (shūfǎ - Thư pháp), 图书馆 (túshūguǎn - Thư viện)"
-  },
-  "朋": {
-    pinyin: "péng",
-    hanViet: "Bằng",
-    meaning: "Bạn bè bè bạn, cùng chung chí hướng",
-    radical: "月 (Nguyệt)",
-    strokes: 8,
-    strokeType: "Tả hữu kết cấu",
-    compounds: "朋友 (péngyou - Bạn bè), 朋党 (péngdǎng - Bè phái)"
-  },
-  "友": {
-    pinyin: "yǒu",
-    hanViet: "Hữu",
-    meaning: "Tình bạn, hữu nghị, tương trợ lẫn nhau",
-    radical: "又 (Hựu)",
-    strokes: 4,
-    strokeType: "Bán bao vây",
-    compounds: "朋友 (péngyou - Bạn bè), 友好 (yǒuhǎo - Hữu hảo), 友谊 (yǒuyì - Tình bạn)"
+  "严": {
+    pinyin: "yán",
+    hanViet: "Nghiêm",
+    meaning: "Nghiêm khắc, chặt chẽ cẩn mật, nghiêm trọng",
+    radical: "一 (Nhất)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "严格 (yángé - Nghiêm khắc), 严谨 (yánjǐn - Nghiêm cẩn), 严重 (yánzhòng - Nghiêm trọng)"
   },
   "中": {
     pinyin: "zhōng",
@@ -1671,59 +2359,176 @@ export const HANZI_CHAR_DETAILS = {
     strokeType: "Đơn thể tự",
     compounds: "中国 (zhōngguó - Trung Quốc), 中心 (zhōngxīn - Trung tâm), 中间 (zhōngjiān - Ở giữa)"
   },
-  "国": {
-    pinyin: "guó",
-    hanViet: "Quốc",
-    meaning: "Đất nước, quốc gia, bờ cõi chủ quyền",
-    radical: "囗 (Vi - Vòng bao quanh)",
-    strokes: 8,
-    strokeType: "Toàn bao vây (Ngoài trước trong sau)",
-    compounds: "国家 (guójiā - Quốc gia), 国际 (guójì - Quốc tế), 中国 (zhōngguó - Trung Quốc)"
+  "习": {
+    pinyin: "xí",
+    hanViet: "Tập",
+    meaning: "Luyện tập nhiều lần thành quen, thói quen tập quán",
+    radical: "乙 (Ất)",
+    strokes: 3,
+    strokeType: "Đơn thể tự",
+    compounds: "学习 (xuéxí - Học tập), 练习 (liànxí - Luyện tập), 习惯 (xíguàn - Thói quen)"
   },
-  "经": {
-    pinyin: "jīng",
-    hanViet: "Kinh",
-    meaning: "Kinh bang tế thế, trải qua, kinh qua, đường lối",
-    radical: "纟(Mịch - Sợi tơ)",
+  "书": {
+    pinyin: "shū",
+    hanViet: "Thư",
+    meaning: "Sách vở, thư tín, ghi chép viết lách",
+    radical: "乛 (Ất)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "书籍 (shūjí - Sách báo), 书法 (shūfǎ - Thư pháp), 图书馆 (túshūguǎn - Thư viện)"
+  },
+  "买": {
+    pinyin: "mǎi",
+    hanViet: "Mãi / Mua",
+    meaning: "Dùng tiền mua sắm hàng hóa",
+    radical: "乙 (Ất)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "买卖 (mǎimai - Mua bán), 购买 (gòumǎi - Mua sắm), 买票 (mǎipiào - Mua vé)"
+  },
+  "事": {
+    pinyin: "shì",
+    hanViet: "Sự",
+    meaning: "Sự việc, công việc, biến cố, sự nghiệp",
+    radical: "亅(Quyết)",
+    strokes: 8,
+    strokeType: "Đơn thể tự",
+    compounds: "事情 (shìqing - Sự việc), 事业 (shìyè - Sự nghiệp), 事实 (shìshí - Sự thật)"
+  },
+  "交": {
+    pinyin: "jiāo",
+    hanViet: "Giao",
+    meaning: "Giao lưu, trao đổi, giao cắt, kết bạn",
+    radical: "亠 (Đầu)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "交流 (jiāoliú - Giao lưu), 交通 (jiāotōng - Giao thông), 提交 (tíjiāo - Nộp/Giao nộp)"
+  },
+  "介": {
+    pinyin: "jiè",
+    hanViet: "Giới",
+    meaning: "Ở giữa, môi giới, giới thiệu, giữ gìn",
+    radical: "人 (Nhân)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "介绍 (jièshào - Giới thiệu), 中介 (zhōngjiè - Môi giới), 介意 (jièyì - Bận tâm)"
+  },
+  "价": {
+    pinyin: "jià",
+    hanViet: "Giá",
+    meaning: "Giá cả, giá trị, đánh giá mức độ",
+    radical: "亻(Nhân đứng)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "价值 (jiàzhí - Giá trị), 价格 (jiàgé - Giá cả), 评价 (píngjià - Đánh giá)"
+  },
+  "会": {
+    pinyin: "huì",
+    hanViet: "Hội",
+    meaning: "Gặp gỡ, tụ họp, biết (kỹ năng), hội thảo",
+    radical: "人 (Nhân)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "机会 (jīhuì - Cơ hội), 会议 (huìyì - Hội nghị), 社会 (shèhuì - Xã hội)"
+  },
+  "体": {
+    pinyin: "tǐ",
+    hanViet: "Thể",
+    meaning: "Thân thể, thể chế, bản thể, trạng thái",
+    radical: "亻(Nhân đứng)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "总体 (zǒngtǐ - Tổng thể), 身体 (shēntǐ - Cơ thể), 体现 (tǐxiàn - Thể hiện)"
+  },
+  "你": {
+    pinyin: "nǐ",
+    hanViet: "Nhĩ",
+    meaning: "Bạn, anh, chị (đại từ ngôi thứ 2)",
+    radical: "亻(Nhân)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "你好 (nǐhǎo - Xin chào), 你们 (nǐmen - Các bạn)"
+  },
+  "例": {
+    pinyin: "lì",
+    hanViet: "Lệ",
+    meaning: "Ví dụ dẫn chứng, tiền lệ, quy tắc",
+    radical: "亻(Nhân đứng)",
     strokes: 8,
     strokeType: "Tả hữu kết cấu",
-    compounds: "经济 (jīngjì - Kinh tế), 经验 (jīngyàn - Kinh nghiệm), 经典 (jīngdiǎn - Kinh điển)"
+    compounds: "例如 (lìrú - Ví dụ như), 例子 (lìzi - Dẫn chứng), 比例 (bǐlì - Tỷ lệ)"
   },
-  "济": {
-    pinyin: "jì",
-    hanViet: "Tế",
-    meaning: "Cứu giúp nhân dân vượt qua hoạn nạn, giúp ích",
-    radical: "氵(Thủy - Nước)",
+  "便": {
+    pinyin: "pián / biàn",
+    hanViet: "Tiện / Biện",
+    meaning: "Thuận tiện, rẻ tiền (tiện nghi), liền ngay",
+    radical: "亻(Nhân đứng)",
     strokes: 9,
     strokeType: "Tả hữu kết cấu",
-    compounds: "经济 (jīngjì - Kinh tế), 救济 (jiùjì - Cứu trợ), 普济 (pǔjì - Giúp ích muôn loài)"
+    compounds: "便宜 (piányi - Giá rẻ), 方便 (fāngbiàn - Thuận tiện), 便利 (biànlì - Tiện lợi)"
   },
-  "提": {
-    pinyin: "tí",
-    hanViet: "Đề",
-    meaning: "Nhấc lên, đề ra, nêu lên vấn đề",
-    radical: "扌(Thủ - Tay)",
-    strokes: 12,
+  "信": {
+    pinyin: "xìn",
+    hanViet: "Tín",
+    meaning: "Thư từ, uy tín, tin tưởng, tín hiệu",
+    radical: "亻(Nhân)",
+    strokes: 9,
     strokeType: "Tả hữu kết cấu",
-    compounds: "提高 (tígāo - Nâng cao), 提出 (tíchū - Đề xuất), 提醒 (tíxǐng - Nhắc nhở)"
+    compounds: "相信 (xiāngxìn - Tin tưởng), 信任 (xìnrèn - Tín nhiệm), 信心 (xìnxīn - Lòng tự tin)"
   },
-  "高": {
-    pinyin: "gāo",
-    hanViet: "Cao",
-    meaning: "Cao ráo, trình độ bậc cao, vượt trội",
-    radical: "高 (Cao)",
+  "借": {
+    pinyin: "jiè",
+    hanViet: "Tá / Mượn",
+    meaning: "Vay mượn, nhờ cậy, dựa vào làm tiền đề",
+    radical: "亻(Nhân đứng)",
     strokes: 10,
-    strokeType: "Đơn thể tự",
-    compounds: "提高 (tígāo - Đề cao/Nâng cao), 高级 (gāojí - Cao cấp), 高度 (gāodù - Độ cao)"
-  },
-  "解": {
-    pinyin: "jiě",
-    hanViet: "Giải",
-    meaning: "Mổ xẻ, giải tỏa, phân chia, giải thích rành mạch",
-    radical: "角 (Giác - Sừng)",
-    strokes: 13,
     strokeType: "Tả hữu kết cấu",
-    compounds: "解决 (jiějué - Giải quyết), 解释 (jiěshì - Giải thích), 理解 (lǐjiě - Thấu hiểu)"
+    compounds: "借鉴 (jièjiàn - Rút kinh nghiệm/Tham khảo), 借用 (jièyòng - Mượn dùng), 借钱 (jièqián - Mượn tiền)"
+  },
+  "值": {
+    pinyin: "zhí",
+    hanViet: "Trị",
+    meaning: "Giá trị, đáng giá, trực nhật, gặp phải",
+    radical: "亻(Nhân đứng)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "价值 (jiàzhí - Giá trị), 值得 (zhíde - Đáng giá), 升值 (shēngzhí - Tăng giá)"
+  },
+  "假": {
+    pinyin: "jiǎ / jià",
+    hanViet: "Giả / Giá",
+    meaning: "Giả thuyết, tạm thời mượn, ngày nghỉ phép",
+    radical: "亻(Nhân đứng)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "假设 (jiǎshè - Giả thuyết), 放假 (fàngjià - Nghỉ lễ), 真假 (zhēnjiǎ - Thật giả)"
+  },
+  "关": {
+    pinyin: "guān",
+    hanViet: "Quan",
+    meaning: "Đóng lại, cửa ải, liên quan, then chốt",
+    radical: "丷 (Bát)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "关系 (guānxì - Mối quan hệ), 关注 (guānzhù - Quan tâm theo dõi), 关键 (guānjiàn - Mấu chốt)"
+  },
+  "兴": {
+    pinyin: "xìng / xīng",
+    hanViet: "Hưng / Hứng",
+    meaning: "Hứng thú, vui vẻ, hưng thịnh, dấy lên",
+    radical: "八 (Bát)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "高兴 (gāoxìng - Vui mừng), 兴趣 (xìngqù - Hứng thú), 复兴 (fùxīng - Phục hưng)"
+  },
+  "再": {
+    pinyin: "zài",
+    hanViet: "Tái",
+    meaning: "Lần nữa, lại, tiếp tục, tái hiện",
+    radical: "冂 (Quynh)",
+    strokes: 6,
+    strokeType: "Đơn thể tự",
+    compounds: "再见 (zàijiàn - Tạm biệt), 再次 (zàicì - Một lần nữa), 再三 (zàisān - Lặp đi lặp lại)"
   },
   "决": {
     pinyin: "jué",
@@ -1734,6 +2539,24 @@ export const HANZI_CHAR_DETAILS = {
     strokeType: "Tả hữu kết cấu",
     compounds: "解决 (jiějué - Giải quyết), 决定 (juédìng - Quyết định), 坚决 (jiānjué - Kiên quyết)"
   },
+  "准": {
+    pinyin: "zhǔn",
+    hanViet: "Chuẩn",
+    meaning: "Chuẩn tắc, cho phép, chuẩn bị, đích xác",
+    radical: "冫(Băng)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "准备 (zhǔnbèi - Chuẩn bị), 准确 (zhǔnquè - Chuẩn xác), 标准 (biāozhǔn - Tiêu chuẩn)"
+  },
+  "分": {
+    pinyin: "fēn",
+    hanViet: "Phân",
+    meaning: "Phân chia, tách ra, chia nhỏ để xem xét",
+    radical: "刀 (Đao - Con dao)",
+    strokes: 4,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "分析 (fēnxī - Phân tích), 分配 (fēnpèi - Phân phối), 分类 (fēnlèi - Phân loại)"
+  },
   "创": {
     pinyin: "chuàng",
     hanViet: "Sáng",
@@ -1743,59 +2566,113 @@ export const HANZI_CHAR_DETAILS = {
     strokeType: "Tả hữu kết cấu",
     compounds: "创新 (chuàngxīn - Đổi mới), 创造 (chuàngzào - Sáng tạo), 创业 (chuàngyè - Khởi nghiệp)"
   },
-  "新": {
-    pinyin: "xīn",
-    hanViet: "Tân",
-    meaning: "Mới mẻ, tươi mới, canh tân đổi mới",
-    radical: "斤 (Cân - Búa rìu)",
-    strokes: 13,
+  "利": {
+    pinyin: "lì",
+    hanViet: "Lợi",
+    meaning: "Sắc bén, thuận lợi, lợi nhuận quyền lợi",
+    radical: "刂(Đao)",
+    strokes: 7,
     strokeType: "Tả hữu kết cấu",
-    compounds: "创新 (chuàngxīn - Đổi mới), 新型 (xīnxíng - Kiểu mới), 新鲜 (xīnxiān - Tươi mới)"
+    compounds: "顺利 (shùnlì - Thuận lợi), 利益 (lìyì - Lợi ích), 利用 (lìyòng - Lợi dụng/Tận dụng)"
   },
-  "答": {
-    pinyin: "dá",
-    hanViet: "Đáp",
-    meaning: "Trả lời, hồi đáp, giải đáp thắc mắc",
-    radical: "竹 (Trúc - Tre)",
-    strokes: 12,
-    strokeType: "Thượng hạ kết cấu",
-    compounds: "答辩 (dábiàn - Bảo vệ luận án), 回答 (huídá - Trả lời), 解答 (jiědá - Giải đáp)"
+  "制": {
+    pinyin: "zhì",
+    hanViet: "Chế",
+    meaning: "Chế định, kiểm soát, chế tạo, thể chế",
+    radical: "刂(Đao)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "机制 (jīzhì - Cơ chế), 制度 (zhìdù - Chế độ), 制定 (zhìdìng - Soạn thảo ban hành)"
   },
-  "辩": {
-    pinyin: "biàn",
-    hanViet: "Biện",
-    meaning: "Biện luận, dùng lý lẽ tranh luận chứng minh đúng sai",
-    radical: "辛 (Tân - Khổ nhọc)",
-    strokes: 16,
-    strokeType: "Tả trung hữu kết cấu",
-    compounds: "答辩 (dábiàn - Bảo vệ luận án), 辩论 (biànlùn - Tranh luận), 辩证 (biànzhèng - Biện chứng)"
+  "刻": {
+    pinyin: "kè",
+    hanViet: "Khắc",
+    meaning: "Chạm khắc ghi sâu, khắc nghiệt, khoảnh khắc 15 phút",
+    radical: "刂(Đao)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "深刻 (shēnkè - Sâu sắc), 时刻 (shíkè - Thời khắc), 苛刻 (kēkè - Khắc nghiệt)"
   },
-  "核": {
-    pinyin: "hé",
-    hanViet: "Hạch",
-    meaning: "Hạt nhân cứng bên trong quả, yếu tố cốt lõi trung tâm",
-    radical: "木 (Mộc - Cây gỗ)",
+  "剖": {
+    pinyin: "pōu",
+    hanViet: "Phẫu",
+    meaning: "Mổ xẻ, giải phẫu, phân tích sâu từng góc cạnh",
+    radical: "刂(Đao)",
     strokes: 10,
     strokeType: "Tả hữu kết cấu",
-    compounds: "核心 (héxīn - Cốt lõi), 核实 (héshí - Kiểm tra xác minh), 核能 (hénéng - Năng lượng hạt nhân)"
+    compounds: "剖析 (pōuxī - Phân tích mổ xẻ), 解剖 (jiěpōu - Giải phẫu)"
   },
-  "心": {
-    pinyin: "xīn",
-    hanViet: "Tâm",
-    meaning: "Trái tim, tấm lòng, tâm trí, ở chính giữa",
-    radical: "心 (Tâm)",
-    strokes: 4,
+  "力": {
+    pinyin: "lì",
+    hanViet: "Lực",
+    meaning: "Sức lực, sức mạnh, năng lực, tác dụng lực",
+    radical: "力 (Lực)",
+    strokes: 2,
     strokeType: "Đơn thể tự",
-    compounds: "核心 (héxīn - Cốt lõi), 心情 (xīnqíng - Tâm trạng), 心理 (xīnlǐ - Tâm lý)"
+    compounds: "能力 (nénglì - Năng lực), 努力 (nǔlì - Nỗ lực), 动力 (dònglì - Động lực)"
   },
-  "理": {
-    pinyin: "lǐ",
-    hanViet: "Lý",
-    meaning: "Đạo lý, quy luật, thớ ngọc, quản lý sắp xếp",
-    radical: "王 (Ngọc)",
-    strokes: 11,
+  "动": {
+    pinyin: "dòng",
+    hanViet: "Động",
+    meaning: "Cử động, lay động, hành động, xúc động",
+    radical: "力 (Lực)",
+    strokes: 6,
     strokeType: "Tả hữu kết cấu",
-    compounds: "理论 (lǐlùn - Lý luận), 整理 (zhěnglǐ - Chỉnh lý), 理由 (lǐyóu - Lý do)"
+    compounds: "运动 (yùndòng - Vận động), 行动 (xíngdòng - Hành động), 动力 (dònglì - Động lực)"
+  },
+  "助": {
+    pinyin: "zhù",
+    hanViet: "Trợ",
+    meaning: "Phò trợ, tương trợ, hỗ trợ đắc lực",
+    radical: "力 (Lực)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "帮助 (bāngzhù - Giúp đỡ), 协助 (xiézhù - Hiệp trợ), 赞助 (zànzhù - Tài trợ)"
+  },
+  "努": {
+    pinyin: "nǔ",
+    hanViet: "Nỗ",
+    meaning: "Dồn hết sức lực, ra sức cố gắng",
+    radical: "力 (Lực)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "努力 (nǔlì - Nỗ lực), 勉励 (miǎnlì - Khích lệ nỗ lực)"
+  },
+  "势": {
+    pinyin: "shì",
+    hanViet: "Thế",
+    meaning: "Tư thế, thế lực, sức mạnh xu thế",
+    radical: "力 (Lực)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "趋势 (qūshì - Xu thế), 优势 (yōushì - Ưu thế), 势头 (shìtóu - Đà phát triển)"
+  },
+  "单": {
+    pinyin: "dān",
+    hanViet: "Đơn",
+    meaning: "Đơn độc, lẻ loi, một mình, danh sách",
+    radical: "十 (Thập)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "简单 (jiǎndān - Đơn giản), 单独 (dāndú - Đơn độc), 菜单 (càidān - Thực đơn)"
+  },
+  "历": {
+    pinyin: "lì",
+    hanViet: "Lịch",
+    meaning: "Trải qua, năm tháng đã qua, ghi chép lịch sử",
+    radical: "厂 (Hán)",
+    strokes: 4,
+    strokeType: "Bán bao vây",
+    compounds: "历史 (lìshǐ - Lịch sử), 经历 (jīnglì - Trải nghiệm), 履历 (lǚlì - Lý lịch)"
+  },
+  "友": {
+    pinyin: "yǒu",
+    hanViet: "Hữu",
+    meaning: "Tình bạn, hữu nghị, tương trợ lẫn nhau",
+    radical: "又 (Hựu)",
+    strokes: 4,
+    strokeType: "Bán bao vây",
+    compounds: "朋友 (péngyou - Bạn bè), 友好 (yǒuhǎo - Hữu hảo), 友谊 (yǒuyì - Tình bạn)"
   },
   "发": {
     pinyin: "fā",
@@ -1806,6 +2683,249 @@ export const HANZI_CHAR_DETAILS = {
     strokeType: "Đơn thể tự",
     compounds: "发展 (fāzhǎn - Phát triển), 发现 (fāxiàn - Phát hiện), 发明 (fāmíng - Phát minh)"
   },
+  "变": {
+    pinyin: "biàn",
+    hanViet: "Biến",
+    meaning: "Biến đổi, thay đổi trạng thái, biến hóa",
+    radical: "又 (Hựu)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "演变 (yǎnbiàn - Diễn biến), 变化 (biànhuà - Biến hóa), 改变 (gǎibiàn - Thay đổi)"
+  },
+  "史": {
+    pinyin: "shǐ",
+    hanViet: "Sử",
+    meaning: "Sử ký, sử quan, tài liệu ghi chép quá khứ",
+    radical: "口 (Khẩu)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "历史 (lìshǐ - Lịch sử), 史册 (shǐcè - Trang sử), 史料 (shǐliào - Tư liệu sử)"
+  },
+  "吃": {
+    pinyin: "chī",
+    hanViet: "Ngật / Ăn",
+    meaning: "Ăn uống, dung nạp thực phẩm",
+    radical: "口 (Khẩu)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "吃饭 (chīfàn - Ăn cơm), 好吃 (hǎochī - Ngon miệng), 吃惊 (chījīng - Giật mình)"
+  },
+  "合": {
+    pinyin: "hé",
+    hanViet: "Hợp",
+    meaning: "Gộp lại, hợp nhất, hòa hợp, khép kín",
+    radical: "口 (Khẩu)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "适合 (shìhé - Thích hợp), 合作 (hézuò - Hợp tác), 综合 (zōnghé - Tổng hợp)"
+  },
+  "名": {
+    pinyin: "míng",
+    hanViet: "Danh",
+    meaning: "Tên gọi, danh tiếng, danh mục, số lượng người",
+    radical: "口 (Khẩu)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "名字 (míngzi - Tên họ), 著名 (zhùmíng - Nổi tiếng), 报名 (bàomíng - Đăng ký)"
+  },
+  "启": {
+    pinyin: "qǐ",
+    hanViet: "Khải",
+    meaning: "Khai mở, soi sáng, khởi đầu gợi mở",
+    radical: "口 (Khẩu)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "启示 (qǐshì - Bài học gợi mở), 启发 (qǐfā - Khơi gợi cảm hứng), 启动 (qǐdòng - Khởi động)"
+  },
+  "响": {
+    pinyin: "xiǎng",
+    hanViet: "Hưởng",
+    meaning: "Âm thanh vang dội, tiếng vang, hưởng ứng",
+    radical: "口 (Khẩu)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "影响 (yǐngxiǎng - Ảnh hưởng), 响亮 (xiǎngliàng - Vang dội), 回响 (huíxiǎng - Vang vọng)"
+  },
+  "喜": {
+    pinyin: "xǐ",
+    hanViet: "Hỷ",
+    meaning: "Vui mừng, yêu thích, điều may mắn tốt lành",
+    radical: "口 (Khẩu)",
+    strokes: 12,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "喜欢 (xǐhuan - Yêu thích), 欢喜 (huānxǐ - Hoan hỷ), 喜事 (xǐshì - Chuyện vui/Cưới hỏi)"
+  },
+  "喝": {
+    pinyin: "hē",
+    hanViet: "Hát / Uống",
+    meaning: "Uống nước, nuốt chất lỏng",
+    radical: "口 (Khẩu)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "喝水 (hēshuǐ - Uống nước), 喝茶 (hēchá - Uống trà), 喝酒 (hējiǔ - Uống rượu)"
+  },
+  "围": {
+    pinyin: "wéi",
+    hanViet: "Vi",
+    meaning: "Bao quanh, vây quanh, vòng ngoài",
+    radical: "囗 (Vi)",
+    strokes: 7,
+    strokeType: "Bao vi kết cấu",
+    compounds: "范围 (fànwéi - Phạm vi), 包围 (bāowéi - Bao vây), 周围 (zhōuwéi - Xung quanh)"
+  },
+  "国": {
+    pinyin: "guó",
+    hanViet: "Quốc",
+    meaning: "Đất nước, quốc gia, bờ cõi chủ quyền",
+    radical: "囗 (Vi - Vòng bao quanh)",
+    strokes: 8,
+    strokeType: "Toàn bao vây (Ngoài trước trong sau)",
+    compounds: "国家 (guójiā - Quốc gia), 国际 (guójì - Quốc tế), 中国 (zhōngguó - Trung Quốc)"
+  },
+  "场": {
+    pinyin: "chǎng",
+    hanViet: "Trường / Nơi chốn",
+    meaning: "Khu đất rộng, sân bãi, trường đấu",
+    radical: "土 (Thổ)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "机场 (jīchǎng - Sân bay), 操场 (cāochǎng - Sân tập), 场地 (chǎngdì - Địa điểm sân bãi)"
+  },
+  "坚": {
+    pinyin: "jiān",
+    hanViet: "Kiên",
+    meaning: "Kiên cố, rắn rỏi, kiên trì, vững vàng",
+    radical: "土 (Thổ)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "坚持 (jiānchí - Kiên trì), 坚固 (jiāngù - Kiên cố), 坚定 (jiāndìng - Kiên định)"
+  },
+  "境": {
+    pinyin: "jìng",
+    hanViet: "Cảnh",
+    meaning: "Ranh giới bờ cõi đất đai, hoàn cảnh sống",
+    radical: "土 (Thổ)",
+    strokes: 14,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "环境 (huánjìng - Môi trường), 境界 (jìngjiè - Cảnh giới), 处境 (chǔjìng - Hoàn cảnh)"
+  },
+  "备": {
+    pinyin: "bèi",
+    hanViet: "Bị",
+    meaning: "Trang bị, phòng bị, đầy đủ, sẵn sàng",
+    radical: "夂 (Trĩ)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "准备 (zhǔnbèi - Chuẩn bị), 具备 (jùbèi - Có đủ/Trang bị), 备份 (bèifèn - Sao lưu)"
+  },
+  "复": {
+    pinyin: "fù",
+    hanViet: "Phức / Phục",
+    meaning: "Trùng lặp, phục hồi, phức tạp nhiều lớp",
+    radical: "夂 (Trĩ)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "复杂 (fùzá - Phức tạp), 复习 (fùxí - Ôn tập), 恢复 (huīfù - Khôi phục)"
+  },
+  "大": {
+    pinyin: "dà",
+    hanViet: "Đại",
+    meaning: "To lớn, vĩ đại, quy mô rộng lớn",
+    radical: "大 (Đại)",
+    strokes: 3,
+    strokeType: "Đơn thể tự",
+    compounds: "大学 (dàxué - Đại học), 大陆 (dàlù - Đại lục), 大家 (dàjiā - Mọi người)"
+  },
+  "天": {
+    pinyin: "tiān",
+    hanViet: "Thiên",
+    meaning: "Bầu trời, thời tiết, ngày, thiên nhiên",
+    radical: "大 (Đại)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "今天 (jīntiān - Hôm nay), 明天 (míngtiān - Ngày mai), 天气 (tiānqì - Thời tiết)"
+  },
+  "好": {
+    pinyin: "hǎo",
+    hanViet: "Hảo",
+    meaning: "Tốt đẹp, hay, lành, thân thiện",
+    radical: "女 (Nữ)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "你好 (nǐhǎo - Xin chào), 很好 (hěnhǎo - Rất tốt), 好看 (hǎokàn - Đẹp mắt)"
+  },
+  "始": {
+    pinyin: "shǐ",
+    hanViet: "Thủy",
+    meaning: "Ban đầu, mở đầu, khởi thủy",
+    radical: "女 (Nữ)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "开始 (kāishǐ - Khởi đầu), 始终 (shǐzhōng - Trước sau như một), 初始 (chūshǐ - Ban đầu)"
+  },
+  "字": {
+    pinyin: "zì",
+    hanViet: "Tự",
+    meaning: "Chữ viết, văn tự, cách phát âm",
+    radical: "宀 (Miên)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "汉字 (hànzì - Chữ Hán), 字典 (zìdiǎn - Từ điển), 字体 (zìtǐ - Kiểu chữ phông chữ)"
+  },
+  "学": {
+    pinyin: "xué",
+    hanViet: "Học",
+    meaning: "Học tập, tiếp thu tri thức, ngành học thuật",
+    radical: "子 (Tử - Con cái)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "学习 (xuéxí - Học tập), 学术 (xuéshù - Học thuật), 大学 (dàxué - Đại học)"
+  },
+  "定": {
+    pinyin: "dìng",
+    hanViet: "Định",
+    meaning: "Cố định, ổn định, nhất định, quyết định",
+    radical: "宀 (Miên)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "一定 (yīdìng - Nhất định), 决定 (juédìng - Quyết định), 稳定 (wěndìng - Ổn định)"
+  },
+  "宜": {
+    pinyin: "yí",
+    hanViet: "Nghi",
+    meaning: "Thích hợp, vừa phải, phải lẽ",
+    radical: "宀 (Miên)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "便宜 (piányi - Giá rẻ), 適宜 (shìyí - Thích nghi), 宜人 (yírén - Dễ chịu)"
+  },
+  "实": {
+    pinyin: "shí",
+    hanViet: "Thực",
+    meaning: "Chân thực, có thực thể, sự thật, thực tế",
+    radical: "宀 (Miên - Mái nhà)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "实验 (shíyàn - Thực nghiệm), 实际 (shíjì - Thực tế), 证实 (zhèngshí - Chứng thực)"
+  },
+  "审": {
+    pinyin: "shěn",
+    hanViet: "Thẩm",
+    meaning: "Xem xét thẩm định cẩn trọng tường minh",
+    radical: "宀 (Miên)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "审视 (shěnshì - Thẩm định xem xét kỹ), 审查 (shěnchá - Thẩm tra), 审核 (shěnhé - Thẩm định duyệt)"
+  },
+  "尽": {
+    pinyin: "jǐn / jìn",
+    hanViet: "Tẫn / Tận",
+    meaning: "Hết sức, tận cùng, cho dù",
+    radical: "尸 (Thi)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "尽管 (jǐnguǎn - Cho dù), 尽力 (jìnlì - Dốc hết sức), 尽职 (jìnzhí - Tận tụy)"
+  },
   "展": {
     pinyin: "zhǎn",
     hanViet: "Triển",
@@ -1814,6 +2934,672 @@ export const HANZI_CHAR_DETAILS = {
     strokes: 10,
     strokeType: "Bán bao vây",
     compounds: "发展 (fāzhǎn - Phát triển), 展现 (zhǎnxiàn - Hiển hiện), 展望 (zhǎnwàng - Kỳ vọng tương lai)"
+  },
+  "师": {
+    pinyin: "shī",
+    hanViet: "Sư",
+    meaning: "Thầy dạy học, người làm mẫu mực, quân đội",
+    radical: "巾 (Cân)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "老师 (lǎoshī - Giáo viên), 导师 (dǎoshī - Người hướng dẫn), 大师 (dàshī - Bậc thầy)"
+  },
+  "希": {
+    pinyin: "xī",
+    hanViet: "Hy",
+    meaning: "Hy vọng, mong mỏi, hiếm có",
+    radical: "巾 (Cân)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "希望 (xīwàng - Hy vọng), 希冀 (xījì - Kỳ vọng)"
+  },
+  "帮": {
+    pinyin: "bāng",
+    hanViet: "Bang / Giúp",
+    meaning: "Giúp đỡ, bang trợ, cánh phe",
+    radical: "巾 (Cân)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "帮助 (bāngzhù - Giúp đỡ), 帮忙 (bāngmáng - Giúp một tay), 帮手 (bāngshǒu - Người trợ giúp)"
+  },
+  "常": {
+    pinyin: "cháng",
+    hanViet: "Thường",
+    meaning: "Thường xuyên, bình thường, đạo thường vĩnh cửu",
+    radical: "巾 (Cân)",
+    strokes: 11,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "经常 (jīngcháng - Thường xuyên), 非常 (fēicháng - Rất/Bất thường), 正常 (zhèngcháng - Bình thường)"
+  },
+  "平": {
+    pinyin: "píng",
+    hanViet: "Bình",
+    meaning: "Bằng phẳng, công bằng, bình an, yên ổn",
+    radical: "干 (Can)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "水平 (shuǐpíng - Trình độ), 平等 (píngděng - Bình đẳng), 平安 (píng'ān - Bình an)"
+  },
+  "序": {
+    pinyin: "xù",
+    hanViet: "Tự",
+    meaning: "Thứ tự, lời tựa bài viết, trật tự trường học",
+    radical: "广 (Quảng)",
+    strokes: 7,
+    strokeType: "Bán bao vây",
+    compounds: "秩序 (zhìxù - Trật tự), 顺序 (shùnxù - Thứ tự), 序言 (xùyán - Lời tựa)"
+  },
+  "应": {
+    pinyin: "yìng / yīng",
+    hanViet: "Ứng",
+    meaning: "Phản ứng, ứng đối, nên (ưng thuận)",
+    radical: "广 (Quảng)",
+    strokes: 7,
+    strokeType: "Bán bao vây",
+    compounds: "效应 (xiàoyìng - Hiệu ứng), 反应 (fǎnyìng - Phản ứng), 应当 (yīngdāng - Nên/Phải)"
+  },
+  "度": {
+    pinyin: "dù",
+    hanViet: "Độ",
+    meaning: "Mức độ, đo lường, nhiệt độ góc độ, độ lượng",
+    radical: "广 (Quảng)",
+    strokes: 9,
+    strokeType: "Bán bao vây",
+    compounds: "维度 (wéidù - Chiều kích), 制度 (zhìdù - Chế độ), 态度 (tàidu - Thái độ)"
+  },
+  "庸": {
+    pinyin: "yōng",
+    hanViet: "Dung",
+    meaning: "Bình thường tầm thường, cần dùng đến",
+    radical: "广 (Quảng)",
+    strokes: 11,
+    strokeType: "Bán bao vây",
+    compounds: "中庸 (zhōngyōng - Đạo trung dung), 平庸 (píngyōng - Tầm thường), 毋庸 (wúyōng - Không cần)"
+  },
+  "开": {
+    pinyin: "kāi",
+    hanViet: "Khai",
+    meaning: "Mở ra, bắt đầu, khai mở, lái xe",
+    radical: "廾 (Củng)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "开始 (kāishǐ - Bắt đầu), 开会 (kāihuì - Họp), 开创 (kāichuàng - Khai phá)"
+  },
+  "式": {
+    pinyin: "shì",
+    hanViet: "Thức",
+    meaning: "Phương thức, khuôn mẫu, nghi thức, công thức",
+    radical: "弋 (Dặc)",
+    strokes: 6,
+    strokeType: "Bán bao vây",
+    compounds: "模式 (móshì - Mô thức), 方式 (fāngshì - Phương thức), 公式 (gōngshì - Công thức)"
+  },
+  "影": {
+    pinyin: "yǐng",
+    hanViet: "Ảnh",
+    meaning: "Bóng râm, hình ảnh, ảnh hưởng phản chiếu",
+    radical: "彡 (Sam)",
+    strokes: 15,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "影响 (yǐngxiǎng - Ảnh hưởng), 电影 (diànyǐng - Phim điện ảnh), 影子 (yǐngzi - Chiếc bóng)"
+  },
+  "径": {
+    pinyin: "jìng",
+    hanViet: "Kính / Đường",
+    meaning: "Đường đi, bán kính đường kính, trực tiếp",
+    radical: "彳(Xích)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "途径 (tújìng - Con đường/Biện pháp), 直径 (zhíjìng - Đường kính), 捷径 (jiéjìng - Đường tắt)"
+  },
+  "律": {
+    pinyin: "lǜ",
+    hanViet: "Luật",
+    meaning: "Luật lệ pháp luật, quy tắc âm luật kỷ luật",
+    radical: "彳(Xích)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "规律 (guīlǜ - Quy luật), 法律 (fǎlǜ - Pháp luật), 纪律 (jìlǜ - Kỷ luật)"
+  },
+  "循": {
+    pinyin: "xún",
+    hanViet: "Tuần",
+    meaning: "Tuân theo quy củ trật tự, lần lượt",
+    radical: "彳(Xích)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "循序渐进 (xúnxù-jiànjìn - Tuần tự tiến lên), 循环 (xúnhuán - Tuần hoàn)"
+  },
+  "心": {
+    pinyin: "xīn",
+    hanViet: "Tâm",
+    meaning: "Trái tim, tấm lòng, tâm trí, ở chính giữa",
+    radical: "心 (Tâm)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "核心 (héxīn - Cốt lõi), 心情 (xīnqíng - Tâm trạng), 心理 (xīnlǐ - Tâm lý)"
+  },
+  "念": {
+    pinyin: "niàn",
+    hanViet: "Niệm",
+    meaning: "Suy nghĩ ghi nhớ trong lòng, đọc to, tưởng nhớ",
+    radical: "心 (Tâm)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "概念 (gàiniàn - Khái niệm), 纪念 (jìniàn - Kỷ niệm), 念书 (niànshū - Đọc sách học tập)"
+  },
+  "态": {
+    pinyin: "tài",
+    hanViet: "Thái",
+    meaning: "Dáng vẻ, thái độ tình trạng biểu hiện",
+    radical: "心 (Tâm)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "态度 (tàidu - Thái độ), 状态 (zhuàngtài - Trạng thái), 生态 (shēngtài - Sinh thái)"
+  },
+  "情": {
+    pinyin: "qíng",
+    hanViet: "Tình",
+    meaning: "Tình cảm, tâm tình, tình hình thực tế",
+    radical: "忄(Thụ tâm)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "事情 (shìqing - Sự tình), 情况 (qíngkuàng - Tình hình), 热情 (rèqíng - Nhiệt tình)"
+  },
+  "惯": {
+    pinyin: "guàn",
+    hanViet: "Quán / Quen",
+    meaning: "Quen thuộc, thói quen tập quán, nuông chiều",
+    radical: "忄(Thụ tâm)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "习惯 (xíguàn - Thói quen), 惯例 (guànlì - Tập quán lệ thường)"
+  },
+  "懂": {
+    pinyin: "dǒng",
+    hanViet: "Đổng / Hiểu",
+    meaning: "Hiểu rõ, thấu triệt, thông suốt ý nghĩa",
+    radical: "忄(Thụ tâm)",
+    strokes: 15,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "懂事 (dǒngshì - Hiểu chuyện), 听懂 (tīngdǒng - Nghe hiểu), 弄懂 (nòngdǒng - Làm sáng tỏ)"
+  },
+  "成": {
+    pinyin: "chéng",
+    hanViet: "Thành",
+    meaning: "Thành công, hoàn thành, trở thành, thành tựu",
+    radical: "戈 (Qua)",
+    strokes: 6,
+    strokeType: "Đơn thể tự",
+    compounds: "成果 (chéngguǒ - Thành quả), 成功 (chénggōng - Thành công), 成为 (chéngwéi - Trở thành)"
+  },
+  "打": {
+    pinyin: "dǎ",
+    hanViet: "Đả / Đánh",
+    meaning: "Đánh, gõ, bắt đầu, gọi điện thoại",
+    radical: "扌(Thủ)",
+    strokes: 5,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "打算 (dǎsuàn - Dự tính), 打电话 (dǎ diànhuà - Gọi điện), 打扫 (dǎsǎo - Quét dọn)"
+  },
+  "持": {
+    pinyin: "chí",
+    hanViet: "Trì",
+    meaning: "Cầm nắm, duy trì, gìn giữ, chống đỡ",
+    radical: "扌(Thủ)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "坚持 (jiānchí - Kiên trì), 保持 (bǎochí - Duy trì), 主持 (zhǔchí - Chủ trì)"
+  },
+  "据": {
+    pinyin: "jù",
+    hanViet: "Cứ / Căn Cứ",
+    meaning: "Bằng chứng, căn cứ, dựa vào làm chuẩn",
+    radical: "扌(Thủ - Tay)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "数据 (shùjù - Dữ liệu), 根据 (gēnjù - Căn cứ vào), 证据 (zhèngjù - Bằng chứng)"
+  },
+  "探": {
+    pinyin: "tàn",
+    hanViet: "Thám",
+    meaning: "Thăm dò, tìm tòi, khám phá tìm hiểu",
+    radical: "扌(Thủ)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "探讨 (tàntǎo - Thảo luận đào sâu), 探索 (tànsuǒ - Khám phá), 探究 (tànjiū - Tìm hiểu kỹ)"
+  },
+  "提": {
+    pinyin: "tí",
+    hanViet: "Đề",
+    meaning: "Nhấc lên, đề ra, nêu lên vấn đề",
+    radical: "扌(Thủ - Tay)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "提高 (tígāo - Nâng cao), 提出 (tíchū - Đề xuất), 提醒 (tíxǐng - Nhắc nhở)"
+  },
+  "效": {
+    pinyin: "xiào",
+    hanViet: "Hiệu",
+    meaning: "Hiệu quả, hiệu lực, noi theo bắt chước",
+    radical: "攵 (Phác)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "效果 (xiàoguǒ - Hiệu quả), 效率 (xiàolǜ - Năng suất hiệu suất), 效益 (xiàoyì - Lợi ích kinh tế)"
+  },
+  "数": {
+    pinyin: "shù / shǔ",
+    hanViet: "Số",
+    meaning: "Con số, số liệu, tính toán, định lượng",
+    radical: "攵 (Phác - Đánh khẽ)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "数据 (shùjù - Số liệu), 数字 (shùzì - Con số), 数量 (shùliàng - Số lượng)"
+  },
+  "整": {
+    pinyin: "zhěng",
+    hanViet: "Chỉnh",
+    meaning: "Chỉnh chu, toàn vẹn, sắp xếp ngay ngắn",
+    radical: "攵 (Phác)",
+    strokes: 16,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "整理 (zhěnglǐ - Chỉnh lý/Sắp xếp), 完整 (wánzhěng - Hoàn chỉnh), 整合 (zhěnghé - Tích hợp)"
+  },
+  "文": {
+    pinyin: "wén",
+    hanViet: "Văn",
+    meaning: "Văn hóa, chữ viết, văn bản, văn chương",
+    radical: "文 (Văn)",
+    strokes: 4,
+    strokeType: "Đơn thể tự (Chữ đơn độc lập)",
+    compounds: "论文 (lùnwén - Luận văn), 文化 (wénhuà - Văn hóa), 文献 (wénxiàn - Tài liệu)"
+  },
+  "新": {
+    pinyin: "xīn",
+    hanViet: "Tân",
+    meaning: "Mới mẻ, tươi mới, canh tân đổi mới",
+    radical: "斤 (Cân - Búa rìu)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "创新 (chuàngxīn - Đổi mới), 新型 (xīnxíng - Kiểu mới), 新鲜 (xīnxiān - Tươi mới)"
+  },
+  "旅": {
+    pinyin: "lǚ",
+    hanViet: "Lữ",
+    meaning: "Đi xa, lữ khách, du lịch, đoàn quân",
+    radical: "方 (Phương)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "旅游 (lǚyóu - Du lịch), 旅行 (lǚxíng - Lữ hành), 旅馆 (lǚguǎn - Khách sạn)"
+  },
+  "早": {
+    pinyin: "zǎo",
+    hanViet: "Tảo / Sớm",
+    meaning: "Buổi sáng, từ sớm, trước thời hạn",
+    radical: "日 (Nhật)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "早上 (zǎoshang - Buổi sáng), 早安 (zǎo'ān - Chào buổi sáng), 提早 (tízǎo - Sớm hơn dự kiến)"
+  },
+  "明": {
+    pinyin: "míng",
+    hanViet: "Minh",
+    meaning: "Sáng sủa, thông minh, ngày mai, rõ ràng",
+    radical: "日 (Nhật)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "明天 (míngtiān - Ngày mai), 明白 (míngbai - Hiểu rõ), 光明 (guāngmíng - Quang minh)"
+  },
+  "易": {
+    pinyin: "yì",
+    hanViet: "Dị / Dịch",
+    meaning: "Dễ dàng đơn giản, biến dịch thay đổi, kinh Dịch",
+    radical: "日 (Nhật)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "容易 (róngyì - Dễ dàng), 易于 (yìyú - Dễ làm), 贸易 (màoyì - Mậu dịch buôn bán)"
+  },
+  "昨": {
+    pinyin: "zuó",
+    hanViet: "Tạc / Hôm qua",
+    meaning: "Ngày hôm qua, ngày đã qua",
+    radical: "日 (Nhật)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "昨天 (zuótiān - Hôm qua), 昨日 (zuórì - Ngày hôm qua)"
+  },
+  "显": {
+    pinyin: "xiǎn",
+    hanViet: "Hiển",
+    meaning: "Rõ ràng lộ ra, hiển thị, vẻ vang",
+    radical: "日 (Nhật)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "显著 (xiǎnzhù - Nổi bật), 显示 (xiǎnshì - Hiển thị), 明显 (míngxiǎn - Rõ ràng)"
+  },
+  "晚": {
+    pinyin: "wǎn",
+    hanViet: "Vãn / Tối",
+    meaning: "Buổi tối, muộn màng, ban đêm",
+    radical: "日 (Nhật)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "晚上 (wǎnshang - Buổi tối), 晚安 (wǎn'ān - Chúc ngủ ngon), 迟到 (chídào - Đến muộn)"
+  },
+  "晴": {
+    pinyin: "qíng",
+    hanViet: "Tình / Nắng",
+    meaning: "Trời nắng ráo, không mây, quang đãng",
+    radical: "日 (Nhật)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "晴天 (qíngtiān - Ngày nắng), 晴朗 (qínglǎng - Trong trẻo quang đãng)"
+  },
+  "朋": {
+    pinyin: "péng",
+    hanViet: "Bằng",
+    meaning: "Bạn bè bè bạn, cùng chung chí hướng",
+    radical: "月 (Nguyệt)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "朋友 (péngyou - Bạn bè), 朋党 (péngdǎng - Bè phái)"
+  },
+  "望": {
+    pinyin: "wàng",
+    hanViet: "Vọng",
+    meaning: "Trông ngóng, nhìn xa, danh vọng, kỳ vọng",
+    radical: "月 (Nguyệt)",
+    strokes: 11,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "希望 (xīwàng - Hy vọng), 望远 (wàngyuǎn - Trông xa), 期望 (qīwàng - Kỳ vọng)"
+  },
+  "机": {
+    pinyin: "jī",
+    hanViet: "Cơ",
+    meaning: "Máy móc, then chốt, thời cơ, máy bay",
+    radical: "木 (Mộc)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "机会 (jīhuì - Cơ hội), 飞机 (fēijī - Máy bay), 机制 (jīzhì - Cơ chế)"
+  },
+  "杂": {
+    pinyin: "zá",
+    hanViet: "Tạp",
+    meaning: "Nhiều loại lẫn lộn, phức tạp, tạp chất",
+    radical: "木 (Mộc)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "复杂 (fùzá - Phức tạp), 杂志 (zázhì - Tạp chí), 杂乱 (záluàn - Hỗn loạn)"
+  },
+  "构": {
+    pinyin: "gòu",
+    hanViet: "Cấu",
+    meaning: "Kết cấu, cấu thành, dàn dựng, chế tác",
+    radical: "木 (Mộc)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "结构 (jiégòu - Kết cấu), 构架 (gòujià - Khung sườn), 构思 (gòusī - Lên ý tưởng)"
+  },
+  "析": {
+    pinyin: "xī",
+    hanViet: "Tích",
+    meaning: "Chẻ gỗ theo thớ để quan sát, mổ xẻ phân tích bản chất",
+    radical: "木 (Mộc - Cây gỗ)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "分析 (fēnxī - Phân tích), 剖析 (pōuxī - Mổ xẻ sâu sắc), 解析 (jiěxī - Giải tích)"
+  },
+  "果": {
+    pinyin: "guǒ",
+    hanViet: "Quả",
+    meaning: "Hoa quả, trái cây, kết quả quả thực",
+    radical: "木 (Mộc)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "成果 (chéngguǒ - Thành quả), 结果 (jiéguǒ - Kết quả), 水果 (shuǐguǒ - Trái cây)"
+  },
+  "查": {
+    pinyin: "chá",
+    hanViet: "Tra",
+    meaning: "Tra cứu, kiểm tra, tra xét nguồn gốc",
+    radical: "木 (Mộc)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "检查 (jiǎnchá - Kiểm tra), 调查 (diàochá - Điều tra), 查找 (cházhǎo - Tìm kiếm)"
+  },
+  "核": {
+    pinyin: "hé",
+    hanViet: "Hạch",
+    meaning: "Hạt nhân cứng bên trong quả, yếu tố cốt lõi trung tâm",
+    radical: "木 (Mộc - Cây gỗ)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "核心 (héxīn - Cốt lõi), 核实 (héshí - Kiểm tra xác minh), 核能 (hénéng - Năng lượng hạt nhân)"
+  },
+  "格": {
+    pinyin: "gé",
+    hanViet: "Cách",
+    meaning: "Khung ô, quy cách, phẩm cách, tư cách",
+    radical: "木 (Mộc)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "严格 (yángé - Nghiêm khắc), 格局 (géjú - Cục diện/Tầm nhìn), 资格 (zīgé - Tư cách)"
+  },
+  "检": {
+    pinyin: "jiǎn",
+    hanViet: "Kiểm",
+    meaning: "Kiểm tra, xem xét, kiểm nghiệm, kiểm điểm",
+    radical: "木 (Mộc)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "检查 (jiǎnchá - Kiểm tra), 检验 (jiǎnyàn - Kiểm nghiệm), 检讨 (jiǎntǎo - Kiểm điểm)"
+  },
+  "楚": {
+    pinyin: "chǔ",
+    hanViet: "Sở",
+    meaning: "Rõ ràng tường minh, cây bụi gai, nước Sở cổ",
+    radical: "木 (Mộc)",
+    strokes: 13,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "清楚 (qīngchu - Tường minh rõ ràng), 楚楚 (chǔchǔ - Xinh đẹp thanh tú)"
+  },
+  "概": {
+    pinyin: "gài",
+    hanViet: "Khái",
+    meaning: "Đại khái, khái niệm, khí độ khái quát",
+    radical: "木 (Mộc)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "概念 (gàiniàn - Khái niệm), 大概 (dàgài - Khoảng chừng), 概括 (gàikuò - Khái quát)"
+  },
+  "欢": {
+    pinyin: "huān",
+    hanViet: "Hoan",
+    meaning: "Vui sướng, hân hoan, hoan nghênh",
+    radical: "欠 (Khiếm)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "喜欢 (xǐhuan - Yêu thích), 欢迎 (huānyíng - Hoan nghênh), 欢乐 (huānlè - Vui mừng)"
+  },
+  "步": {
+    pinyin: "bù",
+    hanViet: "Bộ / Bước",
+    meaning: "Bước chân, bước đi, giai đoạn, đi bộ",
+    radical: "止 (Chỉ)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "跑步 (pǎobù - Chạy bộ), 进步 (jìnbù - Tiến bộ), 脚步 (jiǎobù - Bước chân)"
+  },
+  "毋": {
+    pinyin: "wú",
+    hanViet: "Vô / Đừng",
+    meaning: "Không nên, đừng, không có",
+    radical: "毋 (Vô)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "毋庸置疑 (wúyōng-zhìyí - Không cần nghi ngờ), 毋宁 (wúníng - Thà rằng)"
+  },
+  "比": {
+    pinyin: "bǐ",
+    hanViet: "Tỷ / So sánh",
+    meaning: "So sánh đối chiếu, tỷ lệ, sánh vai",
+    radical: "比 (Tỷ)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "比较 (bǐjiào - So sánh), 比例 (bǐlì - Tỷ lệ), 比如 (bǐrú - Ví dụ như)"
+  },
+  "水": {
+    pinyin: "shuǐ",
+    hanViet: "Thủy",
+    meaning: "Nước, chất lỏng, sông ngòi, trình độ",
+    radical: "水 (Thủy)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "水平 (shuǐpíng - Trình độ), 水果 (shuǐguǒ - Trái cây), 洪水 (hóngshuǐ - Lũ lụt)"
+  },
+  "汉": {
+    pinyin: "hàn",
+    hanViet: "Hán",
+    meaning: "Dân tộc Hán, sông Hán, tiếng Hán",
+    radical: "氵(Thủy)",
+    strokes: 5,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "汉语 (hànyǔ - Tiếng Trung), 汉字 (hànzì - Chữ Hán), 武汉 (Wǔhàn - Vũ Hán)"
+  },
+  "流": {
+    pinyin: "liú",
+    hanViet: "Lưu",
+    meaning: "Chảy xuôi, lan truyền, trôi nổi, dòng chảy",
+    radical: "氵(Thủy)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "交流 (jiāoliú - Giao lưu), 流行 (liúxíng - Thịnh hành), 水流 (shuǐliú - Dòng nước)"
+  },
+  "济": {
+    pinyin: "jì",
+    hanViet: "Tế",
+    meaning: "Cứu giúp nhân dân vượt qua hoạn nạn, giúp ích",
+    radical: "氵(Thủy - Nước)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "经济 (jīngjì - Kinh tế), 救济 (jiùjì - Cứu trợ), 普济 (pǔjì - Giúp ích muôn loài)"
+  },
+  "深": {
+    pinyin: "shēn",
+    hanViet: "Thâm / Sâu",
+    meaning: "Sâu thẳm, sâu sắc, đậm đặc",
+    radical: "氵(Thủy)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "深刻 (shēnkè - Sâu sắc), 深入 (shēnrù - Đi sâu vào), 深厚 (shēnhòu - Thâm hậu)"
+  },
+  "清": {
+    pinyin: "qīng",
+    hanViet: "Thanh",
+    meaning: "Trong sạch, sáng rõ, thanh khiết, yên tĩnh",
+    radical: "氵(Thủy)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "清楚 (qīngchu - Rõ ràng), 清理 (qīnglǐ - Dọn dẹp), 清晰 (qīngxī - Rõ nét)"
+  },
+  "渐": {
+    pinyin: "jiàn",
+    hanViet: "Tiệm",
+    meaning: "Dần dần từng bước một, tiệm tiến",
+    radical: "氵(Thủy)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "渐进 (jiànjìn - Tiến lên từng bước), 逐渐 (zhújiàn - Dần dần)"
+  },
+  "游": {
+    pinyin: "yóu",
+    hanViet: "Du",
+    meaning: "Bơi lội, dạo chơi, du ngoạn",
+    radical: "氵(Thủy)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "旅游 (lǚyóu - Du lịch), 游泳 (yóuyǒng - Bơi lội), 游览 (yóulǎn - Du ngoạn)"
+  },
+  "源": {
+    pinyin: "yuán",
+    hanViet: "Nguồn / Nguyên",
+    meaning: "Nguồn nước khởi đầu, ngọn nguồn tài nguyên",
+    radical: "氵(Thủy)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "来源 (láiyuán - Nguồn gốc), 资源 (zīyuán - Tài nguyên), 溯源 (sùyuán - Tìm nguồn)"
+  },
+  "溯": {
+    pinyin: "sù",
+    hanViet: "Tố",
+    meaning: "Đi ngược dòng nước tìm về nguồn cội ban đầu",
+    radical: "氵(Thủy)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "溯源 (sùyuán - Truy tìm căn nguyên), 追溯 (zhuīsù - Truy ngược thời gian)"
+  },
+  "演": {
+    pinyin: "yǎn",
+    hanViet: "Diễn",
+    meaning: "Diễn giải mở rộng, biến chuyển dần dần, biểu diễn",
+    radical: "氵(Thủy)",
+    strokes: 14,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "演变 (yǎnbiàn - Diễn biến), 演说 (yǎnshuō - Diễn thuyết), 演出 (yǎnchū - Biểu diễn)"
+  },
+  "点": {
+    pinyin: "diǎn",
+    hanViet: "Điểm",
+    meaning: "Giọt nhỏ, chấm tròn, điểm mấu chốt, giờ đồng hồ",
+    radical: "灬 (Hỏa)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "重点 (zhòngdiǎn - Trọng điểm), 点心 (diǎnxin - Điểm tâm), 观点 (guāndiǎn - Quan điểm)"
+  },
+  "炼": {
+    pinyin: "liàn",
+    hanViet: "Luyện",
+    meaning: "Tôi luyện qua lửa, chưng cất tinh hoa",
+    radical: "火 (Hỏa)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "提炼 (tíliàn - Chiết xuất tinh lọc), 锻炼 (duànliàn - Rèn luyện), 冶炼 (yěliàn - Luyện kim)"
+  },
+  "热": {
+    pinyin: "rè",
+    hanViet: "Nhiệt / Nóng",
+    meaning: "Nhiệt độ cao, nóng bỏng, nhiệt tình",
+    radical: "灬 (Hỏa)",
+    strokes: 10,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "热情 (rèqíng - Nhiệt tình), 热闹 (rènao - Náo nhiệt), 天气热 (tiānqì rè - Trời nóng)"
+  },
+  "焦": {
+    pinyin: "jiāo",
+    hanViet: "Tiêu",
+    meaning: "Tiêu điểm, cháy sém, lo lắng sốt ruột",
+    radical: "灬 (Hỏa)",
+    strokes: 12,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "焦点 (jiāodiǎn - Tiêu điểm), 聚焦 (jùjiāo - Hội tụ tiêu cự), 焦虑 (jiāolǜ - Lo lắng)"
+  },
+  "照": {
+    pinyin: "zhào",
+    hanViet: "Chiếu",
+    meaning: "Chiếu sáng, chụp ảnh, soi rọi, chăm sóc",
+    radical: "灬 (Hỏa)",
+    strokes: 13,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "照顾 (zhàogù - Chăm sóc), 照片 (zhàopiàn - Bức ảnh), 照明 (zhàomíng - Chiếu sáng)"
+  },
+  "独": {
+    pinyin: "dú",
+    hanViet: "Độc",
+    meaning: "Một mình, đơn độc, độc lập, độc đáo",
+    radical: "犭(Khuyển)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "独自 (dúzì - Một mình), 独立 (dúlì - Độc lập), 独到 (dúdào - Độc đáo riêng biệt)"
   },
   "环": {
     pinyin: "huán",
@@ -1824,14 +3610,860 @@ export const HANZI_CHAR_DETAILS = {
     strokeType: "Tả hữu kết cấu",
     compounds: "环境 (huánjìng - Môi trường), 环节 (huánjié - Khâu/Mắt xích), 循环 (xúnhuán - Tuần hoàn)"
   },
-  "境": {
-    pinyin: "jìng",
-    hanViet: "Cảnh",
-    meaning: "Ranh giới bờ cõi đất đai, hoàn cảnh sống",
-    radical: "土 (Thổ)",
+  "现": {
+    pinyin: "xiàn",
+    hanViet: "Hiện",
+    meaning: "Hiện tại, lộ ra, xuất hiện, thực tế",
+    radical: "王 (Ngọc)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "现在 (xiànzài - Bây giờ), 发现 (fāxiàn - Phát hiện), 现实 (xiànshí - Hiện thực)"
+  },
+  "理": {
+    pinyin: "lǐ",
+    hanViet: "Lý",
+    meaning: "Đạo lý, quy luật, thớ ngọc, quản lý sắp xếp",
+    radical: "王 (Ngọc)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "理论 (lǐlùn - Lý luận), 整理 (zhěnglǐ - Chỉnh lý), 理由 (lǐyóu - Lý do)"
+  },
+  "瓶": {
+    pinyin: "píng",
+    hanViet: "Bình",
+    meaning: "Cái chai, cái bình đựng cổ hẹp",
+    radical: "瓦 (Ngõa)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "瓶颈 (píngjǐng - Nút thắt cổ chai), 花瓶 (huāpíng - Bình hoa), 瓶子 (píngzi - Chai lọ)"
+  },
+  "生": {
+    pinyin: "shēng",
+    hanViet: "Sinh",
+    meaning: "Sinh ra, cuộc sống, học sinh, sống sót",
+    radical: "生 (Sinh)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "学生 (xuéshēng - Học sinh), 生活 (shēnghuó - Đời sống), 生病 (shēngbìng - Bị bệnh)"
+  },
+  "申": {
+    pinyin: "shēn",
+    hanViet: "Thân",
+    meaning: "Bày tỏ, trình bày, thỉnh cầu, chi Thân (con khỉ)",
+    radical: "田 (Điền)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "申请 (shēnqǐng - Nộp đơn/Thỉnh cầu), 申报 (shēnbào - Kê khai báo cáo)"
+  },
+  "电": {
+    pinyin: "diàn",
+    hanViet: "Điện",
+    meaning: "Tia chớp, năng lượng điện, điện tử",
+    radical: "雨 (Vũ)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "电脑 (diànnǎo - Máy vi tính), 电话 (diànhuà - Điện thoại), 电影 (diànyǐng - Phim ảnh)"
+  },
+  "略": {
+    pinyin: "lüè",
+    hanViet: "Lược",
+    meaning: "Lược thuật, sơ lược, mưu lược, xâm lược",
+    radical: "田 (Điền)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "策略 (cèlüè - Chiến lược), 战略 (zhànlüè - Chiến lược), 概略 (gàilüè - Đại lược)"
+  },
+  "疑": {
+    pinyin: "yí",
+    hanViet: "Nghi",
+    meaning: "Nghi ngờ, ngờ vực, do dự hoài nghi",
+    radical: "疋 (Sơ)",
     strokes: 14,
     strokeType: "Tả hữu kết cấu",
-    compounds: "环境 (huánjìng - Môi trường), 境界 (jìngjiè - Cảnh giới), 处境 (chǔjìng - Hoàn cảnh)"
+    compounds: "疑问 (yíwèn - Nghi vấn), 怀疑 (huáiyí - Hoài nghi), 疑难 (yínán - Nghi nan khó khăn)"
+  },
+  "病": {
+    pinyin: "bìng",
+    hanViet: "Bệnh",
+    meaning: "Tật bệnh, ốm đau, khuyết điểm bệnh hoạn",
+    radical: "疒(Nạch)",
+    strokes: 10,
+    strokeType: "Bán bao vây",
+    compounds: "生病 (shēngbìng - Bị ốm), 看病 (kànbìng - Đi khám bệnh), 疾病 (jíbìng - Dịch bệnh tật)"
+  },
+  "相": {
+    pinyin: "xiāng / xiàng",
+    hanViet: "Tương / Tướng",
+    meaning: "Cùng nhau qua lại (tương hỗ), tướng mạo tướng mạo",
+    radical: "目 (Mục)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "相信 (xiāngxìn - Tin tưởng), 相当 (xiāngdāng - Tương đương), 互相 (hùxiāng - Lẫn nhau)"
+  },
+  "盾": {
+    pinyin: "dùn",
+    hanViet: "Thuẫn / Khiên",
+    meaning: "Tấm khiên che chắn phòng thủ, tiền tệ đồng",
+    radical: "目 (Mục)",
+    strokes: 9,
+    strokeType: "Bán bao vây",
+    compounds: "矛盾 (máodùn - Mâu thuẫn), 后盾 (hòudùn - Hậu thuẫn vững chắc)"
+  },
+  "真": {
+    pinyin: "zhēn",
+    hanViet: "Chân / Thật",
+    meaning: "Chân thật, quả thực, bản chất đích thực",
+    radical: "目 (Mục)",
+    strokes: 10,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "认真 (rènzhēn - Nghiêm túc), 真正 (zhēnzhèng - Chân chính), 真诚 (zhēnchéng - Chân thành)"
+  },
+  "矛": {
+    pinyin: "máo",
+    hanViet: "Mâu / Giáo",
+    meaning: "Cây giáo dài tấn công kẻ địch",
+    radical: "矛 (Mâu)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "矛盾 (máodùn - Mâu thuẫn), 矛头 (máotóu - Mũi nhọn công kích)"
+  },
+  "研": {
+    pinyin: "yán",
+    hanViet: "Nghiên",
+    meaning: "Mài đá, nghiền ngẫm, nghiên cứu, tìm tòi sâu sắc",
+    radical: "石 (Thạch - Đá)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu (Trái sang phải)",
+    compounds: "研究 (yánjiū - Nghiên cứu), 钻研 (zuānyán - Đào sâu nghiên cứu), 科研 (kēyán - Nghiên cứu khoa học)"
+  },
+  "破": {
+    pinyin: "pò",
+    hanViet: "Phá",
+    meaning: "Phá vỡ rào cản, bể nát, phá hoại",
+    radical: "石 (Thạch)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "突破 (tūpò - Đột phá), 破裂 (pòliè - Rạn nứt), 破除 (pòchú - Xóa bỏ)"
+  },
+  "示": {
+    pinyin: "shì",
+    hanViet: "Thị",
+    meaning: "Bày tỏ cho thấy, biểu thị, chỉ dẫn",
+    radical: "示 (Thị)",
+    strokes: 5,
+    strokeType: "Đơn thể tự",
+    compounds: "启示 (qǐshì - Gợi ý/Chỉ dẫn), 显示 (xiǎnshì - Hiển thị), 指示 (zhǐshì - Chỉ thị)"
+  },
+  "积": {
+    pinyin: "jī",
+    hanViet: "Tích",
+    meaning: "Tích tụ, tích lũy theo năm tháng, diện tích",
+    radical: "禾 (Hòa)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "积累 (jīlěi - Tích lũy), 积极 (jījí - Tích cực), 体积 (tǐjī - Thể tích)"
+  },
+  "移": {
+    pinyin: "yí",
+    hanViet: "Di / Dời",
+    meaning: "Dịch chuyển, di chuyển, thay đổi biến dịch",
+    radical: "禾 (Hòa)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "移动 (yídòng - Di động), 移民 (yímín - Di dân), 转移 (zhuǎnyí - Chuyển đổi)"
+  },
+  "究": {
+    pinyin: "jiū",
+    hanViet: "Cứu",
+    meaning: "Vào tận hang cùng, tìm hiểu đến tận cùng chân lý",
+    radical: "穴 (Huyệt - Hang động)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu (Trên xuống dưới)",
+    compounds: "研究 (yánjiū - Nghiên cứu), 追究 (zhuījiū - Truy cứu trách nhiệm), 究竟 (jiùjìng - Rốt cuộc)"
+  },
+  "突": {
+    pinyin: "tū",
+    hanViet: "Đột",
+    meaning: "Đột nhiên, bất ngờ lao ra, đột phá",
+    radical: "穴 (Huyệt)",
+    strokes: 9,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "突破 (tūpò - Đột phá), 突然 (tūrán - Đột nhiên), 冲突 (chōngtū - Xung đột)"
+  },
+  "站": {
+    pinyin: "zhàn",
+    hanViet: "Trạm / Đứng",
+    meaning: "Trạm dừng xe, đứng thẳng trên mặt đất",
+    radical: "立 (Lập)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "车站 (chēzhàn - Bến xe), 站立 (zhànlì - Đứng thẳng), 网站 (wǎngzhàn - Trang web)"
+  },
+  "答": {
+    pinyin: "dá",
+    hanViet: "Đáp",
+    meaning: "Trả lời, hồi đáp, giải đáp thắc mắc",
+    radical: "竹 (Trúc - Tre)",
+    strokes: 12,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "答辩 (dábiàn - Bảo vệ luận án), 回答 (huídá - Trả lời), 解答 (jiědá - Giải đáp)"
+  },
+  "策": {
+    pinyin: "cè",
+    hanViet: "Sách",
+    meaning: "Mưu sách, kế sách, sách lược chính sách",
+    radical: "竹 (Trúc)",
+    strokes: 12,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "策略 (cèlüè - Sách lược), 政策 (zhèngcè - Chính sách), 决策 (juécè - Ra quyết định)"
+  },
+  "简": {
+    pinyin: "jiǎn",
+    hanViet: "Giản",
+    meaning: "Đơn giản, mộc mạc, thẻ tre ghi chép cổ đại",
+    radical: "竹 (Trúc)",
+    strokes: 13,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "简单 (jiǎndān - Đơn giản), 简明 (jiǎnmíng - Ngắn gọn rõ ràng), 简述 (jiǎnshù - Tóm lược)"
+  },
+  "算": {
+    pinyin: "suàn",
+    hanViet: "Toán / Tính",
+    meaning: "Tính toán, lập kế hoạch, coi như là",
+    radical: "竹 (Trúc)",
+    strokes: 14,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "打算 (dǎsuàn - Dự định), 计算 (jìsuàn - Tính toán), 算了 (suànle - Thôi bỏ qua)"
+  },
+  "管": {
+    pinyin: "guǎn",
+    hanViet: "Quản",
+    meaning: "Ống sáo, quản lý, chăm nom, quản thúc",
+    radical: "竹 (Trúc)",
+    strokes: 14,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "管理 (guǎnlǐ - Quản lý), 尽管 (jǐnguǎn - Cứ việc/Mặc dù), 管辖 (guǎnxiá - Quản hạt)"
+  },
+  "系": {
+    pinyin: "xì",
+    hanViet: "Hệ",
+    meaning: "Hệ thống, quan hệ ràng buộc, khoa viện đại học",
+    radical: "糸 (Mịch)",
+    strokes: 7,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "关系 (guānxì - Quan hệ), 系统 (xìtǒng - Hệ thống), 联系 (liánxì - Liên lạc)"
+  },
+  "累": {
+    pinyin: "lěi / lèi",
+    hanViet: "Lũy / Luy",
+    meaning: "Chồng chất tích lũy, mệt mỏi vất vả",
+    radical: "糸 (Mịch)",
+    strokes: 11,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "积累 (jīlěi - Tích lũy), 劳累 (láolèi - Mệt nhọc), 连累 (liánlěi - Liên lụy)"
+  },
+  "绍": {
+    pinyin: "shào",
+    hanViet: "Thiệu",
+    meaning: "Tiếp nối, dẫn dắt, giới thiệu",
+    radical: "纟(Mịch)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "介绍 (jièshào - Giới thiệu), 绍介 (shàojiè - Môi giới truyền bá)"
+  },
+  "经": {
+    pinyin: "jīng",
+    hanViet: "Kinh",
+    meaning: "Kinh bang tế thế, trải qua, kinh qua, đường lối",
+    radical: "纟(Mịch - Sợi tơ)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "经济 (jīngjì - Kinh tế), 经验 (jīngyàn - Kinh nghiệm), 经典 (jīngdiǎn - Kinh điển)"
+  },
+  "结": {
+    pinyin: "jié",
+    hanViet: "Kết",
+    meaning: "Thắt nút, kết thúc, đúc kết, kết nối thành đoàn",
+    radical: "纟(Mịch)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "结束 (jiéshù - Kết thúc), 结果 (jiéguǒ - Kết quả), 结构 (jiégòu - Kết cấu)"
+  },
+  "维": {
+    pinyin: "wéi",
+    hanViet: "Duy",
+    meaning: "Duy trì, liên kết, chiều kích không gian",
+    radical: "纟(Mịch)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "维度 (wéidù - Chiều kích), 维持 (wéichí - Duy trì), 思维 (sīwéi - Tư duy)"
+  },
+  "综": {
+    pinyin: "zōng",
+    hanViet: "Tổng",
+    meaning: "Tập hợp nhiều mối lại, tổng hợp toàn diện",
+    radical: "纟(Mịch)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "综合 (zōnghé - Tổng hợp), 综述 (zōngshù - Tổng quan tài liệu)"
+  },
+  "罗": {
+    pinyin: "luó",
+    hanViet: "La",
+    meaning: "Lưới bắt chim, la bàn, lụa là, xếp hàng",
+    radical: "罒 (Võng)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "逻辑 (luóji - Logic), 罗盘 (luópán - La bàn), 罗列 (luóliè - Liệt kê)"
+  },
+  "置": {
+    pinyin: "zhì",
+    hanViet: "Trí",
+    meaning: "Đặt để vào vị trí, sắm đặt bố trí",
+    radical: "罒 (Võng)",
+    strokes: 13,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "放置 (fàngzhì - Đặt để), 设置 (shèzhì - Thiết lập), 位置 (wèizhì - Vị trí)"
+  },
+  "老": {
+    pinyin: "lǎo",
+    hanViet: "Lão",
+    meaning: "Người cao tuổi, từng trải, già dặn, tôn kính",
+    radical: "耂 (Lão)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "老师 (lǎoshī - Thầy cô), 老人 (lǎorén - Người già), 古老 (gǔlǎo - Cổ kính)"
+  },
+  "考": {
+    pinyin: "kǎo",
+    hanViet: "Khảo",
+    meaning: "Khảo nghiệm, thi cử, khảo sát, kiểm tra",
+    radical: "耂 (Lão)",
+    strokes: 6,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "考试 (kǎoshì - Thi cử), 考虑 (kǎolǜ - Cân nhắc), 考察 (kǎochá - Khảo sát)"
+  },
+  "而": {
+    pinyin: "ér",
+    hanViet: "Nhi",
+    meaning: "Và, mà lại, nối kết hai vế câu",
+    radical: "而 (Nhi)",
+    strokes: 6,
+    strokeType: "Đơn thể tự",
+    compounds: "显而易见 (xiǎn'ér-yìjiàn - Dễ thấy rõ ràng), 而且 (érqiě - Hơn nữa), 而已 (éryǐ - Mà thôi)"
+  },
+  "聚": {
+    pinyin: "jù",
+    hanViet: "Tụ",
+    meaning: "Gom lại, tụ họp đông đủ, tập trung",
+    radical: "耳 (Nhĩ)",
+    strokes: 14,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "聚焦 (jùjiāo - Tiêu điểm tập trung), 聚集 (jùjí - Tụ họp), 聚会 (jùhuì - Họp mặt)"
+  },
+  "能": {
+    pinyin: "néng",
+    hanViet: "Năng",
+    meaning: "Có thể, năng lực, tài năng, năng lượng",
+    radical: "月 (Nguyệt/Nhục)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "能力 (nénglì - Năng lực), 能量 (néngliàng - Năng lượng), 能够 (nénggòu - Có thể)"
+  },
+  "脑": {
+    pinyin: "nǎo",
+    hanViet: "Não",
+    meaning: "Bộ não, trí tuệ, cơ quan tư duy trung ương",
+    radical: "月 (Nguyệt/Nhục)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "电脑 (diànnǎo - Máy tính), 头脑 (tóunǎo - Trí óc), 脑力 (nǎolì - Trí lực)"
+  },
+  "苹": {
+    pinyin: "píng",
+    hanViet: "Bình / Táo",
+    meaning: "Cây táo, loài cỏ bình",
+    radical: "艹 (Thảo)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "苹果 (píngguǒ - Quả táo), 苹果汁 (píngguǒzhī - Nước ép táo)"
+  },
+  "范": {
+    pinyin: "fàn",
+    hanViet: "Phạm",
+    meaning: "Khuôn mẫu, phạm vi giới hạn, gương mẫu",
+    radical: "艹 (Thảo)",
+    strokes: 8,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "范围 (fànwéi - Phạm vi), 示范 (shìfàn - Thị phạm/Làm mẫu), 规范 (guīfàn - Chuẩn mực)"
+  },
+  "著": {
+    pinyin: "zhù / zhe",
+    hanViet: "Trứ",
+    meaning: "Nổi bật, trước tác viết sách, rõ rệt",
+    radical: "艹 (Thảo)",
+    strokes: 11,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "显著 (xiǎnzhù - Rõ rệt), 著名 (zhùmíng - Nổi tiếng), 著作 (zhùzuò - Tác phẩm trước tác)"
+  },
+  "行": {
+    pinyin: "xíng / háng",
+    hanViet: "Hành / Hàng",
+    meaning: "Đi đứng, hành động, thịnh hành, ngành nghề ngân hàng",
+    radical: "行 (Hành)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "流行 (liúxíng - Thịnh hành), 行动 (xíngdòng - Hành động), 银行 (yínháng - Ngân hàng)"
+  },
+  "西": {
+    pinyin: "xī",
+    hanViet: "Tây",
+    meaning: "Phương Tây, hướng mặt trời lặn",
+    radical: "覀 (Á)",
+    strokes: 6,
+    strokeType: "Đơn thể tự",
+    compounds: "东西 (dōngxi - Đồ vật), 西方 (xīfāng - Phương Tây), 西瓜 (xīguā - Dưa hấu)"
+  },
+  "见": {
+    pinyin: "jiàn",
+    hanViet: "Kiến",
+    meaning: "Nhìn thấy, gặp gỡ, ý kiến, kiến thức",
+    radical: "见 (Kiến)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "再见 (zàijiàn - Tạm biệt), 见面 (jiànmiàn - Gặp mặt), 意见 (yìjiàn - Ý kiến)"
+  },
+  "观": {
+    pinyin: "guān",
+    hanViet: "Quan",
+    meaning: "Quan sát, nhìn ngắm, quan điểm, diện mạo",
+    radical: "见 (Kiến)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "观察 (guānchá - Quan sát), 观点 (guāndiǎn - Quan điểm), 宏观 (hóngguān - Vĩ mô)"
+  },
+  "规": {
+    pinyin: "guī",
+    hanViet: "Quy",
+    meaning: "Quy tắc, khuôn mẫu compa, quy củ",
+    radical: "见 (Kiến)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "规律 (guīlǜ - Quy luật), 规定 (guīdìng - Quy định), 规划 (guīhuà - Quy hoạch)"
+  },
+  "视": {
+    pinyin: "shì",
+    hanViet: "Thị",
+    meaning: "Nhìn, quan sát, xem xét, tầm nhìn thị giác",
+    radical: "礻(Thị)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "审视 (shěnshì - Xem xét kỹ), 电视 (diànshì - Tivi), 视野 (shìyě - Tầm nhìn)"
+  },
+  "解": {
+    pinyin: "jiě",
+    hanViet: "Giải",
+    meaning: "Mổ xẻ, giải tỏa, phân chia, giải thích rành mạch",
+    radical: "角 (Giác - Sừng)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "解决 (jiějué - Giải quyết), 解释 (jiěshì - Giải thích), 理解 (lǐjiě - Thấu hiểu)"
+  },
+  "认": {
+    pinyin: "rèn",
+    hanViet: "Nhận / Biết",
+    meaning: "Nhận biết, thừa nhận, phân biệt",
+    radical: "讠(Ngôn)",
+    strokes: 4,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "认真 (rènzhēn - Nghiêm túc), 认识 (rènshi - Quen biết), 承认 (chéngrèn - Thừa nhận)"
+  },
+  "讨": {
+    pinyin: "tǎo",
+    hanViet: "Thảo",
+    meaning: "Thảo luận, nghiên cứu, truy đòi, trừng phạt",
+    radical: "讠(Ngôn)",
+    strokes: 5,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "讨论 (tǎolùn - Thảo luận), 探讨 (tàntǎo - Bàn luận sâu), 讨教 (tǎojiào - Thỉnh giáo)"
+  },
+  "论": {
+    pinyin: "lùn",
+    hanViet: "Luận",
+    meaning: "Bàn luận, phân tích lý lẽ, bài luận văn nghị luận",
+    radical: "讠(Ngôn - Lời nói)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "论文 (lùnwén - Luận văn), 理论 (lǐlùn - Lý luận), 讨论 (tǎolùn - Thảo luận)"
+  },
+  "设": {
+    pinyin: "shè",
+    hanViet: "Thiết",
+    meaning: "Thiết lập, bày biện, thiết kế sáng lập",
+    radical: "讠(Ngôn)",
+    strokes: 6,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "假设 (jiǎshè - Giả thuyết), 设计 (shèjì - Thiết kế), 建设 (jiànshè - Xây dựng)"
+  },
+  "证": {
+    pinyin: "zhèng",
+    hanViet: "Chứng",
+    meaning: "Chứng minh, bằng cớ xác thực, giấy chứng nhận",
+    radical: "讠(Ngôn)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "证实 (zhèngshí - Chứng thực), 证明 (zhèngmíng - Chứng minh), 证据 (zhèngjù - Chứng cứ)"
+  },
+  "试": {
+    pinyin: "shì",
+    hanViet: "Thí",
+    meaning: "Thử nghiệm, thi cử, làm thử",
+    radical: "讠(Ngôn)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "考试 (kǎoshì - Thi cử), 尝试 (chángshì - Thử sức), 试点 (shìdiǎn - Điểm thí điểm)"
+  },
+  "诚": {
+    pinyin: "chéng",
+    hanViet: "Thành",
+    meaning: "Chân thành, thành thật, thực lòng",
+    radical: "讠(Ngôn)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "诚实 (chéngshí - Thành thực), 诚恳 (chéngkěn - Thành khẩn), 忠诚 (zhōngchéng - Trung thành)"
+  },
+  "话": {
+    pinyin: "huà",
+    hanViet: "Thoại",
+    meaning: "Lời nói, câu chuyện, ngôn ngữ đàm thoại",
+    radical: "讠(Ngôn)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "说话 (shuōhuà - Trò chuyện), 电话 (diànhuà - Điện thoại), 白话 (báihuà - Bạch thoại)"
+  },
+  "诠": {
+    pinyin: "quán",
+    hanViet: "Thuyên / Giải thích",
+    meaning: "Giải thích cặn kẽ chân lý, giảng giải rành mạch",
+    radical: "讠(Ngôn)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "诠释 (quánshì - Luận giải chú giải), 诠言 (quányán - Lời chú giải)"
+  },
+  "语": {
+    pinyin: "yǔ",
+    hanViet: "Ngữ",
+    meaning: "Ngôn ngữ, tiếng nói, tục ngữ, ngạn ngữ",
+    radical: "讠(Ngôn)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "语言 (yǔyán - Ngôn ngữ), 汉语 (hànyǔ - Tiếng Trung), 英语 (yīngyǔ - Tiếng Anh)"
+  },
+  "说": {
+    pinyin: "shuō",
+    hanViet: "Thuyết",
+    meaning: "Nói, giải thích, bày tỏ quan điểm lý lẽ",
+    radical: "讠(Ngôn)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "说话 (shuōhuà - Nói chuyện), 说明 (shuōmíng - Thuyết minh), 听说 (tīngshuō - Nghe nói)"
+  },
+  "请": {
+    pinyin: "qǐng",
+    hanViet: "Thỉnh",
+    meaning: "Xin mời, thỉnh cầu, nhờ vả lịch sự",
+    radical: "讠(Ngôn)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "请客 (qǐngkè - Mời khách), 申请 (shēnqǐng - Nộp đơn), 请求 (qǐngqiú - Yêu cầu)"
+  },
+  "调": {
+    pinyin: "diào / tiáo",
+    hanViet: "Điều / Điệu",
+    meaning: "Điều tra, điều chỉnh, giai điệu, hòa giải",
+    radical: "讠(Ngôn)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "调查 (diàochá - Điều tra), 调整 (tiáozhěng - Điều chỉnh), 调动 (diàodòng - Điều động)"
+  },
+  "谢": {
+    pinyin: "xiè",
+    hanViet: "Tạ",
+    meaning: "Cảm ơn, tạ từ, tạ lỗi, hoa tàn héo",
+    radical: "讠(Ngôn)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "谢谢 (xièxie - Cảm ơn), 感谢 (gǎnxiè - Cảm tạ), 谢绝 (xièjué - Từ tạ/Từ chối)"
+  },
+  "赋": {
+    pinyin: "fù",
+    hanViet: "Phú",
+    meaning: "Ban cho, trao quyền, thiên phú, bài văn phú",
+    radical: "贝(Bối)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "赋能 (fùnéng - Tiếp sức/Trao quyền năng), 赋予 (fùyǔ - Trao phó), 天赋 (tiānfù - Năng khiếu trời ban)"
+  },
+  "趋": {
+    pinyin: "qū",
+    hanViet: "Xu",
+    meaning: "Chạy nhanh về phía trước, xu hướng thiên hướng",
+    radical: "走 (Tẩu)",
+    strokes: 12,
+    strokeType: "Bao vi kết cấu",
+    compounds: "趋势 (qūshì - Xu hướng), 趋向 (qūxiàng - Xu thế), 趋于 (qūyú - Nghiêng về)"
+  },
+  "跑": {
+    pinyin: "pǎo",
+    hanViet: "Bào / Chạy",
+    meaning: "Chạy bộ, di chuyển nhanh bằng chân",
+    radical: "足 (Túc)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "跑步 (pǎobù - Chạy bộ), 跑道 (pǎodào - Đường chạy), 逃跑 (táopǎo - Bỏ chạy)"
+  },
+  "蹊": {
+    pinyin: "xī",
+    hanViet: "Hề / Lối nhỏ",
+    meaning: "Đường mòn nhỏ hẹp nơi hoang dã",
+    radical: "足 (Túc)",
+    strokes: 17,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "蹊径 (xījìng - Con đường mòn riêng), 蹊跷 (qīqiāo - Kỳ quặc bí hiểm)"
+  },
+  "身": {
+    pinyin: "shēn",
+    hanViet: "Thân",
+    meaning: "Thân thể, bản thân, thân xác, vóc dáng",
+    radical: "身 (Thân)",
+    strokes: 7,
+    strokeType: "Đơn thể tự",
+    compounds: "身体 (shēntǐ - Cơ thể/Sức khỏe), 自身 (zìshēn - Bản thân), 身边 (shēnbiān - Bên cạnh)"
+  },
+  "车": {
+    pinyin: "chē",
+    hanViet: "Xa / Xe",
+    meaning: "Xe cộ, phương tiện bánh lăn",
+    radical: "车 (Xa)",
+    strokes: 4,
+    strokeType: "Đơn thể tự",
+    compounds: "车站 (chēzhàn - Trạm xe), 开车 (kāichē - Lái xe), 火车 (huǒchē - Tàu hỏa)"
+  },
+  "转": {
+    pinyin: "zhuǎn / zhuàn",
+    hanViet: "Chuyển",
+    meaning: "Xoay chuyển, quay tròn, chuyển biến",
+    radical: "车 (Xa)",
+    strokes: 8,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "转变 (zhuǎnbiàn - Chuyển biến), 转移 (zhuǎnyí - Chuyển dịch), 旋转 (xuánzhuǎn - Xoay quanh)"
+  },
+  "辅": {
+    pinyin: "fǔ",
+    hanViet: "Phụ",
+    meaning: "Phò trợ trợ giúp, phụ đạo kèm cặp",
+    radical: "车 (Xa)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "相辅相成 (xiāngfǔ-xiāngchéng - Bổ trợ lẫn nhau), 辅导 (fǔdǎo - Phụ đạo hướng dẫn)"
+  },
+  "辑": {
+    pinyin: "jí",
+    hanViet: "Tập",
+    meaning: "Chỉnh lý văn bản, biên tập, tập hợp hợp lý",
+    radical: "车 (Xa)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "逻辑 (luóji - Logic), 编辑 (biānjí - Biên tập), 专辑 (zhuānjí - Album chuyên tập)"
+  },
+  "辟": {
+    pinyin: "pì",
+    hanViet: "Tích / Mở",
+    meaning: "Khai mở đường đi mới, bác bỏ tà thuyết",
+    radical: "辛 (Tân)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "开辟 (kāipì - Khai mở), 独辟蹊径 (dúpì-xījìng - Tìm lối đi riêng), 精辟 (jīngpì - Sâu sắc thấu đáo)"
+  },
+  "辩": {
+    pinyin: "biàn",
+    hanViet: "Biện",
+    meaning: "Biện luận, dùng lý lẽ tranh luận chứng minh đúng sai",
+    radical: "辛 (Tân - Khổ nhọc)",
+    strokes: 16,
+    strokeType: "Tả trung hữu kết cấu",
+    compounds: "答辩 (dábiàn - Bảo vệ luận án), 辩论 (biànlùn - Tranh luận), 辩证 (biànzhèng - Biện chứng)"
+  },
+  "边": {
+    pinyin: "biān",
+    hanViet: "Biên",
+    meaning: "Bờ cõi, biên giới, bên cạnh, lề mép",
+    radical: "辶 (Sước)",
+    strokes: 5,
+    strokeType: "Bao vi kết cấu",
+    compounds: "旁边 (pángbiān - Bên cạnh), 边际 (biānjì - Biên tế/Cận biên), 边界 (biānjiè - Biên giới)"
+  },
+  "迎": {
+    pinyin: "yíng",
+    hanViet: "Nghênh",
+    meaning: "Đón tiếp, nghênh tiếp, hướng về phía trước",
+    radical: "辶 (Sước)",
+    strokes: 7,
+    strokeType: "Bao vi kết cấu",
+    compounds: "欢迎 (huānyíng - Hoan nghênh/Chào đón), 迎接 (yíngjiē - Đón tiếp)"
+  },
+  "运": {
+    pinyin: "yùn",
+    hanViet: "Vận",
+    meaning: "Chuyển động, vận tải, vận may số phận",
+    radical: "辶 (Sước)",
+    strokes: 7,
+    strokeType: "Bao vi kết cấu",
+    compounds: "运动 (yùndòng - Vận động/Thể thao), 运行 (yùnxíng - Vận hành), 命运 (mìngyùn - Vận mệnh)"
+  },
+  "进": {
+    pinyin: "jìn",
+    hanViet: "Tiến",
+    meaning: "Tiến lên phía trước, đi vào trong, tiến bộ",
+    radical: "辶 (Sước)",
+    strokes: 7,
+    strokeType: "Bao vi kết cấu",
+    compounds: "进步 (jìnbù - Tiến bộ), 进入 (jìnrù - Đi vào), 进程 (jìnchéng - Tiến trình)"
+  },
+  "述": {
+    pinyin: "shù",
+    hanViet: "Thuật",
+    meaning: "Kể lại, trần thuật, giải thích theo sách",
+    radical: "辶 (Sước)",
+    strokes: 8,
+    strokeType: "Bao vi kết cấu",
+    compounds: "概述 (gàishù - Khái quát), 描述 (miáoshù - Miêu tả), 阐述 (chǎnshù - Luận giải)"
+  },
+  "适": {
+    pinyin: "shì",
+    hanViet: "Thích",
+    meaning: "Vừa vặn, phù hợp, đi đến nơi",
+    radical: "辶 (Sước)",
+    strokes: 9,
+    strokeType: "Bao vi kết cấu",
+    compounds: "适合 (shìhé - Phù hợp), 适应 (shìyìng - Thích ứng), 舒适 (shūshì - Tiện nghi dễ chịu)"
+  },
+  "逻": {
+    pinyin: "luó",
+    hanViet: "La / Tuần tra",
+    meaning: "Đi tuần tra xem xét, logic mạch lạc",
+    radical: "辶 (Sước)",
+    strokes: 11,
+    strokeType: "Bao vi kết cấu",
+    compounds: "逻辑 (luóji - Logic), 巡逻 (xúnluó - Tuần tra)"
+  },
+  "释": {
+    pinyin: "shì",
+    hanViet: "Thích",
+    meaning: "Giải thích thông suốt, cởi bỏ, phóng thích",
+    radical: "采 (Thải)",
+    strokes: 12,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "解释 (jiěshì - Giải thích), 诠释 (quánshì - Luận giải), 释放 (shìfàng - Phóng thích)"
+  },
+  "重": {
+    pinyin: "zhòng / chóng",
+    hanViet: "Trọng / Trùng",
+    meaning: "Nặng nề, quan trọng, lặp lại trùng điệp",
+    radical: "里 (Lý)",
+    strokes: 9,
+    strokeType: "Đơn thể tự",
+    compounds: "重点 (zhòngdiǎn - Trọng điểm), 重要 (zhòngyào - Quan trọng), 重复 (chóngfù - Lặp lại)"
+  },
+  "鉴": {
+    pinyin: "jiàn",
+    hanViet: "Giám",
+    meaning: "Gương soi sáng, soi xét xem xét, giám định",
+    radical: "金 (Kim)",
+    strokes: 13,
+    strokeType: "Thượng hạ kết cấu",
+    compounds: "借鉴 (jièjiàn - Tham chiếu), 鉴定 (jiàndìng - Giám định), 鉴赏 (jiànshǎng - Thưởng ngoạn)"
+  },
+  "键": {
+    pinyin: "jiàn",
+    hanViet: "Kiện / Phím",
+    meaning: "Then cài cửa cốt yếu, bàn phím",
+    radical: "钅(Kim)",
+    strokes: 13,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "关键 (guānjiàn - Then chốt), 键盘 (jiànpán - Bàn phím), 按键 (ànjiàn - Phím bấm)"
+  },
+  "阐": {
+    pinyin: "chǎn",
+    hanViet: "Xiển / Bày tỏ",
+    meaning: "Mở rộng làm rõ nghĩa, xiển dương lý lẽ",
+    radical: "门 (Môn)",
+    strokes: 11,
+    strokeType: "Bao vi kết cấu",
+    compounds: "阐述 (chǎnshù - Luận giải sâu sắc), 阐明 (chǎnmíng - Làm sáng tỏ)"
+  },
+  "际": {
+    pinyin: "jì",
+    hanViet: "Tế",
+    meaning: "Giữa các bên, ranh giới, thời cơ giao thoa",
+    radical: "阝(Phụ)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "国际 (guójì - Quốc tế), 实际 (shíjì - Thực tế), 人际 (rénjì - Giữa người với người)"
+  },
+  "顺": {
+    pinyin: "shùn",
+    hanViet: "Thuận",
+    meaning: "Thuận chiều, xuôi dòng, thuận lợi, tuân theo",
+    radical: "页(Hiệt)",
+    strokes: 9,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "顺利 (shùnlì - Thuận lợi), 顺畅 (shùnchàng - Thông suốt), 顺便 (shùnbiàn - Nhân tiện)"
+  },
+  "顾": {
+    pinyin: "gù",
+    hanViet: "Cố",
+    meaning: "Quay đầu nhìn lại, chiếu cố chăm nom, khách hàng",
+    radical: "页(Hiệt)",
+    strokes: 10,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "照顾 (zhàogù - Chăm sóc), 顾问 (gùwèn - Cố vấn), 顾客 (gùkè - Khách hàng)"
+  },
+  "颈": {
+    pinyin: "jǐng",
+    hanViet: "Cảnh / Cổ",
+    meaning: "Cái cổ, phần eo thắt hẹp như cổ",
+    radical: "页(Hiệt)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "瓶颈 (píngjǐng - Điểm nghẽn nút thắt), 颈部 (jǐngbù - Vùng cổ)"
+  },
+  "饭": {
+    pinyin: "fàn",
+    hanViet: "Phạn / Cơm",
+    meaning: "Cơm, bữa ăn chính, cơm nấu chín",
+    radical: "饣(Thực)",
+    strokes: 7,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "吃饭 (chīfàn - Ăn cơm), 米饭 (mǐfàn - Cơm trắng), 早饭 (zǎofàn - Bữa sáng)"
+  },
+  "验": {
+    pinyin: "yàn",
+    hanViet: "Nghiệm",
+    meaning: "Kiểm nghiệm, xem xét thực tế, khảo nghiệm",
+    radical: "马 (Mã - Con ngựa)",
+    strokes: 11,
+    strokeType: "Tả hữu kết cấu",
+    compounds: "实验 (shíyàn - Thí nghiệm), 检验 (jiǎnyàn - Kiểm nghiệm), 经验 (jīngyàn - Kinh nghiệm)"
+  },
+  "高": {
+    pinyin: "gāo",
+    hanViet: "Cao",
+    meaning: "Cao ráo, trình độ bậc cao, vượt trội",
+    radical: "高 (Cao)",
+    strokes: 10,
+    strokeType: "Đơn thể tự",
+    compounds: "提高 (tígāo - Đề cao/Nâng cao), 高级 (gāojí - Cao cấp), 高度 (gāodù - Độ cao)"
   }
 };
 

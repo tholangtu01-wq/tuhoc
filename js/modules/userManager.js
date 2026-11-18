@@ -51,7 +51,12 @@ export class UserManager {
       this.saveCurrentUserId();
     } else {
       this.currentUser = this.users.find(u => u.id === this.currentUserId) || this.users[0];
+      const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
+      if (this.currentUser && (!this.currentUser.avatar || !VALID_AVATARS.includes(this.currentUser.avatar))) {
+        this.currentUser.avatar = "🐼";
+      }
       this.currentUserId = this.currentUser ? this.currentUser.id : "";
+      this.saveUsers();
       this.saveCurrentUserId();
     }
   }
@@ -193,7 +198,14 @@ export class UserManager {
   loadUsers() {
     try {
       const data = localStorage.getItem(USERS_STORAGE_KEY) || localStorage.getItem("hanzii_users_v2");
-      return data ? JSON.parse(data) : [];
+      const users = data ? JSON.parse(data) : [];
+      const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
+      users.forEach(u => {
+        if (!u.avatar || !VALID_AVATARS.includes(u.avatar) || u.avatar.includes("\uFFFD")) {
+          u.avatar = "🐼";
+        }
+      });
+      return users;
     } catch (e) {
       console.warn("Lỗi khi tải danh sách người dùng:", e);
       return [];

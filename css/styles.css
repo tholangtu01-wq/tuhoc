@@ -893,9 +893,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0 20px;
-  max-height: 220px;
+  margin: 10px 0 20px;
+  max-height: 280px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
 .char-btn {
@@ -903,28 +904,34 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 50px;
-  height: 54px;
+  min-width: 52px;
+  height: 56px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background-color: var(--surface-alt);
   color: var(--ink);
   cursor: pointer;
   transition: var(--transition);
-  padding: 4px;
+  padding: 4px 2px;
 }
 
 .char-btn .char-btn-hanzi {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 800;
   line-height: 1.1;
 }
 
 .char-btn .char-btn-sub {
   font-size: 0.68rem;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   line-height: 1;
-  margin-top: 2px;
+  margin-top: 3px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 46px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }
 
 .char-btn:hover, .char-btn.active {

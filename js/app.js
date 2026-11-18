@@ -323,7 +323,10 @@ class AppController {
     const streakEl = document.getElementById("streakCount");
     const xpEl = document.getElementById("xpCount");
 
-    if (avatarEl) avatarEl.textContent = user.avatar;
+    const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
+    const displayAvatar = (user.avatar && VALID_AVATARS.includes(user.avatar)) ? user.avatar : "🐼";
+
+    if (avatarEl) avatarEl.textContent = displayAvatar;
     if (nameEl) nameEl.textContent = user.name;
     const curLevelText = LEVEL_LABELS[user.currentLevel] || "Mới bắt đầu";
     const tgtText = TARGET_LABELS[user.targetLevel] || "Học thuật";
@@ -335,7 +338,7 @@ class AppController {
     const greetingNameEl = document.getElementById("roadmapGreetingName");
     const targetDescEl = document.getElementById("roadmapTargetDesc");
 
-    if (greetingAvatarEl) greetingAvatarEl.textContent = user.avatar;
+    if (greetingAvatarEl) greetingAvatarEl.textContent = displayAvatar;
     if (greetingNameEl) greetingNameEl.textContent = `Lộ Trình Học Của ${user.name}`;
     if (targetDescEl) {
       targetDescEl.innerHTML = `
@@ -783,18 +786,57 @@ class AppController {
     });
 
     const selectorList = document.getElementById("charSelectorList");
-    if (selectorList) {
-      const allUniqueChars = Array.from(
-        new Set(VOCABULARY_DATA.flatMap(v => v.hanzi.split("")))
-      ).slice(0, 48);
+    const searchInput = document.getElementById("inputSearchWritingChar");
+    const levelSelect = document.getElementById("selectWritingLevel");
 
-      selectorList.innerHTML = allUniqueChars.map((ch, idx) => {
+    const renderWritingChars = (level = "all", query = "") => {
+      if (!selectorList) return;
+
+      let filteredVocab = VOCABULARY_DATA;
+      if (level && level !== "all") {
+        filteredVocab = VOCABULARY_DATA.filter(v => v.level === level);
+      }
+
+      let chars = Array.from(new Set(filteredVocab.flatMap(v => v.hanzi.split(""))));
+
+      if (query && query.trim()) {
+        const q = query.trim().toLowerCase();
+        chars = chars.filter(ch => {
+          if (ch.includes(q)) return true;
+          const info = HANZI_CHAR_DETAILS[ch];
+          if (info) {
+            if (info.pinyin.toLowerCase().includes(q)) return true;
+            if (info.hanViet.toLowerCase().includes(q)) return true;
+            if (info.meaning.toLowerCase().includes(q)) return true;
+          }
+          return false;
+        });
+      }
+
+      if (chars.length === 0) {
+        selectorList.innerHTML = `<div style="font-size: 0.82rem; color: var(--ink-muted); padding: 14px; text-align: center; width: 100%;">Không tìm thấy chữ Hán nào phù hợp</div>`;
+        return;
+      }
+
+      selectorList.innerHTML = chars.map((ch, idx) => {
+        let sub = "";
         const info = HANZI_CHAR_DETAILS[ch];
-        const sub = info ? info.hanViet : "";
+        if (info && info.hanViet) {
+          sub = info.hanViet.split("/")[0].trim();
+        } else {
+          const matchWord = VOCABULARY_DATA.find(v => v.hanzi.includes(ch));
+          if (matchWord) {
+            const pos = matchWord.hanzi.indexOf(ch);
+            const hvSyllables = matchWord.hanViet.split(/\s+/);
+            sub = (pos >= 0 && pos < hvSyllables.length) ? hvSyllables[pos] : matchWord.meaning.slice(0, 4);
+          }
+        }
+
+        const isCurrent = (this.writingCanvas?.charToPractice === ch) || (idx === 0 && !this.writingCanvas?.charToPractice);
         return `
-          <button type="button" class="char-btn ${idx === 0 ? 'active' : ''}" data-char="${ch}" title="${sub ? `${ch} (${sub})` : ch}">
+          <button type="button" class="char-btn ${isCurrent ? 'active' : ''}" data-char="${ch}" title="${sub ? `${ch} (${sub})` : ch}">
             <span class="char-btn-hanzi">${ch}</span>
-            <span class="char-btn-sub">${sub}</span>
+            <span class="char-btn-sub">${sub || 'Chữ Hán'}</span>
           </button>
         `;
       }).join("");
@@ -810,8 +852,24 @@ class AppController {
           this.updateWritingCharDetails(ch);
         });
       });
+    };
 
-      this.updateWritingCharDetails(allUniqueChars[0] || "研");
+    if (selectorList) {
+      renderWritingChars("all", "");
+
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          renderWritingChars(levelSelect?.value || "all", searchInput.value);
+        });
+      }
+
+      if (levelSelect) {
+        levelSelect.addEventListener("change", () => {
+          renderWritingChars(levelSelect.value, searchInput?.value || "");
+        });
+      }
+
+      this.updateWritingCharDetails("研");
     }
 
     // Chọn ngòi bút viết thon gọn (Bút bi 0.5mm, Bút gel 0.7mm, Bút lông 1.0mm)
@@ -883,22 +941,32 @@ class AppController {
   }
 
   updateWritingCharDetails(ch) {
-    const details = HANZI_CHAR_DETAILS[ch] || {
-      pinyin: "",
-      hanViet: "",
-      meaning: "Chữ Hán trong kho từ vựng tiếng Trung",
-      radical: "Tra cứu bộ thủ",
-      strokes: 1,
-      strokeType: "Quy chuẩn bút thuận",
-      compounds: ""
-    };
-
-    if (!details.pinyin) {
+    let details = HANZI_CHAR_DETAILS[ch];
+    if (!details) {
       const matchWord = VOCABULARY_DATA.find(v => v.hanzi.includes(ch));
       if (matchWord) {
-        details.meaning = matchWord.meaning;
-        details.hanViet = matchWord.hanViet;
-        details.radical = matchWord.radical;
+        const pos = matchWord.hanzi.indexOf(ch);
+        const hvParts = matchWord.hanViet.split(/\s+/);
+        const pyParts = matchWord.pinyin.split(/\s+/);
+        details = {
+          pinyin: (pos >= 0 && pos < pyParts.length) ? pyParts[pos] : matchWord.pinyin,
+          hanViet: (pos >= 0 && pos < hvParts.length) ? hvParts[pos] : matchWord.hanViet,
+          meaning: matchWord.meaning,
+          radical: matchWord.radical,
+          strokes: 5,
+          strokeType: "Quy chuẩn bút thuận",
+          compounds: `${matchWord.hanzi} (${matchWord.pinyin} - ${matchWord.meaning})`
+        };
+      } else {
+        details = {
+          pinyin: "pīnyīn",
+          hanViet: "Hán Việt",
+          meaning: "Chữ Hán trong kho dữ liệu luyện viết",
+          radical: "Tra cứu bộ thủ",
+          strokes: 5,
+          strokeType: "Quy chuẩn bút thuận",
+          compounds: `${ch} (Đang cập nhật từ ghép)`
+        };
       }
     }
 
@@ -1435,7 +1503,9 @@ class AppController {
     const user = this.userManager.currentUser;
     if (!user) return;
 
-    document.getElementById("profileBigAvatar").textContent = user.avatar;
+    const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
+    const displayAvatar = (user.avatar && VALID_AVATARS.includes(user.avatar)) ? user.avatar : "🐼";
+    document.getElementById("profileBigAvatar").textContent = displayAvatar;
     document.getElementById("profileBigName").textContent = user.name;
     const curTxt = LEVEL_LABELS[user.currentLevel] || user.currentLevel;
     const tgtTxt = TARGET_LABELS[user.targetLevel] || user.targetLevel;

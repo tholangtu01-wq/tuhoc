@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261119v7">
+  <link rel="stylesheet" href="css/styles.css?v=20261119v8">
 </head>
 <body>
 
@@ -367,7 +367,19 @@
 
         <div class="writing-sidebar">
           <h4 style="font-weight: 800; margin-bottom: 8px;">Chọn Chữ Hán Cần Luyện:</h4>
-          <p style="font-size: 0.82rem; color: var(--ink-muted);">Bấm vào chữ bất kỳ để nạp vào bảng tập viết:</p>
+          <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+            <input type="text" id="inputSearchWritingChar" class="form-input" style="padding: 6px 10px; font-size: 0.82rem; flex: 1; min-width: 130px;" placeholder="🔍 Tìm chữ / Hán-Việt...">
+            <select id="selectWritingLevel" class="form-input" style="padding: 6px 8px; font-size: 0.82rem; width: auto; font-weight: 600;">
+              <option value="all">Tất Cả Cấp Độ (237 chữ)</option>
+              <option value="HSK 1">HSK 1 (Căn bản)</option>
+              <option value="HSK 2">HSK 2 (Sơ cấp)</option>
+              <option value="HSK 3">HSK 3 (Trung cấp 1)</option>
+              <option value="HSK 4">HSK 4 (Trung cấp 2)</option>
+              <option value="HSK 5">HSK 5 (Cao cấp 1)</option>
+              <option value="Học thuật / HSK 6">HSK 6 &amp; Học Thuật</option>
+            </select>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 6px;">Bấm vào chữ bất kỳ để nạp vào bảng tập viết (kèm âm Hán-Việt):</p>
           <div class="char-selector-list" id="charSelectorList"></div>
 
           <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px;">
@@ -893,13 +905,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v7"></script>
+  <script type="module" src="js/app.js?v=20261119v8"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v7').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v8').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {
