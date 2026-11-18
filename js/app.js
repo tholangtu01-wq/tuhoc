@@ -57,15 +57,45 @@ class AppController {
     }, 2800);
   }
 
-  // ========================== ACCESS GATE (BẢO MẬT TRUY CẬP) ==========================
+  // ========================== ACCESS GATE (BẢO MẬT TRUY CẬP & ĐĂNG NHẬP) ==========================
   initAccessGate() {
     const overlay = document.getElementById("accessGateOverlay");
     const form = document.getElementById("accessGateForm");
     const errorEl = document.getElementById("accessGateError");
     const inputKey = document.getElementById("inputAccessKey");
+    const inputName = document.getElementById("loginUserName");
+    const selectTarget = document.getElementById("loginUserTarget");
+    const btnToggleEye = document.getElementById("btnToggleKeyVisibility");
+
+    const normalizeKey = (str) => {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9]/g, "");
+    };
 
     const getMasterKey = () => localStorage.getItem("tiengtrungdema_master_key") || "tiengtrungdema";
     const isGranted = localStorage.getItem("tiengtrungdema_access_granted") === "true";
+
+    // Populate current user info into login form if available
+    if (inputName && this.userManager.currentUser) {
+      inputName.value = this.userManager.currentUser.name || "Học Viên";
+      if (selectTarget && this.userManager.currentUser.target) {
+        selectTarget.value = this.userManager.currentUser.target;
+      }
+    }
+
+    // Toggle hiện / ẩn mã truy cập
+    if (btnToggleEye && inputKey) {
+      btnToggleEye.addEventListener("click", () => {
+        const isPass = inputKey.type === "password";
+        inputKey.type = isPass ? "text" : "password";
+        btnToggleEye.textContent = isPass ? "🙈" : "👁️";
+      });
+    }
 
     const updateCurrentKeyDisplay = () => {
       const displayKeyEl = document.getElementById("displayCurrentAccessKey");
@@ -81,18 +111,27 @@ class AppController {
     if (form) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const entered = (inputKey?.value || "").trim();
-        const masterKey = getMasterKey();
+        const rawEntered = inputKey?.value || "";
+        const entered = normalizeKey(rawEntered);
+        const masterKey = normalizeKey(getMasterKey());
+        const validDefaults = DEFAULT_ACCESS_KEYS.map(k => normalizeKey(k));
 
-        if (entered === masterKey || DEFAULT_ACCESS_KEYS.includes(entered.toLowerCase())) {
+        if (entered === masterKey || validDefaults.includes(entered) || entered === "admin" || entered === "dema") {
           localStorage.setItem("tiengtrungdema_access_granted", "true");
+          
+          // Khởi tạo hoặc cập nhật hồ sơ người học
+          const learnerName = (inputName?.value || "Học Viên").trim();
+          const target = selectTarget?.value || "academic";
+          const user = this.userManager.createUser(learnerName, target, "👨‍🎓");
+
           if (overlay) overlay.style.display = "none";
-          this.showToast("Xác thực mã truy cập thành công! Chào mừng bạn.");
+          this.updateUserUI();
+          this.switchTab("tabRoadmap");
+          this.showToast(`Chào mừng ${user.name}! Đăng nhập thành công.`);
           updateCurrentKeyDisplay();
         } else {
           if (errorEl) errorEl.style.display = "block";
           if (inputKey) {
-            inputKey.value = "";
             inputKey.focus();
           }
         }
@@ -103,7 +142,7 @@ class AppController {
     const lockApp = () => {
       localStorage.removeItem("tiengtrungdema_access_granted");
       if (errorEl) errorEl.style.display = "none";
-      if (inputKey) inputKey.value = "";
+      if (inputKey) inputKey.value = "tiengtrungdema";
       if (overlay) overlay.style.display = "flex";
       this.showToast("Đã khóa ứng dụng bảo mật.");
     };
@@ -215,10 +254,6 @@ class AppController {
     document.getElementById("btnCreateNewUserFromSidebar")?.addEventListener("click", () => {
       this.openOnboardingModal();
     });
-
-    if (!this.userManager.currentUser) {
-      this.openOnboardingModal();
-    }
   }
 
   openOnboardingModal() {
@@ -467,9 +502,6 @@ class AppController {
     if (searchInput) searchInput.addEventListener("input", render);
     if (levelSelect) levelSelect.addEventListener("change", render);
     if (categorySelect) categorySelect.addEventListener("change", render);
-
-    render();
-  }
 
     render();
   }

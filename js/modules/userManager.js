@@ -11,14 +11,51 @@ export class UserManager {
     this.users = this.loadUsers();
     this.currentUserId = this.loadCurrentUserId();
     
-    // Nếu chưa có người dùng nào, tạo sẵn hoặc yêu cầu tạo mới
+    // Nếu chưa có người dùng nào, tạo sẵn học viên mặc định để app luôn an toàn, không bao giờ bị null
     if (this.users.length === 0) {
-      this.currentUser = null;
+      const defUser = this.createDefaultUser("Học Viên", "academic", "👨‍🎓");
+      this.users = [defUser];
+      this.currentUser = defUser;
+      this.currentUserId = defUser.id;
+      this.saveUsers();
+      this.saveCurrentUserId();
     } else {
       this.currentUser = this.users.find(u => u.id === this.currentUserId) || this.users[0];
-      this.currentUserId = this.currentUser.id;
+      this.currentUserId = this.currentUser ? this.currentUser.id : "";
       this.saveCurrentUserId();
     }
+  }
+
+  createDefaultUser(name = "Học Viên", target = "academic", avatar = "👨‍🎓") {
+    const today = new Date().toISOString().slice(0, 10);
+    const nowStr = new Date().toLocaleString("vi-VN");
+    return {
+      id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+      name: (name || "Học Viên").trim(),
+      target: target || "academic",
+      avatar: avatar || "👨‍🎓",
+      createdAt: nowStr,
+      xp: 50,
+      streak: 1,
+      lastActiveDate: today,
+      roadmap: {
+        stage1: { name: "Chặng 1: Nhập Môn Pinyin & 214 Bộ Thủ", progress: 0, unlocked: true },
+        stage2: { name: "Chặng 2: Nền Tảng HSK 1-2 & Giao Tiếp", progress: 0, unlocked: false },
+        stage3: { name: "Chặng 3: Trung Cấp HSK 3-4 & Ngữ Pháp", progress: 0, unlocked: false },
+        stage4: { name: "Chặng 4: Cao Cấp HSK 5 & Đọc Báo Chí", progress: 0, unlocked: false },
+        stage5: { name: "Chặng 5: Học Thuật & Luận Văn Chuyên Sâu", progress: 0, unlocked: false }
+      },
+      srsCards: {},
+      notebook: [],
+      examHistory: [],
+      activityLogs: [
+        {
+          timestamp: nowStr,
+          action: "Khởi tạo tài khoản học viên và kích hoạt Lộ trình học",
+          xpEarned: 50
+        }
+      ]
+    };
   }
 
   loadUsers() {
@@ -53,43 +90,20 @@ export class UserManager {
    * Tạo một hồ sơ người học mới với lộ trình cá nhân hóa
    */
   createUser(name, target = "academic", avatar = "👨‍🎓") {
-    const today = new Date().toISOString().slice(0, 10);
-    const nowStr = new Date().toLocaleString("vi-VN");
-    
-    const newUser = {
-      id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
-      name: name.trim(),
-      target, // 'academic', 'hsk1-2', 'hsk3-4', 'hsk5-6'
-      avatar,
-      createdAt: nowStr,
-      xp: 0,
-      streak: 1,
-      lastActiveDate: today,
-      // Lộ trình học 5 chặng cá nhân hóa
-      roadmap: {
-        stage1: { name: "Chặng 1: Nhập Môn Pinyin & 214 Bộ Thủ", progress: 0, unlocked: true },
-        stage2: { name: "Chặng 2: Nền Tảng HSK 1-2 & Giao Tiếp", progress: 0, unlocked: false },
-        stage3: { name: "Chặng 3: Trung Cấp HSK 3-4 & Ngữ Pháp", progress: 0, unlocked: false },
-        stage4: { name: "Chặng 4: Cao Cấp HSK 5 & Đọc Báo Chí", progress: 0, unlocked: false },
-        stage5: { name: "Chặng 5: Học Thuật & Luận Văn Chuyên Sâu", progress: 0, unlocked: false }
-      },
-      // Thẻ SRS riêng biệt
-      srsCards: {},
-      // Sổ tay từ vựng yêu thích
-      notebook: [],
-      // Lịch sử thi CBT HSK
-      examHistory: [],
-      // Nhật ký hoạt động chi tiết
-      activityLogs: [
-        {
-          timestamp: nowStr,
-          action: "Khởi tạo tài khoản học viên và kích hoạt Lộ trình học",
-          xpEarned: 50
-        }
-      ]
-    };
+    const trimmedName = (name || "Học Viên").trim();
+    // Nếu hồ sơ duy nhất hiện tại là "Học Viên" mặc định, tái sử dụng để cập nhật thông tin
+    if (this.users.length === 1 && (this.users[0].name === "Học Viên" || this.users[0].name === "Đang tải...") && this.users[0].examHistory.length === 0) {
+      this.users[0].name = trimmedName;
+      this.users[0].target = target || "academic";
+      this.users[0].avatar = avatar || "👨‍🎓";
+      this.currentUser = this.users[0];
+      this.currentUserId = this.users[0].id;
+      this.saveUsers();
+      this.saveCurrentUserId();
+      return this.currentUser;
+    }
 
-    newUser.xp += 50; // Thưởng 50 XP khởi đầu
+    const newUser = this.createDefaultUser(trimmedName, target, avatar);
     this.users.push(newUser);
     this.saveUsers();
     this.switchUser(newUser.id);

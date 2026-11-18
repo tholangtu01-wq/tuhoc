@@ -12,28 +12,52 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261119v3">
 </head>
 <body>
 
-  <!-- ==================== ACCESS GATE LOCK SCREEN ==================== -->
+  <!-- ==================== ACCESS GATE & LOGIN SCREEN ==================== -->
   <div id="accessGateOverlay" class="access-gate-overlay" style="display: none;">
     <div class="access-gate-card">
-      <div class="brand-seal kaiti-font" style="margin: 0 auto 16px; width: 56px; height: 56px; font-size: 32px;">漢</div>
-      <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; letter-spacing: -0.02em;">tiengtrungdema</h2>
-      <p style="font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 24px; line-height: 1.5;">
-        Ung dung hoc tap bao mat noi bo.<br>Vui long nhap Ma Truy Cap (Access Key) do quan tri vien cung cap de su dung:
+      <div class="brand-seal kaiti-font" style="margin: 0 auto 12px; width: 54px; height: 54px; font-size: 30px;">漢</div>
+      <h2 style="font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; letter-spacing: -0.02em;">tiengtrungdema</h2>
+      <p style="font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 20px; line-height: 1.5;">
+        Cổng học tập cá nhân hóa &amp; bảo mật nội bộ.<br>Nhập tên của bạn và mã truy cập để vào học:
       </p>
 
       <form id="accessGateForm">
-        <div class="form-group">
-          <input type="password" id="inputAccessKey" class="form-input" placeholder="Nhap ma truy cap tai day..." required autofocus style="text-align: center; font-size: 1.1rem; letter-spacing: 2px;">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="loginUserName">Họ và Tên hoặc Biệt danh của bạn:</label>
+          <input type="text" id="loginUserName" class="form-input" placeholder="Ví dụ: Minh Anh, Hoàng Long..." value="Học Viên" required autofocus>
         </div>
-        <div id="accessGateError" style="display: none; color: var(--danger); font-size: 0.82rem; font-weight: 700; margin-bottom: 14px;">
-          Ma truy cap khong chinh xac. Vui long lien he nguoi quan tri!
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="loginUserTarget">Mục tiêu học tập của bạn:</label>
+          <select id="loginUserTarget" class="form-input">
+            <option value="academic" selected>Từ vựng Học thuật Chuyên ngành &amp; Nghiên cứu khoa học</option>
+            <option value="hsk1-2">HSK 1 - 2 (Căn bản cho người mới bắt đầu)</option>
+            <option value="hsk3-4">HSK 3 - 4 (Trung cấp &amp; Giao tiếp nâng cao)</option>
+            <option value="hsk5-6">HSK 5 - 6 (Cao cấp &amp; Văn bản báo chí)</option>
+          </select>
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
-          Mo Khoa Ung Dung
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="inputAccessKey">Mã truy cập nội bộ (Access Key):</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="inputAccessKey" class="form-input" value="tiengtrungdema" placeholder="Nhập mã truy cập..." required>
+            <button type="button" id="btnToggleKeyVisibility" class="password-toggle-btn" title="Hiện / Ẩn mã truy cập">👁️</button>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 5px; text-align: left;">
+            Mã mặc định: <code style="background: var(--surface-alt); padding: 2px 6px; border-radius: 4px; font-weight: 700;">tiengtrungdema</code> (không phân biệt hoa thường/dấu tiếng Việt)
+          </div>
+        </div>
+
+        <div id="accessGateError" style="display: none; color: var(--danger); font-size: 0.84rem; font-weight: 700; margin-bottom: 14px; background: rgba(239, 68, 68, 0.1); padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid rgba(239, 68, 68, 0.2); text-align: left;">
+          Mã truy cập không chính xác. Vui lòng nhập: <strong>tiengtrungdema</strong> hoặc liên hệ quản trị viên!
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1rem; font-weight: 700;">
+          🚀 Đăng Nhập &amp; Vào Học Ngay
         </button>
       </form>
     </div>
@@ -692,14 +716,15 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=20261119v3"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v3').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
+          if (reg.update) reg.update();
         }).catch(err => {
           console.log('tiengtrungdema ServiceWorker error:', err);
         });
