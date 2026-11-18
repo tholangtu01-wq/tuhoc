@@ -11,8 +11,9 @@ export class HanziWritingCanvas {
     this.charToPractice = options.char || "研";
     this.showGhost = options.showGhost !== false;
     this.gridType = options.gridType || "mi"; // 'mi' (Me tu cach) hoac 'tian' (Dien tu cach)
-    this.baseInkWidth = options.inkWidth || 7;
-    this.inkColor = options.inkColor || "#18181b"; // Muc tau den truyen thong
+    this.penType = options.penType || "ballpoint"; // 'ballpoint' (0.5mm), 'gel' (0.7mm), 'brush' (1.0mm)
+    this.baseInkWidth = options.inkWidth || (this.penType === "ballpoint" ? 2.4 : (this.penType === "brush" ? 4.2 : 3.2));
+    this.inkColor = options.inkColor || "#18181b"; // Muc viet den / xanh den tu nhien
     
     this.strokes = []; // Luu cac net ve
     this.currentStroke = [];
@@ -135,8 +136,22 @@ export class HanziWritingCanvas {
   }
 
   /**
-   * Ve mau chu viet tay thu phap mo (Handwritten Calligraphy Brush Font)
-   * Uu tien font Khai Thu 'Ma Shan Zheng' va 'KaiTi' net viet tay mem mai, khong dung font in may
+   * Thay doi loai ngoi but viet (But bi thanh 0.5mm, But gel 0.7mm, But long nho 1.0mm)
+   */
+  setPenType(type) {
+    this.penType = type || "ballpoint";
+    if (this.penType === "ballpoint") {
+      this.baseInkWidth = 2.4;
+    } else if (this.penType === "brush") {
+      this.baseInkWidth = 4.2;
+    } else {
+      this.baseInkWidth = 3.2; // gel
+    }
+  }
+
+  /**
+   * Ve mau chu viet tay thon gon, thanh manh mo (Mo phong vo tap viet hoc sinh)
+   * Uu tien font Noto Sans SC (300), FangSong, KaiTi thanh thoat, khong dung font net dam to
    */
   drawGhostChar() {
     if (!this.showGhost || !this.charToPractice) return;
@@ -145,20 +160,20 @@ export class HanziWritingCanvas {
     const h = this.displayHeight;
 
     ctx.save();
-    // Font thu phap viet tay Khai Thu (Calligraphy brush font)
-    ctx.font = `${Math.floor(w * 0.74)}px 'Ma Shan Zheng', 'STKaiti', 'KaiTi', 'BiaoKai', 'DFKai-SB', cursive, serif`;
+    // Font viet tay thon gon, thanh manh chuan nhu vo o ly tap viet hoc sinh
+    ctx.font = `300 ${Math.floor(w * 0.70)}px 'Noto Sans SC', 'FangSong', 'STFangsong', 'KaiTi', 'STKaiti', 'Microsoft YaHei', sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     
-    // Nét mờ xám nhạt tự nhiên như nét bút lông xuyến chỉ
-    ctx.fillStyle = "rgba(148, 140, 133, 0.45)";
-    ctx.fillText(this.charToPractice, w / 2, h / 2 + 8);
+    // Net mo xam nhat thon gon, tinh te
+    ctx.fillStyle = "rgba(140, 140, 140, 0.28)";
+    ctx.fillText(this.charToPractice, w / 2, h / 2 + 6);
     ctx.restore();
   }
 
   /**
-   * Mo phong net but long thu phap thanh dam (Dynamic Calligraphy Brush Stroke)
-   * Net di chuyen nhanh -> Net thanh; Net di chuyen cham/ti mi -> Net dam day
+   * Mo phong net but bi / but gel viet tay thon gon tren vo tap sach
+   * Net thanh manh, deu va sac net nhu hoc sinh viet vao tap moi ngay
    */
   drawCalligraphyStroke(points) {
     if (!points || points.length < 2) return;
@@ -172,8 +187,18 @@ export class HanziWritingCanvas {
       const timeDiff = Math.max(10, p2.time - p1.time);
       const speed = dist / timeDiff;
 
-      // Bien thien do rong net but theo van toc: Toc do cao -> Net thanh (min 3px), Toc do cham -> Net dam (max 10px)
-      const currentWidth = Math.max(3, Math.min(10, this.baseInkWidth - speed * 1.5));
+      // Do rong net but thon gon mo phong viet vo tap sach hang ngay
+      let currentWidth;
+      if (this.penType === "ballpoint") {
+        // But bi thanh 0.5mm: Net thanh deu, sac sao (2.0px - 2.8px)
+        currentWidth = Math.max(2.0, Math.min(2.8, 2.4 - speed * 0.2));
+      } else if (this.penType === "brush") {
+        // But long nho 1.0mm: 3.0px - 5.5px
+        currentWidth = Math.max(3.0, Math.min(5.5, 4.0 - speed * 0.8));
+      } else {
+        // But gel / But muc 0.7mm: Net thon gon, co do nhan nhe tu nhien (2.4px - 3.8px)
+        currentWidth = Math.max(2.4, Math.min(3.8, 3.2 - speed * 0.4));
+      }
 
       ctx.save();
       ctx.beginPath();

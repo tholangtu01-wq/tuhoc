@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#b91c1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261119v4">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261119v5">
 </head>
 <body>
 
@@ -277,6 +277,20 @@
             <canvas id="hanziCanvas"></canvas>
           </div>
 
+          <!-- THANH CHỌN NGÒI BÚT VIẾT THON GỌN (MÔ PHỎNG VỞ TẬP SÁCH HỌC SINH) -->
+          <div class="pen-selector-bar">
+            <span class="pen-selector-label">Ngòi Bút:</span>
+            <button type="button" class="btn-pen-type active" data-pen="ballpoint" title="Bút bi thanh 0.5mm: Nét mảnh, đều, mô phỏng viết tập sách hàng ngày">
+              🖊️ Bút Bi Thanh (0.5mm)
+            </button>
+            <button type="button" class="btn-pen-type" data-pen="gel" title="Bút gel học sinh 0.7mm: Thon gọn, có độ nhấn nhẹ tự nhiên">
+              ✒️ Bút Gel (0.7mm)
+            </button>
+            <button type="button" class="btn-pen-type" data-pen="brush" title="Bút lông nhỏ 1.0mm: Nét thanh đậm linh hoạt">
+              🖌️ Bút Lông Nhỏ (1.0mm)
+            </button>
+          </div>
+
           <div class="canvas-controls">
             <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm">
               Mẫu Nét Mờ: BẬT
@@ -299,7 +313,7 @@
           <div class="char-details-card" id="currentCharDetailsCard">
             <div class="char-details-header">
               <div class="char-big-display">
-                <span class="char-hero-hanzi brush-font" id="detailCharHanzi">研</span>
+                <span class="char-hero-hanzi kaiti-font" id="detailCharHanzi">研</span>
                 <div>
                   <div class="char-py-hv">
                     <span class="pinyin-badge" id="detailCharPinyin">yán</span>
@@ -597,20 +611,27 @@
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="inputCurrentLevel">Trình độ tiếng Trung hiện tại của bạn:</label>
           <select id="inputCurrentLevel" class="form-input">
-            <option value="level_0" selected>1. Mới bắt đầu (Bắt đầu từ con số 0 / Chưa biết gì)</option>
-            <option value="level_hsk1">2. Căn bản HSK 1 - 2 (Đã biết Pinyin &amp; ~300 từ vựng)</option>
-            <option value="level_hsk3">3. Trung cấp HSK 3 - 4 (Giao tiếp khá &amp; ~1200 từ vựng)</option>
-            <option value="level_hsk5">4. Cao cấp HSK 5 (Đọc hiểu báo chí &amp; ~2500 từ vựng)</option>
+            <option value="level_0" selected>1. Mới bắt đầu (Từ con số 0 / Chưa biết gì)</option>
+            <option value="level_hsk1">2. Căn bản HSK 1 (~150 từ &amp; Pinyin căn bản)</option>
+            <option value="level_hsk2">3. Sơ cấp HSK 2 (~300 từ &amp; Giao tiếp thường nhật)</option>
+            <option value="level_hsk3">4. Trung cấp 1 HSK 3 (~600 từ &amp; Sinh hoạt, du lịch)</option>
+            <option value="level_hsk4">5. Trung cấp 2 HSK 4 (~1,200 từ &amp; Thảo luận đa chủ đề)</option>
+            <option value="level_hsk5">6. Cao cấp 1 HSK 5 (~2,500 từ &amp; Đọc hiểu báo chí)</option>
+            <option value="level_hsk6">7. Cao cấp 2 HSK 6 (~5,000 từ &amp; Thành thạo lưu loát)</option>
+            <option value="level_academic">8. Học thuật &amp; Luận văn Chuyên ngành (IMRaD)</option>
           </select>
         </div>
 
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="inputTargetLevel">Mức học mong muốn (Mục tiêu của bạn):</label>
           <select id="inputTargetLevel" class="form-input">
-            <option value="target_academic" selected>Học thuật &amp; Luận văn Chuyên ngành (IMRaD)</option>
-            <option value="target_hsk2">HSK 2 — Giao tiếp cơ bản hàng ngày</option>
+            <option value="target_hsk1">HSK 1 — Nhập môn phát âm chuẩn &amp; từ vựng sơ cấp</option>
+            <option value="target_hsk2">HSK 2 — Giao tiếp căn bản thường nhật hàng ngày</option>
+            <option value="target_hsk3">HSK 3 — Tự tin giao tiếp đời sống &amp; du lịch</option>
             <option value="target_hsk4">HSK 4 — Giao tiếp nâng cao &amp; Phỏng vấn xin việc</option>
-            <option value="target_hsk6">HSK 6 — Cao cấp &amp; Đọc tài liệu báo chí lưu loát</option>
+            <option value="target_hsk5">HSK 5 — Đọc hiểu báo chí &amp; Làm việc chuyên nghiệp</option>
+            <option value="target_hsk6">HSK 6 — Cao cấp, thành ngữ &amp; Biên phiên dịch lưu loát</option>
+            <option value="target_academic" selected>Học thuật &amp; Luận văn Chuyên ngành (IMRaD)</option>
           </select>
         </div>
 
@@ -706,13 +727,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v4"></script>
+  <script type="module" src="js/app.js?v=20261119v5"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v4').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v5').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {

@@ -317,11 +317,13 @@ class AppController {
     if (!stagesList) return;
 
     const stages = [
-      { key: "stage1", icon: "🌱", targetTab: "tabVocab", desc: "Nắm vững 4 thanh điệu, quy tắc phiên âm Pinyin và 214 Bộ thủ Hán tự nền tảng." },
-      { key: "stage2", icon: "🗣️", targetTab: "tabVocab", desc: "Giao tiếp hàng ngày, ngữ pháp cơ bản và 300 từ vựng cốt lõi HSK 1 - 2." },
-      { key: "stage3", icon: "📚", targetTab: "tabVocab", desc: "Đọc hiểu đoạn văn trung cấp, liên từ học thuật và 600 từ vựng HSK 3 - 4." },
-      { key: "stage4", icon: "📰", targetTab: "tabVocab", desc: "Đọc báo chí, nghị luận xã hội và mở rộng 1200 từ vựng nâng cao HSK 5." },
-      { key: "stage5", icon: "🎓", targetTab: "tabVocab", desc: "Viết luận văn khoa học, bảo vệ khóa luận và thuật ngữ nghiên cứu chuyên sâu." }
+      { key: "stage1", icon: "🌱", targetTab: "tabVocab", desc: "Nắm vững 4 thanh điệu, quy tắc phiên âm Pinyin và 214 Bộ thủ Hán tự nền tảng (HSK 1)." },
+      { key: "stage2", icon: "🗣️", targetTab: "tabVocab", desc: "Giao tiếp hàng ngày, ngữ pháp câu chữ 是, 有/没有 và 300 từ vựng cốt lõi (HSK 2)." },
+      { key: "stage3", icon: "📚", targetTab: "tabVocab", desc: "Đoạn văn sinh hoạt, cấu trúc so sánh 比, liên từ ghép câu và 600 từ vựng (HSK 3)." },
+      { key: "stage4", icon: "💼", targetTab: "tabVocab", desc: "Câu chữ 把, câu bị động 被, bổ ngữ khả năng/xu hướng và thảo luận phỏng vấn (HSK 4)." },
+      { key: "stage5", icon: "📰", targetTab: "tabVocab", desc: "Đọc báo chí, nghị luận xã hội, câu phức nhiều tầng định ngữ và từ vựng HSK 5." },
+      { key: "stage6", icon: "🖋️", targetTab: "tabVocab", desc: "Thành ngữ 4 chữ kinh điển, cấu trúc câu cổ điển, biên phiên dịch lưu loát (HSK 6)." },
+      { key: "stage7", icon: "🎓", targetTab: "tabVocab", desc: "Cấu trúc luận văn khoa học IMRaD chuẩn quốc tế, bảo vệ khóa luận và thuật ngữ nghiên cứu." }
     ];
 
     stagesList.innerHTML = stages.map(s => {
@@ -717,6 +719,25 @@ class AppController {
 
       this.updateWritingCharDetails(allUniqueChars[0] || "研");
     }
+
+    // Chọn ngòi bút viết thon gọn (Bút bi 0.5mm, Bút gel 0.7mm, Bút lông 1.0mm)
+    document.querySelectorAll(".btn-pen-type").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-pen-type").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const penType = btn.getAttribute("data-pen") || "ballpoint";
+        if (this.writingCanvas) {
+          this.writingCanvas.setPenType(penType);
+          this.writingCanvas.render();
+        }
+        const penNames = {
+          ballpoint: "Bút bi thanh 0.5mm (Nét mảnh, đều như viết tập sách)",
+          gel: "Bút gel học sinh 0.7mm (Thon gọn, có độ nhấn nhẹ)",
+          brush: "Bút lông nhỏ 1.0mm (Nét thanh đậm linh hoạt)"
+        };
+        this.showToast(`Đã chuyển ngòi bút: ${penNames[penType] || penType}`);
+      });
+    });
 
     document.getElementById("btnSpeakWritingChar")?.addEventListener("click", () => {
       const ch = this.writingCanvas?.charToPractice || "研";
