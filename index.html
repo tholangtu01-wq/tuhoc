@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261119v6">
+  <link rel="stylesheet" href="css/styles.css?v=20261119v7">
 </head>
 <body>
 
@@ -637,25 +637,27 @@
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="inputTargetLevel">Mức học mong muốn (Mục tiêu của bạn):</label>
           <select id="inputTargetLevel" class="form-input">
-            <option value="target_hsk1">HSK 1 — Nhập môn phát âm chuẩn &amp; từ vựng sơ cấp</option>
-            <option value="target_hsk2">HSK 2 — Giao tiếp căn bản thường nhật hàng ngày</option>
-            <option value="target_hsk3">HSK 3 — Tự tin giao tiếp đời sống &amp; du lịch</option>
-            <option value="target_hsk4">HSK 4 — Giao tiếp nâng cao &amp; Phỏng vấn xin việc</option>
-            <option value="target_hsk5">HSK 5 — Đọc hiểu báo chí &amp; Làm việc chuyên nghiệp</option>
-            <option value="target_hsk6">HSK 6 — Cao cấp, thành ngữ &amp; Biên phiên dịch lưu loát</option>
-            <option value="target_academic" selected>Học thuật &amp; Luận văn Chuyên ngành (IMRaD)</option>
+            <option value="target_hsk1">1. Mục tiêu HSK 1 — Nhập môn phát âm chuẩn &amp; 150 từ vựng</option>
+            <option value="target_hsk2" selected>2. Mục tiêu HSK 2 — Giao tiếp căn bản thường nhật hàng ngày</option>
+            <option value="target_hsk3">3. Mục tiêu HSK 3 — Tự tin sinh hoạt đời sống &amp; Du lịch (~600 từ)</option>
+            <option value="target_hsk4">4. Mục tiêu HSK 4 — Giao tiếp nâng cao &amp; Phỏng vấn xin việc (~1.200 từ)</option>
+            <option value="target_hsk5">5. Mục tiêu HSK 5 — Đọc hiểu báo chí &amp; Làm việc chuyên nghiệp (~2.500 từ)</option>
+            <option value="target_hsk6">6. Mục tiêu HSK 6 — Thành thạo lưu loát, thành ngữ &amp; Biên dịch (~5.000 từ)</option>
+            <option value="target_academic">7. Mục tiêu Học thuật — Luận văn Chuyên ngành (IMRaD quốc tế)</option>
           </select>
         </div>
 
         <div class="form-group" style="margin-bottom: 18px;">
-          <label class="form-label">Chọn Biểu Tượng Đại Diện (Avatar):</label>
+          <label class="form-label">Chọn Biểu Tượng Đại Diện (Đậm Chất Văn Hóa Trung Hoa):</label>
           <div class="avatar-selector-grid">
-            <button type="button" class="avatar-choice-btn selected" data-avatar="👨‍🎓">👨‍🎓</button>
-            <button type="button" class="avatar-choice-btn" data-avatar="👩‍🎓">👩‍🎓</button>
-            <button type="button" class="avatar-choice-btn" data-avatar="🧑‍🏫">🧑‍🏫</button>
-            <button type="button" class="avatar-choice-btn" data-avatar="🐉">🐉</button>
-            <button type="button" class="avatar-choice-btn" data-avatar="🪷">🪷</button>
-            <button type="button" class="avatar-choice-btn" data-avatar="✍️">✍️</button>
+            <button type="button" class="avatar-choice-btn selected" data-avatar="🐼" title="Gấu Trúc Quốc Bảo Trung Hoa">🐼</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🐉" title="Rồng Phương Đông (Long Vương)">🐉</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🏮" title="Đèn Lồng Đỏ Lễ Hội May Mắn">🏮</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🀄" title="Quân Mạt Chược (Hồng Trung)">🀄</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="📜" title="Thư Tịch &amp; Trúc Giản Nho Học">📜</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🥟" title="Sủi Cảo Cổ Truyền (Giảo Tử Đoàn Viên)">🥟</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🍵" title="Trà Đạo Trung Hoa Ngàn Năm">🍵</button>
+            <button type="button" class="avatar-choice-btn" data-avatar="🏯" title="Cổ Trấn &amp; Kiến Trúc Cung Đình">🏯</button>
           </div>
         </div>
 
@@ -891,13 +893,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v6"></script>
+  <script type="module" src="js/app.js?v=20261119v7"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v6').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v7').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {

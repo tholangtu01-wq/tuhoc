@@ -21,7 +21,7 @@ class AppController {
     this.currentDueCards = [];
     this.currentCardIndex = 0;
     this.speechTargetIndex = 0;
-    this.selectedAvatar = "👨‍🎓";
+    this.selectedAvatar = "🐼";
     this.currentLessonStage = "stage1";
 
     this.initDOM();
@@ -106,17 +106,82 @@ class AppController {
       });
     });
 
+    const currentLevelSelect = document.getElementById("inputCurrentLevel");
+    const targetLevelSelect = document.getElementById("inputTargetLevel");
+
+    const levelRankMap = {
+      level_0: 0,
+      level_hsk1: 1,
+      level_hsk2: 2,
+      level_hsk3: 3,
+      level_hsk4: 4,
+      level_hsk5: 5,
+      level_hsk6: 6,
+      level_academic: 7
+    };
+
+    const targetRankMap = {
+      target_hsk1: 1,
+      target_hsk2: 2,
+      target_hsk3: 3,
+      target_hsk4: 4,
+      target_hsk5: 5,
+      target_hsk6: 6,
+      target_academic: 7
+    };
+
+    const nextTargetMap = {
+      level_0: "target_hsk2",
+      level_hsk1: "target_hsk2",
+      level_hsk2: "target_hsk3",
+      level_hsk3: "target_hsk4",
+      level_hsk4: "target_hsk5",
+      level_hsk5: "target_hsk6",
+      level_hsk6: "target_academic",
+      level_academic: "target_academic"
+    };
+
+    this.syncLevelOptions = () => {
+      if (!currentLevelSelect || !targetLevelSelect) return;
+      const curVal = currentLevelSelect.value;
+      const curRank = levelRankMap[curVal] ?? 0;
+      const curTgtVal = targetLevelSelect.value;
+      const curTgtRank = targetRankMap[curTgtVal] ?? 2;
+
+      // Cập nhật trạng thái các lựa chọn mục tiêu
+      Array.from(targetLevelSelect.options).forEach(opt => {
+        const optRank = targetRankMap[opt.value] ?? 1;
+        const cleanText = opt.text.replace(" (✓ Đã đạt)", "");
+        if (optRank <= curRank && optRank < 7) {
+          opt.disabled = true;
+          opt.text = cleanText + " (✓ Đã đạt)";
+        } else {
+          opt.disabled = false;
+          opt.text = cleanText;
+        }
+      });
+
+      // Nếu mục tiêu hiện tại thấp hơn hoặc bằng trình độ hiện tại, tự động chuyển lên mục tiêu tiếp theo hợp lý
+      if (curTgtRank <= curRank) {
+        targetLevelSelect.value = nextTargetMap[curVal] || "target_academic";
+      }
+    };
+
+    if (currentLevelSelect) {
+      currentLevelSelect.addEventListener("change", () => {
+        this.syncLevelOptions();
+      });
+    }
+
     const onboardingForm = document.getElementById("onboardingForm");
     if (onboardingForm) {
       onboardingForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const nameInput = document.getElementById("inputUserName");
-        const currentLevelSelect = document.getElementById("inputCurrentLevel");
-        const targetLevelSelect = document.getElementById("inputTargetLevel");
 
         const name = (nameInput?.value || "").trim() || "Học Viên";
         const currentLevel = currentLevelSelect?.value || "level_0";
-        const targetLevel = targetLevelSelect?.value || "target_academic";
+        const targetLevel = targetLevelSelect?.value || "target_hsk2";
 
         const user = this.userManager.createUser(name, currentLevel, targetLevel, this.selectedAvatar);
         localStorage.setItem("tiengtrungdema_has_onboarded", "true");
@@ -177,6 +242,22 @@ class AppController {
       if (targetLevelSelect && this.userManager.currentUser.targetLevel) {
         targetLevelSelect.value = this.userManager.currentUser.targetLevel;
       }
+      this.selectedAvatar = this.userManager.currentUser.avatar || "🐼";
+    } else {
+      this.selectedAvatar = "🐼";
+    }
+
+    // Cập nhật trạng thái hiển thị của các nút avatar văn hóa Trung Hoa
+    document.querySelectorAll(".avatar-choice-btn").forEach(btn => {
+      if (btn.getAttribute("data-avatar") === this.selectedAvatar) {
+        btn.classList.add("selected");
+      } else {
+        btn.classList.remove("selected");
+      }
+    });
+
+    if (typeof this.syncLevelOptions === "function") {
+      this.syncLevelOptions();
     }
     modal.style.display = "flex";
   }

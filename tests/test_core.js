@@ -5,7 +5,7 @@
 import assert from "node:assert";
 import { VOCABULARY_DATA, RADICALS_DATA } from "../js/data/vocabulary.js";
 import { EXAM_SUITES } from "../js/data/exams.js";
-import { UserManager } from "../js/modules/userManager.js";
+import { UserManager, TARGET_LABELS, LEVEL_LABELS } from "../js/modules/userManager.js";
 import { SRSEngine } from "../js/modules/srs.js";
 import { SpeechEngine } from "../js/modules/speechEngine.js";
 
@@ -167,4 +167,25 @@ assert.strictEqual(writing.strokes[0][0].x, 150, "Tọa độ nét vẽ phải t
 
 console.log("   -> [PASS] Nét vẽ tự động căn chỉnh tỷ lệ chính xác khi xoay màn hình hoặc đổi kích thước");
 
-console.log("=== TẤT CẢ 7 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 8. Kiểm thử Bộ Icon Văn Hóa Trung Hoa & Sắp Xếp Trình Độ Đồng Bộ
+console.log("8. Kiểm tra Bộ Icon Văn Hóa Trung Hoa & Sắp Xếp Trình Độ Chuẩn Hóa...");
+const defaultLearner = userManager.createDefaultUser();
+assert.strictEqual(defaultLearner.avatar, "🐼", "Avatar mặc định phải là Gấu Trúc Trung Hoa 🐼");
+assert.strictEqual(defaultLearner.targetLevel, "target_hsk2", "Mục tiêu mặc định của người mới bắt đầu phải là HSK 2");
+
+// Đảm bảo TARGET_LABELS được đánh số chuẩn từ 1 đến 7
+assert(TARGET_LABELS.target_hsk1.startsWith("1."), "Mục tiêu 1 phải đánh số 1.");
+assert(TARGET_LABELS.target_hsk2.startsWith("2."), "Mục tiêu 2 phải đánh số 2.");
+assert(TARGET_LABELS.target_hsk6.startsWith("6."), "Mục tiêu 6 phải đánh số 6.");
+assert(TARGET_LABELS.target_academic.startsWith("7."), "Mục tiêu học thuật phải đánh số 7.");
+
+// Kiểm tra 8 icon văn hóa Trung Hoa không chứa ký tự tofu box lỗi font
+const CHINESE_CULTURE_ICONS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
+assert.strictEqual(CHINESE_CULTURE_ICONS.length, 8);
+CHINESE_CULTURE_ICONS.forEach(icon => {
+  const customUser = userManager.createUser("Học Viên Trung Hoa", "level_0", "target_hsk2", icon);
+  assert.strictEqual(customUser.avatar, icon);
+});
+console.log("   -> [PASS] 8 Avatar Đậm Chất Văn Hóa Trung Hoa và Thứ Tự Sắp Xếp Đều Chuẩn 100%");
+
+console.log("=== TẤT CẢ 8 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

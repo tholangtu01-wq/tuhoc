@@ -23,17 +23,17 @@ export const LEVEL_LABELS = {
 };
 
 export const TARGET_LABELS = {
-  target_hsk1: "HSK 1 — Nhập môn phát âm & 150 từ vựng",
-  target_hsk2: "HSK 2 — Giao tiếp căn bản hàng ngày",
-  target_hsk3: "HSK 3 — Tự tin sinh hoạt đời sống & du lịch",
-  target_hsk4: "HSK 4 — Giao tiếp nâng cao & phỏng vấn xin việc",
-  target_hsk5: "HSK 5 — Đọc báo chí & làm việc chuyên nghiệp",
-  target_hsk6: "HSK 6 — Cao cấp, thành ngữ & dịch thuật lưu loát",
-  target_academic: "Học thuật & Luận văn Chuyên ngành (IMRaD)",
-  academic: "Học thuật & Luận văn Chuyên ngành (IMRaD)",
-  "hsk1-2": "HSK 1 - 2 (Căn bản)",
-  "hsk3-4": "HSK 3 - 4 (Trung cấp)",
-  "hsk5-6": "HSK 5 - 6 (Cao cấp)"
+  target_hsk1: "1. Mục tiêu HSK 1 — Nhập môn phát âm & 150 từ vựng",
+  target_hsk2: "2. Mục tiêu HSK 2 — Giao tiếp căn bản thường nhật (~300 từ)",
+  target_hsk3: "3. Mục tiêu HSK 3 — Tự tin sinh hoạt đời sống & Du lịch (~600 từ)",
+  target_hsk4: "4. Mục tiêu HSK 4 — Giao tiếp nâng cao & Phỏng vấn xin việc (~1.200 từ)",
+  target_hsk5: "5. Mục tiêu HSK 5 — Đọc báo chí & Làm việc chuyên môn (~2.500 từ)",
+  target_hsk6: "6. Mục tiêu HSK 6 — Thành thạo lưu loát, thành ngữ & Biên dịch (~5.000 từ)",
+  target_academic: "7. Mục tiêu Học thuật — Nghiên cứu & Luận văn Chuyên ngành (IMRaD)",
+  academic: "7. Mục tiêu Học thuật — Nghiên cứu & Luận văn Chuyên ngành (IMRaD)",
+  "hsk1-2": "2. Mục tiêu HSK 2 (Giao tiếp thường nhật)",
+  "hsk3-4": "4. Mục tiêu HSK 4 (Nâng cao)",
+  "hsk5-6": "6. Mục tiêu HSK 6 (Cao cấp)"
 };
 
 export class UserManager {
@@ -43,7 +43,7 @@ export class UserManager {
     
     // Nếu chưa có người dùng nào, tạo sẵn học viên mặc định
     if (this.users.length === 0) {
-      const defUser = this.createDefaultUser("Học Viên", "level_0", "target_academic", "👨‍🎓");
+      const defUser = this.createDefaultUser("Học Viên", "level_0", "target_hsk2", "🐼");
       this.users = [defUser];
       this.currentUser = defUser;
       this.currentUserId = defUser.id;
@@ -56,7 +56,7 @@ export class UserManager {
     }
   }
 
-  createDefaultUser(name = "Học Viên", currentLevel = "level_0", targetLevel = "target_academic", avatar = "👨‍🎓") {
+  createDefaultUser(name = "Học Viên", currentLevel = "level_0", targetLevel = "target_hsk2", avatar = "🐼") {
     const today = new Date().toISOString().slice(0, 10);
     const nowStr = new Date().toLocaleString("vi-VN");
 
@@ -169,9 +169,9 @@ export class UserManager {
       id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
       name: (name || "Học Viên").trim(),
       currentLevel: currentLevel || "level_0",
-      targetLevel: targetLevel || "target_academic",
-      target: targetLevel || "target_academic",
-      avatar: avatar || "👨‍🎓",
+      targetLevel: targetLevel || "target_hsk2",
+      target: targetLevel || "target_hsk2",
+      avatar: avatar || "🐼",
       createdAt: nowStr,
       xp: 50,
       streak: 1,
@@ -222,19 +222,19 @@ export class UserManager {
    * Tạo một hồ sơ người học mới với lộ trình cá nhân hóa
    * Hỗ trợ cả hai cú pháp: (name, currentLevel, targetLevel, avatar) hoặc (name, targetLevel, avatar)
    */
-  createUser(name, currentLevelOrTarget = "level_0", targetLevel = "target_academic", avatar = "👨‍🎓") {
+  createUser(name, currentLevelOrTarget = "level_0", targetLevel = "target_hsk2", avatar = "🐼") {
     const trimmedName = (name || "Học Viên").trim();
     let curLevel = "level_0";
-    let tgtLevel = "target_academic";
+    let tgtLevel = "target_hsk2";
     let avt = avatar;
 
     if (typeof currentLevelOrTarget === "string" && currentLevelOrTarget.startsWith("level_")) {
       curLevel = currentLevelOrTarget;
-      tgtLevel = targetLevel || "target_academic";
-      avt = avatar || "👨‍🎓";
+      tgtLevel = targetLevel || "target_hsk2";
+      avt = avatar || "🐼";
     } else {
-      tgtLevel = currentLevelOrTarget || "target_academic";
-      avt = (typeof targetLevel === "string" && targetLevel.length <= 4) ? targetLevel : "👨‍🎓";
+      tgtLevel = currentLevelOrTarget || "target_hsk2";
+      avt = (typeof targetLevel === "string" && targetLevel.length <= 4) ? targetLevel : "🐼";
     }
 
     // Nếu hồ sơ duy nhất hiện tại là "Học Viên" mặc định, cập nhật trực tiếp
