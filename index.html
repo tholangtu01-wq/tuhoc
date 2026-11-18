@@ -155,14 +155,14 @@
     <section id="tabVocab" class="tab-pane" role="tabpanel">
       <!-- BỘ LỌC CẤP ĐỘ NHANH (QUICK HSK LEVEL PILLS) -->
       <div class="level-pills-bar" id="vocabLevelPills">
-        <button type="button" class="level-pill-btn active" data-level="all">Tất Cả (86)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk1">HSK 1 (12)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk2">HSK 2 (12)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk3">HSK 3 (12)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk4">HSK 4 (14)</button>
-        <button type="button" class="level-pill-btn" data-level="hsk5">HSK 5 (18)</button>
-        <button type="button" class="level-pill-btn" data-level="academic">Học Thuật / HSK 6 (18)</button>
-        <button type="button" class="level-pill-btn" data-level="notebook">⭐ Sổ Tay Của Tôi</button>
+        <button type="button" class="level-pill-btn active" data-level="all">Tất Cả (<span id="countPillAll">135</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk1">HSK 1 (<span id="countPillHsk1">21</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk2">HSK 2 (<span id="countPillHsk2">21</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk3">HSK 3 (<span id="countPillHsk3">20</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk4">HSK 4 (<span id="countPillHsk4">22</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="hsk5">HSK 5 (<span id="countPillHsk5">25</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="academic">Học Thuật (<span id="countPillAcademic">26</span>)</button>
+        <button type="button" class="level-pill-btn" data-level="notebook">⭐ Sổ Tay (<span id="countPillNotebook">0</span>)</button>
       </div>
 
       <div class="filter-bar">
@@ -248,6 +248,12 @@
               </div>
 
               <div class="example-box" style="width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Ví Dụ Ngữ Cảnh:</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnSpeakCardExample" title="Nghe đọc cả câu ví dụ bằng giọng chuẩn Bắc Kinh" style="padding: 3px 9px; font-size: 0.78rem;">
+                    🔊 Nghe Câu Ví Dụ
+                  </button>
+                </div>
                 <div class="example-zh hanzi-font" id="fcBackExampleZh">这项研究揭示了气候变化对生态平衡的深远影响。</div>
                 <div class="example-py" id="fcBackExamplePy">Zhè xiàng yánjiū jiēshì le qìhòu biànhuà...</div>
                 <div class="example-vi" id="fcBackExampleVi">Nghiên cứu này làm sáng tỏ ảnh hưởng sâu sắc của biến đổi khí hậu...</div>
@@ -407,7 +413,10 @@
           </div>
           <div class="hanzi-main hanzi-font" id="speechTargetHanzi" style="font-size: 3.8rem; margin-bottom: 6px;">研究</div>
           <div class="pinyin-line" style="justify-content: center; font-size: 1.6rem; margin-bottom: 8px;" id="speechTargetPinyin">yánjiū</div>
-          <div class="hanviet-pill" id="speechTargetHanViet" style="font-size: 1.05rem; margin-bottom: 28px;">Nghiên Cứu</div>
+          <div class="hanviet-pill" id="speechTargetHanViet" style="font-size: 1.05rem; margin-bottom: 10px;">Nghiên Cứu</div>
+          <div id="speechTargetMeaning" style="font-size: 1.02rem; color: var(--ink); margin-bottom: 24px; font-weight: 600; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.4;">
+            [Động từ] Nghiên cứu, tìm hiểu sâu sắc về đề tài khoa học.
+          </div>
 
           <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;">
             <button type="button" id="btnPlaySpeechTarget" class="btn btn-secondary">
@@ -905,13 +914,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v8"></script>
+  <script type="module" src="js/app.js?v=20261119v9"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v8').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v9').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {

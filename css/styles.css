@@ -597,6 +597,21 @@ body {
   letter-spacing: 2px;
 }
 
+.vocab-char-link {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0 3px;
+  border-radius: 6px;
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.vocab-char-link:hover {
+  color: var(--primary-dark);
+  background-color: rgba(197, 43, 31, 0.12);
+  transform: translateY(-2px);
+  text-decoration: underline;
+}
+
 .hanzi-badges {
   display: flex;
   flex-direction: column;

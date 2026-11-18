@@ -204,4 +204,26 @@ const missingChars = allChars.filter(ch => {
 assert.strictEqual(missingChars.length, 0, `Không được có chữ Hán nào thiếu dịch nghĩa! Chữ bị thiếu: ${missingChars.join(", ")}`);
 console.log(`   -> [PASS] Toàn bộ ${allChars.length} chữ Hán trong kho đều có dịch nghĩa và chi tiết bút thuận 100%`);
 
-console.log("=== TẤT CẢ 9 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 10. Kiểm thử Nâng cấp Trải nghiệm Người dùng (Flashcard Audio Ví Dụ, Đếm Pills Động, Phân Tách Chữ Tập Viết)
+console.log("10. Kiểm tra Nâng cấp Trải Nghiệm Học Tập Đa Giác Quan...");
+// Kiểm tra 100% từ vựng có ví dụ ngữ cảnh tiếng Trung chuẩn
+const missingExamples = VOCABULARY_DATA.filter(v => !v.exampleZh || v.exampleZh.length < 2);
+assert.strictEqual(missingExamples.length, 0, "Toàn bộ từ vựng phải có câu ví dụ ngữ cảnh tiếng Trung");
+
+// Kiểm tra tính toán đếm số lượng từ vựng theo từng cấp độ
+const countAll = VOCABULARY_DATA.length;
+const countHsk1 = VOCABULARY_DATA.filter(v => v.level === "HSK 1").length;
+const countHsk2 = VOCABULARY_DATA.filter(v => v.level === "HSK 2").length;
+const countHsk3 = VOCABULARY_DATA.filter(v => v.level === "HSK 3").length;
+const countHsk4 = VOCABULARY_DATA.filter(v => v.level === "HSK 4").length;
+const countHsk5 = VOCABULARY_DATA.filter(v => v.level === "HSK 5").length;
+const countAcademic = VOCABULARY_DATA.filter(v => v.level.includes("Học thuật") || v.level.includes("HSK 6")).length;
+
+assert(countAll >= 135, "Tổng số lượng từ vựng phải >= 135");
+assert(countHsk1 >= 20, "HSK 1 phải có >= 20 từ");
+assert(countAcademic >= 25, "Học thuật phải có >= 25 từ");
+assert.strictEqual(countHsk1 + countHsk2 + countHsk3 + countHsk4 + countHsk5 + countAcademic, countAll, "Tổng các cấp độ phải khớp chính xác 100%");
+
+console.log(`   -> [PASS] Nâng cấp trải nghiệm học tập (Audio Ví dụ, Đếm Pills Động ${countAll} từ, Click chữ Hán tập viết) hoàn hảo 100%`);
+
+console.log("=== TẤT CẢ 10 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

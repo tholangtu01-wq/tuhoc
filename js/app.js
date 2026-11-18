@@ -517,13 +517,40 @@ class AppController {
   }
 
   // ========================== TAB 2: TỪ ĐIỂN & SỔ TAY ==========================
+  updateVocabPillsCount() {
+    const counts = {
+      all: VOCABULARY_DATA.length,
+      hsk1: VOCABULARY_DATA.filter(v => v.level === "HSK 1").length,
+      hsk2: VOCABULARY_DATA.filter(v => v.level === "HSK 2").length,
+      hsk3: VOCABULARY_DATA.filter(v => v.level === "HSK 3").length,
+      hsk4: VOCABULARY_DATA.filter(v => v.level === "HSK 4").length,
+      hsk5: VOCABULARY_DATA.filter(v => v.level === "HSK 5").length,
+      academic: VOCABULARY_DATA.filter(v => v.level.includes("Học thuật") || v.level.includes("HSK 6")).length,
+      notebook: (this.userManager.currentUser?.notebook || []).length
+    };
+    const setEl = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setEl("countPillAll", counts.all);
+    setEl("countPillHsk1", counts.hsk1);
+    setEl("countPillHsk2", counts.hsk2);
+    setEl("countPillHsk3", counts.hsk3);
+    setEl("countPillHsk4", counts.hsk4);
+    setEl("countPillHsk5", counts.hsk5);
+    setEl("countPillAcademic", counts.academic);
+    setEl("countPillNotebook", counts.notebook);
+  }
+
   initVocabTab() {
+    this.updateVocabPillsCount();
     const searchInput = document.getElementById("vocabSearchInput");
     const levelSelect = document.getElementById("levelFilterSelect");
     const categorySelect = document.getElementById("categoryFilterSelect");
     const pills = document.querySelectorAll("#vocabLevelPills .level-pill-btn");
 
     const render = () => {
+      this.updateVocabPillsCount();
       const q = (searchInput?.value || "").trim().toLowerCase();
       const level = levelSelect?.value || "all";
       const cat = categorySelect?.value || "all";
@@ -592,12 +619,15 @@ class AppController {
 
     grid.innerHTML = items.map(item => {
       const inNotebook = notebook.includes(item.id);
+      const charsHtml = Array.from(item.hanzi).map(ch => 
+        `<span class="vocab-char-link" data-char="${ch}" title="Bấm vào chữ '${ch}' để chuyển sang bảng tập viết">${ch}</span>`
+      ).join("");
       return `
         <div class="vocab-card" data-id="${item.id}">
           <div>
             <div class="vocab-card-header">
               <div>
-                <div class="hanzi-main hanzi-font">${item.hanzi}</div>
+                <div class="hanzi-main hanzi-font">${charsHtml}</div>
                 <div style="font-size: 0.8rem; color: var(--ink-muted);">Phồn thể: ${item.traditional}</div>
               </div>
               <div class="hanzi-badges">
@@ -643,6 +673,19 @@ class AppController {
         </div>
       `;
     }).join("");
+
+    grid.querySelectorAll(".vocab-char-link").forEach(span => {
+      span.addEventListener("click", () => {
+        const ch = span.getAttribute("data-char");
+        this.switchTab("tabWriting");
+        if (this.writingCanvas) {
+          this.writingCanvas.setChar(ch);
+          const infoEl = document.getElementById("canvasCharInfo");
+          if (infoEl) infoEl.textContent = `Chữ: ${ch}`;
+          this.updateWritingCharDetails(ch);
+        }
+      });
+    });
 
     grid.querySelectorAll(".btn-toggle-notebook").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -709,6 +752,19 @@ class AppController {
           currentItem.hanzi,
           () => { if (btn) btn.textContent = "🔊 Đang đọc..."; },
           () => { if (btn) btn.textContent = "Nghe Phát Âm"; }
+        );
+      }
+    });
+
+    document.getElementById("btnSpeakCardExample")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const currentItem = this.getCurrentSRSCardItem();
+      const btn = document.getElementById("btnSpeakCardExample");
+      if (currentItem && currentItem.exampleZh) {
+        this.speech.speak(
+          currentItem.exampleZh,
+          () => { if (btn) btn.textContent = "🔊 Đang đọc..."; },
+          () => { if (btn) btn.textContent = "🔊 Nghe Câu Ví Dụ"; }
         );
       }
     });
@@ -1042,6 +1098,11 @@ class AppController {
     document.getElementById("speechTargetHanzi").textContent = item.hanzi;
     document.getElementById("speechTargetPinyin").textContent = item.pinyin;
     document.getElementById("speechTargetHanViet").textContent = item.hanViet;
+
+    const meaningEl = document.getElementById("speechTargetMeaning");
+    if (meaningEl) {
+      meaningEl.textContent = `[${item.partOfSpeech || 'Từ vựng'}] ${item.meaning}`;
+    }
 
     const resultBox = document.getElementById("speechResultBox");
     if (resultBox) resultBox.style.display = "none";
