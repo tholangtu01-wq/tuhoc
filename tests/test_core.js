@@ -150,4 +150,21 @@ assert(writing.baseInkWidth <= 3.5, "Ngòi bút gel học sinh phải <= 3.5px")
 
 console.log("   -> [PASS] Cấu hình nét chữ viết tay thon gọn mô phỏng vở tập sách hoạt động chính xác 100%");
 
-console.log("=== TẤT CẢ 6 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 7. Kiểm thử Tối Ưu Hóa Đa Nền Tảng (iPad, Mobile, Laptop)
+console.log("7. Kiểm tra Tối Ưu Hóa Đa Thiết Bị (Orientation, Resize & Pressure Scaling)...");
+// Kiểm tra khả năng co giãn nét vẽ khi xoay màn hình thiết bị
+writing.strokes = [
+  [{ x: 100, y: 100, pressure: 0.8, time: 1000 }, { x: 150, y: 150, pressure: 0.9, time: 1050 }]
+];
+assert.strictEqual(writing.strokes.length, 1);
+assert.strictEqual(writing.strokes[0][0].x, 100);
+
+// Giả lập xoay màn hình iPad từ 320px sang 480px (tỷ lệ 1.5x)
+mockCanvas.getBoundingClientRect = () => ({ width: 480, height: 480, left: 0, top: 0 });
+writing.handleResize();
+assert.strictEqual(writing.displayWidth, 480);
+assert.strictEqual(writing.strokes[0][0].x, 150, "Tọa độ nét vẽ phải tự động nhân tỷ lệ 1.5x khi xoay màn hình");
+
+console.log("   -> [PASS] Nét vẽ tự động căn chỉnh tỷ lệ chính xác khi xoay màn hình hoặc đổi kích thước");
+
+console.log("=== TẤT CẢ 7 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

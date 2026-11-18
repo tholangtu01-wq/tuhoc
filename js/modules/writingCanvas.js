@@ -34,31 +34,67 @@ export class HanziWritingCanvas {
 
   initCanvas() {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const width = rect.width || 320;
-    const height = rect.height || 320;
+    const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+    let width = Math.round(rect.width || 320);
+    let height = Math.round(rect.height || 320);
 
-    this.canvas.width = width * dpr;
-    this.canvas.height = height * dpr;
+    // Kiểm tra an toàn kích thước
+    if (width < 60) width = 320;
+    if (height < 60) height = 320;
+
+    this.canvas.width = Math.floor(width * dpr);
+    this.canvas.height = Math.floor(height * dpr);
+    if (this.ctx.resetTransform) {
+      this.ctx.resetTransform();
+    } else if (this.ctx.setTransform) {
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     this.ctx.scale(dpr, dpr);
     this.displayWidth = width;
     this.displayHeight = height;
+    this.dpr = dpr;
   }
 
   bindEvents() {
+    this.lastPointerType = "mouse";
+    this.lastPenTime = 0;
+
     const getPos = (e) => {
       const rect = this.canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      let clientX = e.clientX;
+      let clientY = e.clientY;
+      let pressure = 0.5;
+
+      if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+        if (e.touches[0].force !== undefined && e.touches[0].force > 0) {
+          pressure = e.touches[0].force;
+        }
+      } else if (e.pressure !== undefined && e.pressure > 0) {
+        pressure = e.pressure;
+      }
+
       return {
         x: clientX - rect.left,
         y: clientY - rect.top,
+        pressure,
+        pointerType: e.pointerType || (e.touches ? "touch" : "mouse"),
         time: Date.now()
       };
     };
 
     const startDraw = (e) => {
-      e.preventDefault();
+      // Palm rejection: Nếu đang dùng Apple Pencil trên iPad, bỏ qua chạm vô tình từ cẳng tay
+      if (this.lastPointerType === "pen" && e.pointerType === "touch" && Date.now() - this.lastPenTime < 600) {
+        return;
+      }
+      if (e.pointerType === "pen") {
+        this.lastPointerType = "pen";
+        this.lastPenTime = Date.now();
+      }
+
+      if (e.cancelable && e.preventDefault) e.preventDefault();
       this.isDrawing = true;
       const pos = getPos(e);
       this.currentStroke = [pos];
@@ -66,7 +102,10 @@ export class HanziWritingCanvas {
 
     const draw = (e) => {
       if (!this.isDrawing) return;
-      e.preventDefault();
+      if (e.pointerType === "touch" && this.lastPointerType === "pen" && Date.now() - this.lastPenTime < 600) {
+        return;
+      }
+      if (e.cancelable && e.preventDefault) e.preventDefault();
       const pos = getPos(e);
       this.currentStroke.push(pos);
       this.render();
@@ -74,22 +113,73 @@ export class HanziWritingCanvas {
 
     const endDraw = (e) => {
       if (!this.isDrawing) return;
-      e.preventDefault();
+      if (e.cancelable && e.preventDefault) e.preventDefault();
       this.isDrawing = false;
       if (this.currentStroke.length > 0) {
         this.strokes.push([...this.currentStroke]);
         this.currentStroke = [];
         this.render();
+        // Rung nhẹ xúc giác (Haptic feedback) cho smartphone và iPad
+        if (typeof window !== "undefined" && window.navigator && window.navigator.vibrate) {
+          try { window.navigator.vibrate(8); } catch (_) {}
+        }
       }
     };
 
-    this.canvas.addEventListener("mousedown", startDraw);
-    window.addEventListener("mousemove", draw);
-    window.addEventListener("mouseup", endDraw);
+    // Pointer Events tối ưu cho Apple Pencil, Stylus, Chuột và Màn hình cảm ứng
+    if (typeof window !== "undefined" && window.PointerEvent) {
+      this.canvas.addEventListener("pointerdown", (e) => {
+        try { this.canvas.setPointerCapture?.(e.pointerId); } catch (_) {}
+        startDraw(e);
+      });
+      this.canvas.addEventListener("pointermove", draw);
+      const endPointer = (e) => {
+        try { this.canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
+        endDraw(e);
+      };
+      this.canvas.addEventListener("pointerup", endPointer);
+      this.canvas.addEventListener("pointercancel", endPointer);
+    } else {
+      // Fallback cho trình duyệt cũ
+      this.canvas.addEventListener("mousedown", startDraw);
+      window.addEventListener("mousemove", draw);
+      window.addEventListener("mouseup", endDraw);
 
-    this.canvas.addEventListener("touchstart", startDraw, { passive: false });
-    this.canvas.addEventListener("touchmove", draw, { passive: false });
-    this.canvas.addEventListener("touchend", endDraw, { passive: false });
+      this.canvas.addEventListener("touchstart", startDraw, { passive: false });
+      this.canvas.addEventListener("touchmove", draw, { passive: false });
+      this.canvas.addEventListener("touchend", endDraw, { passive: false });
+    }
+
+    // Tự động căn chỉnh độ phân giải khi xoay màn hình iPad / Điện thoại
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("resize", () => {
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = setTimeout(() => this.handleResize(), 150);
+      });
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => this.handleResize(), 250);
+      });
+    }
+  }
+
+  handleResize() {
+    const oldW = this.displayWidth;
+    const oldH = this.displayHeight;
+    this.initCanvas();
+    const newW = this.displayWidth;
+    const newH = this.displayHeight;
+
+    if (oldW > 0 && oldH > 0 && (oldW !== newW || oldH !== newH)) {
+      const scaleX = newW / oldW;
+      const scaleY = newH / oldH;
+      for (const stroke of this.strokes) {
+        for (const pt of stroke) {
+          pt.x *= scaleX;
+          pt.y *= scaleY;
+        }
+      }
+    }
+    this.render();
   }
 
   drawGrid() {
@@ -187,17 +277,24 @@ export class HanziWritingCanvas {
       const timeDiff = Math.max(10, p2.time - p1.time);
       const speed = dist / timeDiff;
 
+      // Áp lực ngòi bút cảm ứng (Hỗ trợ nhạy cảm lực nhấn Apple Pencil trên iPad & bút Stylus)
+      let pressureFactor = 1.0;
+      if (p2.pressure !== undefined && p2.pressure > 0) {
+        // Áp lực bình thường ~0.5. Scale từ 0.75x (chạm nhẹ) đến 1.35x (nhấn mạnh)
+        pressureFactor = 0.75 + p2.pressure * 0.6;
+      }
+
       // Do rong net but thon gon mo phong viet vo tap sach hang ngay
       let currentWidth;
       if (this.penType === "ballpoint") {
-        // But bi thanh 0.5mm: Net thanh deu, sac sao (2.0px - 2.8px)
-        currentWidth = Math.max(2.0, Math.min(2.8, 2.4 - speed * 0.2));
+        // But bi thanh 0.5mm: Net thanh deu, sac sao (1.9px - 2.8px)
+        currentWidth = Math.max(1.9, Math.min(2.8, (2.3 - speed * 0.15) * pressureFactor));
       } else if (this.penType === "brush") {
         // But long nho 1.0mm: 3.0px - 5.5px
-        currentWidth = Math.max(3.0, Math.min(5.5, 4.0 - speed * 0.8));
+        currentWidth = Math.max(2.8, Math.min(5.5, (3.8 - speed * 0.7) * pressureFactor));
       } else {
-        // But gel / But muc 0.7mm: Net thon gon, co do nhan nhe tu nhien (2.4px - 3.8px)
-        currentWidth = Math.max(2.4, Math.min(3.8, 3.2 - speed * 0.4));
+        // But gel / But muc 0.7mm: Net thon gon, co do nhan nhe tu nhien (2.3px - 3.8px)
+        currentWidth = Math.max(2.3, Math.min(3.8, (3.1 - speed * 0.35) * pressureFactor));
       }
 
       ctx.save();

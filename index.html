@@ -2,17 +2,22 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>tiengtrungdema — Nen Tang Hoc Tieng Trung Noi Bo</title>
-  <meta name="description" content="Ung dung hoc tieng Trung noi bo tiengtrungdema">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>tiengtrungdema — Nền Tảng Học Tiếng Trung Đa Nền Tảng</title>
+  <meta name="description" content="Ứng dụng học tiếng Trung tối ưu hóa cho iPad, Điện thoại và Laptop tiengtrungdema">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#b91c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="tiengtrungdema">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261119v5">
+  <link rel="stylesheet" href="css/styles.css?v=20261119v6">
 </head>
 <body>
 
@@ -48,6 +53,10 @@
 
         <button type="button" id="btnOpenUserGuide" class="btn btn-secondary btn-sm" title="Hướng dẫn sử dụng toàn diện tiengtrungdema">
           📖 Hướng Dẫn
+        </button>
+
+        <button type="button" id="btnOpenShortcuts" class="btn btn-secondary btn-sm desktop-only-btn" title="Xem danh sách phím tắt máy tính (Phím ?)">
+          ⌨️ Phím Tắt
         </button>
 
         <button type="button" id="btnToggleTheme" class="btn btn-secondary btn-sm" title="Chuyển chế độ Sáng / Tối">
@@ -249,16 +258,16 @@
 
         <div class="srs-buttons-bar">
           <button type="button" class="btn btn-srs-again" data-rating="0">
-            Quên (1 ngày)
+            Quên (1 ngày) <span class="kbd-hint">1</span>
           </button>
           <button type="button" class="btn btn-srs-hard" data-rating="1">
-            Khó (Nhớ mang máng)
+            Khó (Nhớ mang máng) <span class="kbd-hint">2</span>
           </button>
           <button type="button" class="btn btn-srs-good" data-rating="2">
-            Tốt (Nhớ rõ)
+            Tốt (Nhớ rõ) <span class="kbd-hint">3</span>
           </button>
           <button type="button" class="btn btn-srs-easy" data-rating="3">
-            Dễ (Rất thuộc)
+            Dễ (Rất thuộc) <span class="kbd-hint">4</span>
           </button>
         </div>
       </div>
@@ -292,17 +301,20 @@
           </div>
 
           <div class="canvas-controls">
-            <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm">
-              Mẫu Nét Mờ: BẬT
+            <button type="button" id="btnToggleExpandCanvas" class="btn btn-secondary btn-sm" title="Mở rộng bảng viết (Tối ưu cho iPad & Laptop - Phím F)">
+              ⛶ Phóng To
             </button>
-            <button type="button" id="btnToggleGrid" class="btn btn-secondary btn-sm">
-              Lưới: Mễ tự (米)
+            <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm" title="Bật/Tắt mẫu nét mờ (Phím G)">
+              Mẫu Nét Mờ: BẬT <span class="kbd-hint">G</span>
             </button>
-            <button type="button" id="btnUndoStroke" class="btn btn-secondary btn-sm">
-              Hoàn Tác Nét
+            <button type="button" id="btnToggleGrid" class="btn btn-secondary btn-sm" title="Đổi kiểu lưới (Phím M)">
+              Lưới: Mễ tự (米) <span class="kbd-hint">M</span>
             </button>
-            <button type="button" id="btnClearCanvas" class="btn btn-secondary btn-sm">
-              Xóa Bảng
+            <button type="button" id="btnUndoStroke" class="btn btn-secondary btn-sm" title="Hoàn tác nét vừa vẽ (Ctrl+Z)">
+              Hoàn Tác <span class="kbd-hint">Ctrl+Z</span>
+            </button>
+            <button type="button" id="btnClearCanvas" class="btn btn-secondary btn-sm" title="Xóa toàn bộ bảng vẽ (Phím C hoặc Delete)">
+              Xóa Bảng <span class="kbd-hint">C</span>
             </button>
             <button type="button" id="btnCompleteWriting" class="btn btn-teal btn-sm">
               Hoàn Thành (+20 XP)
@@ -723,17 +735,169 @@
     </div>
   </div>
 
+  <!-- ==================== KEYBOARD SHORTCUTS MODAL (LAPTOP / DESKTOP) ==================== -->
+  <div id="shortcutsModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card shortcuts-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.4rem;">⌨️</span>
+          <h2 style="font-size: 1.25rem; font-weight: 800; margin: 0;">Phím Tắt Máy Tính (Laptop / Desktop)</h2>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseShortcutsModal">✕ Đóng</button>
+      </div>
+
+      <div class="shortcuts-content-grid">
+        <div class="shortcut-group">
+          <div class="shortcut-group-title">🗂️ Ôn Tập Thẻ Flashcards (SM-2)</div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Lật mặt trước / mặt sau thẻ</span>
+            <span class="shortcut-keys"><kbd class="kbd">Space</kbd> / <kbd class="kbd">Enter</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Đánh giá: Quên (1 ngày)</span>
+            <span class="shortcut-keys"><kbd class="kbd">1</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Đánh giá: Khó / Tốt / Dễ</span>
+            <span class="shortcut-keys"><kbd class="kbd">2</kbd> / <kbd class="kbd">3</kbd> / <kbd class="kbd">4</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Nghe phát âm chuẩn</span>
+            <span class="shortcut-keys"><kbd class="kbd">P</kbd> / <kbd class="kbd">A</kbd></span>
+          </div>
+        </div>
+
+        <div class="shortcut-group">
+          <div class="shortcut-group-title">✍️ Luyện Viết Bút Thuận</div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Hoàn tác nét vẽ vừa vẽ</span>
+            <span class="shortcut-keys"><kbd class="kbd">Ctrl + Z</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Xóa sạch bảng vẽ</span>
+            <span class="shortcut-keys"><kbd class="kbd">C</kbd> / <kbd class="kbd">Del</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Bật / Tắt mẫu nét mờ</span>
+            <span class="shortcut-keys"><kbd class="kbd">G</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Đổi lưới Mễ (米) / Điền (田)</span>
+            <span class="shortcut-keys"><kbd class="kbd">M</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Đổi ngòi bút (Bi / Gel / Lông)</span>
+            <span class="shortcut-keys"><kbd class="kbd">B</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Phóng to / Toàn màn hình</span>
+            <span class="shortcut-keys"><kbd class="kbd">F</kbd></span>
+          </div>
+        </div>
+
+        <div class="shortcut-group">
+          <div class="shortcut-group-title">🧭 Điều Hướng Nhanh Hệ Thống</div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Tìm kiếm từ vựng tức thì</span>
+            <span class="shortcut-keys"><kbd class="kbd">/</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Chuyển đổi Tab 1 đến 7</span>
+            <span class="shortcut-keys"><kbd class="kbd">Alt + 1..7</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Mở bảng tra cứu phím tắt</span>
+            <span class="shortcut-keys"><kbd class="kbd">?</kbd></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (ĐIỆN THOẠI & TABLET) ==================== -->
+  <nav class="mobile-bottom-nav" aria-label="Thanh điều hướng di động">
+    <button type="button" class="mobile-nav-btn active" data-tab="tabRoadmap">
+      <span class="nav-icon">🧭</span>
+      <span class="nav-label">Lộ Trình</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="tabVocab">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Từ Điển</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="tabSRS">
+      <span class="nav-icon">🗂️</span>
+      <span class="nav-label">Ôn Thẻ</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="tabWriting">
+      <span class="nav-icon">✍️</span>
+      <span class="nav-label">Tập Viết</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" id="btnOpenMobileMenu">
+      <span class="nav-icon">☰</span>
+      <span class="nav-label">Thêm</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MOBILE MORE MENU SHEET ==================== -->
+  <div id="mobileMenuModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card mobile-menu-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Chức Năng Mở Rộng</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseMobileMenu">✕ Đóng</button>
+      </div>
+
+      <div class="mobile-menu-grid">
+        <button type="button" class="mobile-menu-item" data-tab="tabSpeech">
+          <div class="item-icon">🎙️</div>
+          <div class="item-text">
+            <strong>Phát Âm AI</strong>
+            <span>Nhận diện giọng nói chuẩn Bắc Kinh</span>
+          </div>
+        </button>
+        <button type="button" class="mobile-menu-item" data-tab="tabExam">
+          <div class="item-icon">📝</div>
+          <div class="item-text">
+            <strong>Phòng Thi CBT HSK</strong>
+            <span>Đề thi thử 7 chặng &amp; Chứng nhận</span>
+          </div>
+        </button>
+        <button type="button" class="mobile-menu-item" data-tab="tabProfile">
+          <div class="item-icon">👤</div>
+          <div class="item-text">
+            <strong>Hồ Sơ &amp; Lịch Sử</strong>
+            <span>Xem XP, chuỗi học &amp; đổi hồ sơ</span>
+          </div>
+        </button>
+        <button type="button" class="mobile-menu-item" id="btnMobileGuide">
+          <div class="item-icon">📖</div>
+          <div class="item-text">
+            <strong>Hướng Dẫn Toàn Diện</strong>
+            <span>Chi tiết cách học từng tính năng</span>
+          </div>
+        </button>
+        <button type="button" class="mobile-menu-item" id="btnMobileTheme">
+          <div class="item-icon">🌓</div>
+          <div class="item-text">
+            <strong>Đổi Giao Diện Sáng / Tối</strong>
+            <span>Bảo vệ mắt khi học ban đêm</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v5"></script>
+  <script type="module" src="js/app.js?v=20261119v6"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v5').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v6').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {
