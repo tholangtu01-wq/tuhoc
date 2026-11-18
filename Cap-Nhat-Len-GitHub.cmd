@@ -14,7 +14,7 @@ if "%commit_msg%"=="" set commit_msg=Cap nhat ung dung hoc tieng Trung
 git commit -m "%commit_msg%"
 echo.
 echo [3/3] Đang đồng bộ tự động lên GitHub Pages...
-git push -u origin main
+git push -u origin main --force
 if errorlevel 1 (
     echo.
     echo [LƯU Ý] Nếu Git yêu cầu đăng nhập, hãy chọn "Sign in with your browser".
