@@ -1,6 +1,6 @@
 /**
- * Hanzii Pro — Main Application Controller
- * Tích hợp hệ thống đa người dùng, lộ trình học cá nhân hóa và quản lý lịch sử độc lập
+ * tiengtrungdema — Main Application Controller
+ * Tích hợp hệ thống bảo mật Mã Truy Cập (Access Gate), đa người dùng và lộ trình riêng biệt
  */
 
 import { VOCABULARY_DATA, RADICALS_DATA } from "./data/vocabulary.js";
@@ -10,6 +10,8 @@ import { SRSEngine } from "./modules/srs.js";
 import { HanziWritingCanvas } from "./modules/writingCanvas.js";
 import { SpeechEngine } from "./modules/speechEngine.js";
 import { ExamRoom } from "./modules/examRoom.js";
+
+const DEFAULT_ACCESS_KEYS = ["tiengtrungdema", "dema2026", "dema888"];
 
 class AppController {
   constructor() {
@@ -22,6 +24,7 @@ class AppController {
     this.speechTargetIndex = 0;
     this.selectedAvatar = "👨‍🎓";
 
+    this.initAccessGate();
     this.initDOM();
     this.initTheme();
     this.initUserSystem();
@@ -50,13 +53,80 @@ class AppController {
     }, 2800);
   }
 
+  // ========================== ACCESS GATE (BẢO MẬT TRUY CẬP) ==========================
+  initAccessGate() {
+    const overlay = document.getElementById("accessGateOverlay");
+    const form = document.getElementById("accessGateForm");
+    const errorEl = document.getElementById("accessGateError");
+    const inputKey = document.getElementById("inputAccessKey");
+
+    const getMasterKey = () => localStorage.getItem("tiengtrungdema_master_key") || "tiengtrungdema";
+    const isGranted = localStorage.getItem("tiengtrungdema_access_granted") === "true";
+
+    const updateCurrentKeyDisplay = () => {
+      const displayKeyEl = document.getElementById("displayCurrentAccessKey");
+      if (displayKeyEl) displayKeyEl.value = getMasterKey();
+    };
+
+    if (!isGranted) {
+      if (overlay) overlay.style.display = "flex";
+    } else {
+      if (overlay) overlay.style.display = "none";
+    }
+
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = (inputKey?.value || "").trim();
+        const masterKey = getMasterKey();
+
+        if (entered === masterKey || DEFAULT_ACCESS_KEYS.includes(entered.toLowerCase())) {
+          localStorage.setItem("tiengtrungdema_access_granted", "true");
+          if (overlay) overlay.style.display = "none";
+          this.showToast("Xác thực mã truy cập thành công! Chào mừng bạn.");
+          updateCurrentKeyDisplay();
+        } else {
+          if (errorEl) errorEl.style.display = "block";
+          if (inputKey) {
+            inputKey.value = "";
+            inputKey.focus();
+          }
+        }
+      });
+    }
+
+    // Khóa ứng dụng
+    const lockApp = () => {
+      localStorage.removeItem("tiengtrungdema_access_granted");
+      if (errorEl) errorEl.style.display = "none";
+      if (inputKey) inputKey.value = "";
+      if (overlay) overlay.style.display = "flex";
+      this.showToast("Đã khóa ứng dụng bảo mật.");
+    };
+
+    document.getElementById("btnLockApp")?.addEventListener("click", lockApp);
+    document.getElementById("btnLockAppFromProfile")?.addEventListener("click", lockApp);
+
+    // Đổi mã truy cập
+    document.getElementById("btnChangeAccessKey")?.addEventListener("click", () => {
+      const newKey = prompt("Nhập Mã Truy Cập Mới (chỉ những ai biết mã này mới được vào app):", getMasterKey());
+      if (newKey && newKey.trim().length >= 3) {
+        localStorage.setItem("tiengtrungdema_master_key", newKey.trim());
+        updateCurrentKeyDisplay();
+        this.showToast(`Đã đổi mã truy cập mới thành: "${newKey.trim()}"`);
+      } else if (newKey !== null) {
+        alert("Mã truy cập phải có ít nhất 3 ký tự!");
+      }
+    });
+
+    updateCurrentKeyDisplay();
+  }
+
   initDOM() {
-    // Logo click về tab Roadmap
     document.getElementById("brandLogoBtn")?.addEventListener("click", () => {
       this.switchTab("tabRoadmap");
     });
 
-    // Nút Quick Review từ Roadmap
     document.getElementById("btnQuickReviewFromRoadmap")?.addEventListener("click", () => {
       this.switchTab("tabSRS");
     });
@@ -64,25 +134,24 @@ class AppController {
 
   initTheme() {
     const btn = document.getElementById("btnToggleTheme");
-    const currentTheme = localStorage.getItem("hanzii_theme") || "light";
+    const currentTheme = localStorage.getItem("tiengtrungdema_theme") || "light";
     document.documentElement.setAttribute("data-theme", currentTheme);
 
     if (btn) {
       btn.addEventListener("click", () => {
         const theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", theme);
-        localStorage.setItem("hanzii_theme", theme);
+        localStorage.setItem("tiengtrungdema_theme", theme);
         this.showToast(`Đã chuyển sang giao diện ${theme === "dark" ? "Tối" : "Sáng"}`);
       });
     }
   }
 
-  // ========================== USER PROFILE & ONBOARDING SYSTEM ==========================
+  // ========================== USER PROFILE SYSTEM ==========================
   initUserSystem() {
     const onboardingModal = document.getElementById("onboardingModal");
     const userSwitchModal = document.getElementById("userSwitchModal");
 
-    // Chọn avatar trong form onboarding
     document.querySelectorAll(".avatar-choice-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".avatar-choice-btn").forEach(b => b.classList.remove("selected"));
@@ -91,7 +160,6 @@ class AppController {
       });
     });
 
-    // Xử lý gửi form onboarding
     const onboardingForm = document.getElementById("onboardingForm");
     if (onboardingForm) {
       onboardingForm.addEventListener("submit", (e) => {
@@ -111,7 +179,6 @@ class AppController {
       });
     }
 
-    // Mở modal đổi người học
     document.getElementById("btnOpenUserSwitch")?.addEventListener("click", () => {
       this.openUserSwitchModal();
     });
@@ -120,12 +187,10 @@ class AppController {
       this.openUserSwitchModal();
     });
 
-    // Đóng modal đổi người học
     document.getElementById("btnCloseUserSwitchModal")?.addEventListener("click", () => {
       userSwitchModal.style.display = "none";
     });
 
-    // Nút tạo thêm người học mới từ modal
     document.getElementById("btnAddNewUserFromModal")?.addEventListener("click", () => {
       userSwitchModal.style.display = "none";
       this.openOnboardingModal();
@@ -135,7 +200,6 @@ class AppController {
       this.openOnboardingModal();
     });
 
-    // Kiểm tra nếu chưa có tài khoản nào -> Bật onboarding
     if (!this.userManager.currentUser) {
       this.openOnboardingModal();
     }
@@ -208,7 +272,6 @@ class AppController {
     const user = this.userManager.currentUser;
     if (!user) return;
 
-    // Cập nhật Topbar
     const avatarEl = document.getElementById("topbarUserAvatar");
     const nameEl = document.getElementById("topbarUserName");
     const targetEl = document.getElementById("topbarUserTarget");
@@ -227,9 +290,7 @@ class AppController {
     if (streakEl) streakEl.textContent = user.streak;
     if (xpEl) xpEl.textContent = user.xp;
 
-    // Cập nhật Roadmap tab
     this.renderRoadmap();
-    // Cập nhật Profile tab
     this.renderProfile();
   }
 
@@ -383,7 +444,7 @@ class AppController {
     if (items.length === 0) {
       grid.innerHTML = `
         <div style="grid-column: 1/-1; text-align: center; padding: 48px; color: var(--ink-muted);">
-          🔍 Không tìm thấy từ vựng học thuật nào phù hợp với bộ lọc hiện tại.
+          Không tìm thấy từ vựng học thuật nào phù hợp với bộ lọc hiện tại.
         </div>
       `;
       return;
@@ -403,7 +464,7 @@ class AppController {
               </div>
               <div class="hanzi-badges">
                 <button type="button" class="btn btn-secondary btn-sm btn-toggle-notebook" data-id="${item.id}" title="${inNotebook ? 'Bỏ lưu' : 'Lưu vào sổ tay cá nhân'}">
-                  ${inNotebook ? '⭐ Đã Lưu' : '☆ Lưu Sổ Tay'}
+                  ${inNotebook ? '★ Đã Lưu' : '☆ Lưu Sổ Tay'}
                 </button>
                 <span class="badge-tag ${item.level.includes('Học thuật') ? 'badge-academic' : 'badge-hsk'}">${item.level}</span>
               </div>
@@ -432,20 +493,19 @@ class AppController {
 
           <div class="card-action-bar">
             <button type="button" class="btn btn-secondary btn-sm btn-speak" data-text="${item.hanzi}" title="Nghe phát âm chuẩn">
-              🔊 Nghe
+              Nghe
             </button>
             <button type="button" class="btn btn-secondary btn-sm btn-goto-write" data-char="${item.hanzi[0]}" title="Tập viết chữ này">
-              ✍️ Tập Viết
+              Tập Viết
             </button>
             <button type="button" class="btn btn-secondary btn-sm btn-goto-speech" data-id="${item.id}" title="Luyện đọc giọng nói">
-              🎙️ Luyện Đọc
+              Luyện Đọc
             </button>
           </div>
         </div>
       `;
     }).join("");
 
-    // Sự kiện sổ tay cá nhân
     grid.querySelectorAll(".btn-toggle-notebook").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-id");
@@ -600,14 +660,14 @@ class AppController {
     document.getElementById("btnToggleGhost")?.addEventListener("click", () => {
       this.writingCanvas.toggleGhost();
       const btn = document.getElementById("btnToggleGhost");
-      if (btn) btn.textContent = `👁️ Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? 'BẬT' : 'TẮT'}`;
+      if (btn) btn.textContent = `Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? 'BẬT' : 'TẮT'}`;
     });
 
     document.getElementById("btnToggleGrid")?.addEventListener("click", () => {
       this.writingCanvas.gridType = this.writingCanvas.gridType === "mi" ? "tian" : "mi";
       this.writingCanvas.render();
       const btn = document.getElementById("btnToggleGrid");
-      if (btn) btn.textContent = `📐 Lưới: ${this.writingCanvas.gridType === "mi" ? 'Mễ tự (米)' : 'Điền tự (田)'}`;
+      if (btn) btn.textContent = `Lưới: ${this.writingCanvas.gridType === "mi" ? 'Mễ tự (米)' : 'Điền tự (田)'}`;
     });
 
     document.getElementById("btnUndoStroke")?.addEventListener("click", () => this.writingCanvas.undo());
@@ -640,13 +700,13 @@ class AppController {
         const item = VOCABULARY_DATA[this.speechTargetIndex];
         if (!item) return;
 
-        btnRecord.textContent = "🔴 Đang nghe... Hãy phát âm!";
+        btnRecord.textContent = "Đang nghe... Hãy phát âm!";
         btnRecord.classList.add("btn-teal");
 
         this.speech.evaluatePronunciation(
           item.hanzi,
           (result) => {
-            btnRecord.textContent = "🎙️ Bấm Micro Luyện Đọc";
+            btnRecord.textContent = "Bấm Micro Luyện Đọc";
             btnRecord.classList.remove("btn-teal");
             this.renderSpeechResult(result);
 
@@ -657,9 +717,9 @@ class AppController {
             }
           },
           (errorMsg) => {
-            btnRecord.textContent = "🎙️ Bấm Micro Luyện Đọc";
+            btnRecord.textContent = "Bấm Micro Luyện Đọc";
             btnRecord.classList.remove("btn-teal");
-            this.showToast("⚠️ " + errorMsg);
+            this.showToast("Lỗi: " + errorMsg);
           }
         );
       });
@@ -723,7 +783,7 @@ class AppController {
         <div>
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
             <span class="badge-tag badge-academic">${exam.level}</span>
-            <span style="font-size: 0.8rem; color: var(--ink-muted); font-weight: 700;">⏱️ ${exam.durationMinutes} Phút</span>
+            <span style="font-size: 0.8rem; color: var(--ink-muted); font-weight: 700;">Thời gian: ${exam.durationMinutes} Phút</span>
           </div>
           <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">${exam.title}</h3>
           <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 16px;">
@@ -851,7 +911,7 @@ class AppController {
     document.getElementById("examActiveView").style.display = "none";
     document.getElementById("examResultView").style.display = "block";
 
-    const userName = this.userManager.currentUser?.name || "Học Viên Hanzii Pro";
+    const userName = this.userManager.currentUser?.name || "Học Viên tiengtrungdema";
     document.getElementById("certStudentName").textContent = userName;
     document.getElementById("certExamTitle").textContent = result.examTitle;
     document.getElementById("certExamLevel").textContent = result.level;
@@ -860,7 +920,6 @@ class AppController {
     document.getElementById("certExamStatus").style.color = result.isPassed ? "var(--success)" : "var(--danger)";
     document.getElementById("certExamHash").textContent = result.certCode;
 
-    // Lưu vào lịch sử cá nhân của học viên
     this.userManager.recordExam(result);
     this.updateUserUI();
 
@@ -873,11 +932,11 @@ class AppController {
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
               <strong>Câu ${idx + 1}: ${d.question.prompt}</strong>
               <span class="badge-tag" style="background-color: ${d.isCorrect ? 'var(--success-soft)' : 'var(--primary-soft)'}; color: ${d.isCorrect ? 'var(--success)' : 'var(--danger)'}; font-weight: 800;">
-                ${d.isCorrect ? '✓ Đúng' : '✗ Sai'}
+                ${d.isCorrect ? 'Đúng' : 'Sai'}
               </span>
             </div>
             <div style="font-size: 0.88rem; color: var(--ink-secondary); background-color: var(--surface-alt); padding: 12px; border-radius: var(--radius-sm); margin-top: 8px;">
-              💡 <strong>Giải thích:</strong> ${d.explanation}
+              <strong>Giải thích:</strong> ${d.explanation}
             </div>
           </div>
         `).join("")}
@@ -885,7 +944,7 @@ class AppController {
     }
   }
 
-  // ========================== TAB 7: HỒ SƠ & LỊCH SỬ SỬ DỤNG ==========================
+  // ========================== TAB 7: HỒ SƠ & BẢO MẬT ==========================
   initProfileTab() {
     this.renderProfile();
 
@@ -895,7 +954,7 @@ class AppController {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `hanzii-pro-users-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `tiengtrungdema-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       this.showToast("Đã tải xuống file sao lưu hồ sơ JSON!");
@@ -919,10 +978,10 @@ class AppController {
               this.showToast("Đã khôi phục danh sách người dùng thành công!");
               this.updateUserUI();
             } else {
-              this.showToast("⚠️ File sao lưu không hợp lệ.");
+              this.showToast("File sao lưu không hợp lệ.");
             }
           } catch (err) {
-            this.showToast("⚠️ Lỗi đọc file: " + err.message);
+            this.showToast("Lỗi đọc file: " + err.message);
           }
         };
         reader.readAsText(file);
@@ -950,7 +1009,6 @@ class AppController {
     document.getElementById("profileXPVal").textContent = `${lvl.currentXP} / ${lvl.nextLevelXP} XP`;
     document.getElementById("profileProgressBar").style.width = `${lvl.progressPercent}%`;
 
-    // Lịch sử thi CBT
     const historyBody = document.getElementById("profileExamHistoryTableBody");
     if (historyBody) {
       if (user.examHistory.length === 0) {
@@ -967,7 +1025,6 @@ class AppController {
       }
     }
 
-    // Nhật ký hoạt động
     const logsList = document.getElementById("profileActivityLogsList");
     if (logsList) {
       if (user.activityLogs.length === 0) {

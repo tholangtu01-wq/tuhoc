@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HANZII PRO — ULTRA MODERN & PROFESSIONAL ORIENTAL EDTECH DESIGN SYSTEM
+   TIENGTRUNGDEMA — ULTRA MODERN ORIENTAL EDTECH & ACCESS CONTROL SYSTEM
    ========================================================================== */
 
 :root {
@@ -12,18 +12,18 @@
   --ink-secondary: #475569;
   --ink-muted: #64748b;
 
-  --primary: #b91c1c;        /* Đỏ Chu Sa Thư Pháp */
+  --primary: #b91c1c;        /* Do Chu Sa Thu Phap */
   --primary-hover: #991b1b;
   --primary-soft: #fee2e2;
   --primary-glow: rgba(185, 28, 28, 0.15);
 
-  --secondary: #0d9488;      /* Xanh Ngọc Lục Bảo */
+  --secondary: #0d9488;      /* Xanh Ngoc Luc Bao */
   --secondary-soft: #ccfbf1;
   
-  --indigo: #4338ca;         /* Xanh Trí Tuệ Học Thuật */
+  --indigo: #4338ca;         /* Xanh Tri Tue Hoc Thuat */
   --indigo-soft: #e0e7ff;
 
-  --accent: #d97706;         /* Vàng Hổ Phách */
+  --accent: #d97706;         /* Vang Ho Phach */
   --accent-soft: #fef3c7;
 
   --success: #16a34a;
@@ -75,13 +75,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Chữ Hán Typography */
+/* Chu Han Typography */
 .hanzi-font {
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "SimSun", serif;
 }
 
 .kaiti-font {
   font-family: "KaiTi", "STKaiti", "BiaoKai", "PingFang SC", serif;
+}
+
+/* ========================== ACCESS GATE LOCK SCREEN ========================== */
+.access-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.access-gate-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ========================== HEADER & NAVIGATION ========================== */
@@ -103,7 +128,7 @@ body {
 .topbar-content {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -120,43 +145,17 @@ body {
 }
 
 .brand-seal {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   background: linear-gradient(135deg, #b91c1c, #991b1b);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 900;
   box-shadow: 0 4px 10px var(--primary-glow);
-}
-
-.brand-info h1 {
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brand-badge {
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background: var(--primary-soft);
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.brand-info p {
-  font-size: 0.76rem;
-  color: var(--ink-muted);
 }
 
 .topbar-actions {
@@ -269,14 +268,6 @@ body {
   background-color: #0f766e;
 }
 
-.btn-indigo {
-  background-color: var(--indigo);
-  color: #ffffff;
-}
-.btn-indigo:hover {
-  background-color: #3730a3;
-}
-
 .btn-sm {
   padding: 6px 12px;
   font-size: 0.82rem;
@@ -298,7 +289,7 @@ body {
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
-  top: 63px;
+  top: 67px;
   z-index: 40;
 }
 
@@ -360,7 +351,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ========================== ROADMAP VIEW (LỘ TRÌNH HỌC) ========================== */
+/* ========================== ROADMAP VIEW ========================== */
 .roadmap-hero {
   background: linear-gradient(135deg, #1e293b, #0f172a);
   border-radius: var(--radius-lg);
