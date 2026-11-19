@@ -2249,3 +2249,111 @@ body {
   color: #fff;
   border-color: var(--secondary);
 }
+
+/* ==========================================================================
+   TEACHER & ADMIN PORTAL (CỔNG QUẢN TRỊ & THEO DÕI HỌC VIÊN)
+   ========================================================================== */
+.teacher-portal-btn {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.12), rgba(194, 65, 12, 0.08));
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: var(--gold-dark);
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.teacher-portal-btn:hover {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.teacher-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+  .teacher-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.teacher-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.teacher-stat-card .stat-icon {
+  font-size: 1.8rem;
+}
+
+.teacher-stat-card .stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.teacher-stat-card .stat-num {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--ink-base);
+  line-height: 1.2;
+}
+
+.teacher-stat-card .stat-label {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.teacher-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.teacher-table {
+  font-size: 0.84rem;
+}
+
+.teacher-table th {
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.teacher-table td {
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+
+.teacher-table tr:hover td {
+  background-color: rgba(217, 119, 6, 0.04);
+}
+
+.teacher-student-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}

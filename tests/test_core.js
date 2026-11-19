@@ -296,4 +296,40 @@ assert.strictEqual(testSpeechEngine.speechRate, 1.0, "Tốc độ đọc chuẩn
 
 console.log("   -> [PASS] Hệ thống Daily Goal, thưởng +50 XP tự động và điều chỉnh tốc độ âm thanh hoạt động hoàn hảo 100%");
 
-console.log("=== TẤT CẢ 12 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 13. Kiểm thử Cổng Quản Trị Giáo Viên & Theo Dõi Tiến Độ Học Viên (Teacher Portal)
+console.log("13. Kiểm tra Cổng Quản Trị Giáo Viên, Bảo Mật Mã PIN, Xuất CSV & Đồng Bộ Tiến Độ...");
+assert.strictEqual(userManager.verifyAdminPin("8888"), true, "Mã PIN mặc định phải là 8888");
+assert.strictEqual(userManager.verifyAdminPin("1234"), false, "Mã PIN sai phải bị từ chối");
+
+// Đổi PIN
+const pinChangeRes = userManager.changeAdminPin("8888", "9999");
+assert.strictEqual(pinChangeRes.success, true);
+assert.strictEqual(userManager.verifyAdminPin("9999"), true);
+// Khôi phục PIN mặc định
+userManager.changeAdminPin("9999", "8888");
+assert.strictEqual(userManager.verifyAdminPin("8888"), true);
+
+// Lấy danh sách tổng quan học viên
+const overviewList = userManager.getAllStudentsOverview();
+assert(Array.isArray(overviewList) && overviewList.length >= 2, "Danh sách học viên phải có ít nhất 2 học viên");
+const firstStudent = overviewList[0];
+assert(firstStudent.name && firstStudent.currentStageName && firstStudent.xp !== undefined, "Hồ sơ học viên phải đầy đủ trường thông tin");
+
+// Xuất file CSV báo cáo lớp học
+const csvContent = userManager.exportStudentsToCSV();
+assert(csvContent.startsWith("\uFEFF"), "File CSV phải có UTF-8 BOM để Excel hiển thị tiếng Việt chuẩn");
+assert(csvContent.includes("Họ và Tên") && csvContent.includes("Điểm XP"), "Header CSV phải đầy đủ");
+
+// Tạo mã đồng bộ tiến độ học viên
+const syncCodeObj = userManager.generateStudentProgressCode();
+assert(syncCodeObj && syncCodeObj.code.startsWith("TTDM-SYNC-"), "Mã đồng bộ phải có tiền tố TTDM-SYNC-");
+assert(syncCodeObj.summaryText.includes("[TIENGTRUNGDEMA - BÁO CÁO TIẾN ĐỘ HỌC TẬP]"));
+
+// Nhập mã đồng bộ vào cơ sở dữ liệu
+const importRes = userManager.importStudentProgressCode(syncCodeObj.code);
+assert.strictEqual(importRes.success, true, "Nhập mã tiến độ học viên phải thành công 100%");
+assert.strictEqual(importRes.studentName, userManager.currentUser.name);
+
+console.log("   -> [PASS] Cổng Quản Trị Giáo Viên (Mã PIN, Tổng quan học viên, Xuất CSV và Nhập mã đồng bộ) hoạt động xuất sắc 100%");
+
+console.log("=== TẤT CẢ 13 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");

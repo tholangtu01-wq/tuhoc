@@ -39,6 +39,7 @@ class AppController {
     this.initUserGuide();
     this.initMobileBottomNav();
     this.initKeyboardShortcuts();
+    this.initTeacherPortal();
 
     this.updateUserUI();
   }
@@ -1912,6 +1913,340 @@ class AppController {
   openShortcutsModal() {
     const modal = document.getElementById("shortcutsModal");
     if (modal) modal.style.display = "flex";
+  }
+
+  // ========================== CỔNG QUẢN TRỊ & THEO DÕI GIÁO VIÊN ==========================
+  initTeacherPortal() {
+    const authModal = document.getElementById("teacherAuthModal");
+    const dashModal = document.getElementById("teacherDashboardModal");
+    const authForm = document.getElementById("teacherAuthForm");
+    const pinInput = document.getElementById("inputTeacherPin");
+
+    const openAuth = () => {
+      if (pinInput) pinInput.value = "";
+      if (authModal) authModal.style.display = "flex";
+      setTimeout(() => pinInput?.focus(), 100);
+    };
+
+    document.getElementById("btnOpenTeacherPortal")?.addEventListener("click", openAuth);
+    document.getElementById("btnOpenTeacherPortalFromProfile")?.addEventListener("click", openAuth);
+    document.getElementById("btnCloseTeacherAuthModal")?.addEventListener("click", () => {
+      if (authModal) authModal.style.display = "none";
+    });
+
+    authForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = pinInput?.value || "";
+      if (this.userManager.verifyAdminPin(pin)) {
+        if (authModal) authModal.style.display = "none";
+        if (dashModal) dashModal.style.display = "flex";
+        this.renderTeacherDashboard();
+        this.showToast("🔓 Đã mở Bảng Quản Trị Giáo Viên thành công!");
+      } else {
+        this.showToast("❌ Mã PIN Giáo Viên không chính xác!");
+        if (pinInput) {
+          pinInput.value = "";
+          pinInput.focus();
+        }
+      }
+    });
+
+    document.getElementById("btnCloseTeacherDashboardModal")?.addEventListener("click", () => {
+      if (dashModal) dashModal.style.display = "none";
+    });
+
+    // Search and filter
+    document.getElementById("teacherSearchInput")?.addEventListener("input", () => {
+      this.renderTeacherDashboard();
+    });
+    document.getElementById("teacherFilterTarget")?.addEventListener("change", () => {
+      this.renderTeacherDashboard();
+    });
+
+    // Export CSV
+    document.getElementById("btnTeacherExportCSV")?.addEventListener("click", () => {
+      const csvStr = this.userManager.exportStudentsToCSV();
+      const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tiengtrungdema-danh-sach-hoc-vien-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      this.showToast("📊 Đã xuất file Excel (CSV) danh sách cả lớp!");
+    });
+
+    // Import student code
+    document.getElementById("btnTeacherImportCode")?.addEventListener("click", () => {
+      const code = prompt("Dán Mã Tiến Độ do học viên gửi (Bắt đầu bằng TTDM-SYNC-...):");
+      if (!code) return;
+      const res = this.userManager.importStudentProgressCode(code);
+      if (res.success) {
+        this.showToast(`✅ Đã nạp thành công tiến độ của học viên: ${res.studentName}!`);
+        this.renderTeacherDashboard();
+      } else {
+        alert(res.message);
+      }
+    });
+
+    // Change PIN
+    document.getElementById("btnTeacherChangePin")?.addEventListener("click", () => {
+      const oldPin = prompt("Nhập mã PIN Giáo Viên hiện tại:");
+      if (!oldPin) return;
+      const newPin = prompt("Nhập mã PIN mới (ít nhất 4 ký tự):");
+      if (!newPin) return;
+      const res = this.userManager.changeAdminPin(oldPin, newPin);
+      if (res.success) {
+        this.showToast("🔑 " + res.message);
+      } else {
+        alert(res.message);
+      }
+    });
+
+    // Cloud settings
+    const cloudModal = document.getElementById("teacherCloudModal");
+    const webhookInput = document.getElementById("inputTeacherWebhook");
+    document.getElementById("btnTeacherCloudSettings")?.addEventListener("click", () => {
+      if (webhookInput) webhookInput.value = this.userManager.getCloudSyncWebhook() || "";
+      if (cloudModal) cloudModal.style.display = "flex";
+    });
+    document.getElementById("btnCloseTeacherCloudModal")?.addEventListener("click", () => {
+      if (cloudModal) cloudModal.style.display = "none";
+    });
+    document.getElementById("btnCancelTeacherCloud")?.addEventListener("click", () => {
+      if (cloudModal) cloudModal.style.display = "none";
+    });
+    document.getElementById("btnSaveTeacherCloud")?.addEventListener("click", () => {
+      const url = webhookInput?.value || "";
+      this.userManager.setCloudSyncWebhook(url);
+      if (cloudModal) cloudModal.style.display = "none";
+      this.showToast("☁️ Đã lưu thiết lập đồng bộ Google Sheets!");
+    });
+
+    // Student share progress modal
+    const shareModal = document.getElementById("studentShareModal");
+    const shareTextarea = document.getElementById("studentShareTextarea");
+    let currentShareObj = null;
+
+    document.getElementById("btnShareStudentProgress")?.addEventListener("click", () => {
+      currentShareObj = this.userManager.generateStudentProgressCode();
+      if (!currentShareObj) return;
+      if (shareTextarea) shareTextarea.value = currentShareObj.summaryText;
+      if (shareModal) shareModal.style.display = "flex";
+    });
+
+    document.getElementById("btnCloseStudentShareModal")?.addEventListener("click", () => {
+      if (shareModal) shareModal.style.display = "none";
+    });
+
+    document.getElementById("btnCopyStudentCodeOnly")?.addEventListener("click", () => {
+      if (currentShareObj && currentShareObj.code) {
+        navigator.clipboard.writeText(currentShareObj.code).then(() => {
+          this.showToast("🔑 Đã sao chép mã đồng bộ vào bộ nhớ tạm!");
+        }).catch(() => {
+          shareTextarea.select();
+          document.execCommand("copy");
+          this.showToast("🔑 Đã sao chép mã!");
+        });
+      }
+    });
+
+    document.getElementById("btnCopyStudentFullReport")?.addEventListener("click", () => {
+      if (currentShareObj && currentShareObj.summaryText) {
+        navigator.clipboard.writeText(currentShareObj.summaryText).then(() => {
+          this.showToast("📋 Đã sao chép toàn bộ báo cáo gửi qua Zalo!");
+        }).catch(() => {
+          shareTextarea.select();
+          document.execCommand("copy");
+          this.showToast("📋 Đã sao chép báo cáo!");
+        });
+      }
+    });
+
+    // Student detail modal close
+    document.getElementById("btnCloseStudentDetailModal")?.addEventListener("click", () => {
+      const detailModal = document.getElementById("teacherStudentDetailModal");
+      if (detailModal) detailModal.style.display = "none";
+    });
+  }
+
+  renderTeacherDashboard() {
+    const list = this.userManager.getAllStudentsOverview();
+    const searchVal = (document.getElementById("teacherSearchInput")?.value || "").trim().toLowerCase();
+    const targetFilter = document.getElementById("teacherFilterTarget")?.value || "all";
+
+    // Stats
+    const totalStudents = list.length;
+    const totalXP = list.reduce((acc, s) => acc + (s.xp || 0), 0);
+    const totalExams = list.reduce((acc, s) => acc + (s.examsCount || 0), 0);
+    const topStudent = [...list].sort((a, b) => (b.xp || 0) - (a.xp || 0))[0];
+
+    const statTotalEl = document.getElementById("teacherStatTotalStudents");
+    const statXpEl = document.getElementById("teacherStatTotalXP");
+    const statExamsEl = document.getElementById("teacherStatTotalExams");
+    const statTopEl = document.getElementById("teacherStatTopStudent");
+
+    if (statTotalEl) statTotalEl.textContent = totalStudents;
+    if (statXpEl) statXpEl.textContent = totalXP.toLocaleString() + " XP";
+    if (statExamsEl) statExamsEl.textContent = totalExams;
+    if (statTopEl) {
+      statTopEl.textContent = topStudent ? `${topStudent.avatar} ${topStudent.name} (${topStudent.xp} XP)` : "Chưa có";
+    }
+
+    // Filter
+    const filtered = list.filter(s => {
+      const matchName = s.name.toLowerCase().includes(searchVal);
+      const matchTarget = targetFilter === "all" || s.targetLevel === targetFilter;
+      return matchName && matchTarget;
+    });
+
+    const tbody = document.getElementById("teacherStudentsTableBody");
+    if (!tbody) return;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 24px; color: var(--ink-muted);">Không tìm thấy học viên nào phù hợp</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((s, idx) => {
+      return `
+        <tr>
+          <td style="font-weight: 700; color: var(--ink-muted);">${idx + 1}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.4rem;">${s.avatar}</span>
+              <div>
+                <strong style="color: var(--ink-base);">${s.name}</strong>
+                <div style="font-size: 0.72rem; color: var(--ink-muted);">ID: ${s.id.slice(-6)}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-size: 0.8rem; font-weight: 600;">${s.targetLevelLabel}</div>
+            <div style="font-size: 0.72rem; color: var(--ink-muted);">${s.currentLevelLabel}</div>
+          </td>
+          <td>
+            <span class="teacher-student-badge">
+              📍 ${s.currentStageName.split(":")[0]} (${s.completedStages}/7)
+            </span>
+          </td>
+          <td>
+            <strong style="color: var(--gold);">${s.xp.toLocaleString()} XP</strong>
+          </td>
+          <td>
+            <span style="color: var(--primary); font-weight: 700;">🔥 ${s.streak} ngày</span>
+          </td>
+          <td>
+            <div style="font-weight: 700;">${s.latestExamScore}</div>
+            <div style="font-size: 0.72rem; color: var(--ink-muted);">${s.latestExamTitle || ""}</div>
+          </td>
+          <td style="font-size: 0.78rem; color: var(--ink-secondary);">
+            ${s.lastActiveDate}
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn btn-secondary btn-sm btn-teacher-view-detail" data-uid="${s.id}" style="padding: 4px 8px; font-size: 0.78rem;">
+              👁️ Chi Tiết
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll(".btn-teacher-view-detail").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const uid = btn.getAttribute("data-uid");
+        this.openStudentDetailModal(uid);
+      });
+    });
+  }
+
+  openStudentDetailModal(uid) {
+    const user = this.userManager.users.find(u => u.id === uid);
+    if (!user) return;
+    const modal = document.getElementById("teacherStudentDetailModal");
+    if (!modal) return;
+
+    document.getElementById("detailStudentAvatar").textContent = user.avatar || "🐼";
+    document.getElementById("detailStudentName").textContent = user.name;
+    document.getElementById("detailStudentSub").textContent = `${LEVEL_LABELS[user.currentLevel] || user.currentLevel} ➔ ${TARGET_LABELS[user.targetLevel] || user.targetLevel}`;
+    document.getElementById("detailStudentXP").textContent = (user.xp || 0) + " XP";
+    document.getElementById("detailStudentStreak").textContent = (user.streak || 1) + " Ngày";
+    document.getElementById("detailStudentCreated").textContent = user.createdAt || "--";
+
+    // 7 Stages Roadmap
+    const roadmapListEl = document.getElementById("detailStudentRoadmapList");
+    if (roadmapListEl) {
+      const roadmap = user.roadmap || {};
+      const stages = [
+        { k: "stage1", n: "Chặng 1: Nhập Môn Pinyin & 214 Bộ Thủ" },
+        { k: "stage2", n: "Chặng 2: Nền Tảng HSK 2 & Giao Tiếp Đời Sống" },
+        { k: "stage3", n: "Chặng 3: Trung Cấp HSK 3 & Liên Từ Ghép Câu" },
+        { k: "stage4", n: "Chặng 4: Nâng Cao HSK 4 & Ngữ Pháp Chuyên Sâu" },
+        { k: "stage5", n: "Chặng 5: Báo Chí HSK 5 & Văn Phong Trang Trọng" },
+        { k: "stage6", n: "Chặng 6: Thành Thạo HSK 6 & Biên Phiên Dịch" },
+        { k: "stage7", n: "Chặng 7: Học Thuật & Luận Văn Chuyên Ngành (IMRaD)" }
+      ];
+
+      roadmapListEl.innerHTML = stages.map(st => {
+        const data = roadmap[st.k];
+        let statusTag = `<span style="color: var(--ink-muted);">🔒 Khóa</span>`;
+        if (data && data.passedTest) {
+          statusTag = `<span style="color: var(--secondary); font-weight: 700;">✅ Hoàn Thành</span>`;
+        } else if (data && data.unlocked) {
+          statusTag = `<span style="color: var(--gold-dark); font-weight: 700;">📖 Đang Học</span>`;
+        }
+        return `
+          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.82rem;">
+            <span>${st.n}</span>
+            <span>${statusTag}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Exam History
+    const examListEl = document.getElementById("detailStudentExamList");
+    if (examListEl) {
+      const exams = user.examHistory || [];
+      if (exams.length === 0) {
+        examListEl.innerHTML = `<div style="font-size: 0.82rem; color: var(--ink-muted); font-style: italic;">Học viên chưa làm bài kiểm tra nào.</div>`;
+      } else {
+        examListEl.innerHTML = exams.map(ex => {
+          return `
+            <div style="display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem;">
+              <div>
+                <strong>${ex.examTitle}</strong>
+                <div style="font-size: 0.72rem; color: var(--ink-muted);">${ex.date}</div>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-weight: 800; color: ${ex.passed ? 'var(--secondary)' : 'var(--primary)'};">${ex.score}/${ex.total}</span>
+                <div style="font-size: 0.72rem;">${ex.passed ? 'Đạt' : 'Chưa đạt'}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Activity Logs
+    const logsEl = document.getElementById("detailStudentLogsList");
+    if (logsEl) {
+      const logs = (user.activityLogs || []).slice(-10).reverse();
+      if (logs.length === 0) {
+        logsEl.innerHTML = `<div>Chưa có nhật ký hoạt động.</div>`;
+      } else {
+        logsEl.innerHTML = logs.map(l => {
+          return `
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--border);">
+              <span>${l.action}</span>
+              <span style="color: var(--ink-muted); font-size: 0.75rem;">${l.timestamp}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    modal.style.display = "flex";
   }
 }
 

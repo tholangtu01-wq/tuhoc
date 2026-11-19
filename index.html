@@ -62,6 +62,10 @@
         <button type="button" id="btnToggleTheme" class="btn btn-secondary btn-sm" title="Chuyển chế độ Sáng / Tối">
           Giao diện
         </button>
+
+        <button type="button" id="btnOpenTeacherPortal" class="btn btn-secondary btn-sm teacher-portal-btn" title="Cổng Dành Cho Giáo Viên &amp; Quản Lý Lớp Học (Bảo mật bằng Mã PIN)">
+          👨‍🏫 Giáo Viên
+        </button>
       </div>
     </div>
   </header>
@@ -677,6 +681,12 @@
               📥 Nhập Dữ Liệu Khôi Phục
               <input type="file" id="btnImportUserBackupInput" accept=".json" style="display: none;">
             </label>
+            <button type="button" id="btnShareStudentProgress" class="btn btn-outline btn-sm" style="border: 1px dashed var(--primary); color: var(--primary); font-weight: 700;">
+              📋 Lấy Mã Tiến Độ Gửi Thầy Giáo
+            </button>
+            <button type="button" id="btnOpenTeacherPortalFromProfile" class="btn btn-secondary btn-sm teacher-portal-btn">
+              👨‍🏫 Mở Cổng Giáo Viên (Admin)
+            </button>
           </div>
         </div>
       </div>
@@ -970,17 +980,243 @@
     </div>
   </div>
 
+  <!-- ==================== TEACHER AUTH MODAL ==================== -->
+  <div id="teacherAuthModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card" style="max-width: 420px; text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 8px;">👨‍🏫</div>
+      <h3 style="font-size: 1.3rem; font-weight: 900; margin-bottom: 6px;">Cổng Quản Trị Giáo Viên</h3>
+      <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 18px; line-height: 1.5;">
+        Khu vực bảo mật dành riêng cho Giáo Viên &amp; Chủ Nhiệm để theo dõi danh sách học viên, tiến độ lộ trình và điểm thi.
+      </p>
+
+      <form id="teacherAuthForm">
+        <div class="form-group" style="margin-bottom: 16px; text-align: left;">
+          <label class="form-label" for="inputTeacherPin">Mã PIN Bảo Mật Giáo Viên:</label>
+          <input type="password" id="inputTeacherPin" class="form-input" placeholder="Nhập mã PIN (Mặc định: 8888)" maxlength="20" required autofocus style="text-align: center; letter-spacing: 0.25em; font-size: 1.2rem; font-weight: 700;">
+          <div style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 6px; text-align: center;">
+            💡 Mã PIN ban đầu mặc định: <strong>8888</strong> (Có thể đổi sau khi vào)
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="btnCloseTeacherAuthModal" style="flex: 1;">Hủy Bỏ</button>
+          <button type="submit" class="btn btn-primary" style="flex: 2; font-weight: 700;">🔓 Mở Bảng Quản Trị</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER DASHBOARD MODAL ==================== -->
+  <div id="teacherDashboardModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card teacher-dashboard-card" style="max-width: 960px; width: 95vw; max-height: 92vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="font-size: 2.2rem;">👨‍🏫</div>
+          <div>
+            <h2 style="font-size: 1.35rem; font-weight: 900; margin-bottom: 2px;">Bảng Quản Trị &amp; Theo Dõi Học Viên</h2>
+            <div style="font-size: 0.82rem; color: var(--ink-muted);">Theo dõi ai đã vào học, cấp độ đạt được, chuỗi học và điểm kiểm tra</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseTeacherDashboardModal">✕ Đóng</button>
+      </div>
+
+      <!-- STATS COUNTERS -->
+      <div class="teacher-stats-grid">
+        <div class="teacher-stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <span class="stat-num" id="teacherStatTotalStudents">0</span>
+            <span class="stat-label">Tổng Số Học Viên</span>
+          </div>
+        </div>
+        <div class="teacher-stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-info">
+            <span class="stat-num" id="teacherStatTotalXP">0</span>
+            <span class="stat-label">Tổng XP Toàn Lớp</span>
+          </div>
+        </div>
+        <div class="teacher-stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <span class="stat-num" id="teacherStatTotalExams">0</span>
+            <span class="stat-label">Bài Thi Đã Nộp</span>
+          </div>
+        </div>
+        <div class="teacher-stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-info">
+            <span class="stat-num" id="teacherStatTopStudent" style="font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Chưa có</span>
+            <span class="stat-label">Thủ Khoa Điểm XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTION TOOLBAR -->
+      <div class="teacher-toolbar">
+        <div style="display: flex; flex: 1; gap: 8px; min-width: 260px;">
+          <input type="text" id="teacherSearchInput" class="form-input form-input-sm" placeholder="🔍 Tìm kiếm học viên theo tên..." style="flex: 1;">
+          <select id="teacherFilterTarget" class="form-input form-input-sm" style="width: 170px;">
+            <option value="all">Tất cả mục tiêu</option>
+            <option value="target_hsk1">Mục tiêu HSK 1</option>
+            <option value="target_hsk2">Mục tiêu HSK 2</option>
+            <option value="target_hsk3">Mục tiêu HSK 3</option>
+            <option value="target_hsk4">Mục tiêu HSK 4</option>
+            <option value="target_hsk5">Mục tiêu HSK 5</option>
+            <option value="target_hsk6">Mục tiêu HSK 6</option>
+            <option value="target_academic">Học thuật (IMRaD)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnTeacherImportCode" class="btn btn-secondary btn-sm" title="Nhập mã tiến độ do học viên gửi">
+            📥 Nhập Mã Học Viên
+          </button>
+          <button type="button" id="btnTeacherExportCSV" class="btn btn-secondary btn-sm" title="Tải file Excel danh sách cả lớp">
+            📊 Xuất Excel (CSV)
+          </button>
+          <button type="button" id="btnTeacherCloudSettings" class="btn btn-secondary btn-sm" title="Kết nối Google Sheets để tự động nhận tiến độ">
+            ☁️ Google Sheets
+          </button>
+          <button type="button" id="btnTeacherChangePin" class="btn btn-secondary btn-sm" title="Đổi mã PIN Giáo Viên">
+            🔑 Đổi PIN
+          </button>
+        </div>
+      </div>
+
+      <!-- STUDENTS TABLE -->
+      <div style="flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-top: 10px;">
+        <table class="exam-history-table teacher-table" style="margin-top: 0;">
+          <thead>
+            <tr>
+              <th style="width: 45px;">STT</th>
+              <th>Học Viên</th>
+              <th>Mục Tiêu &amp; Cấp Độ</th>
+              <th>Chặng Lộ Trình</th>
+              <th>Điểm XP</th>
+              <th>Chuỗi Ngày</th>
+              <th>Bài Thi Gần Nhất</th>
+              <th>Lần Học Cuối</th>
+              <th style="text-align: center;">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody id="teacherStudentsTableBody">
+            <!-- Dynamically rendered -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER STUDENT DETAIL MODAL ==================== -->
+  <div id="teacherStudentDetailModal" class="modal-overlay" style="display: none; z-index: 110;">
+    <div class="modal-card" style="max-width: 650px; max-height: 88vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div id="detailStudentAvatar" style="font-size: 2.2rem;">🐼</div>
+          <div>
+            <h3 id="detailStudentName" style="font-size: 1.2rem; font-weight: 900;">Tên Học Viên</h3>
+            <div id="detailStudentSub" style="font-size: 0.82rem; color: var(--ink-muted);">Trình độ &amp; Mục tiêu</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseStudentDetailModal">✕ Đóng</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;">
+        <div style="background: var(--surface-alt); padding: 10px; border-radius: var(--radius-sm); text-align: center;">
+          <div style="font-size: 0.75rem; color: var(--ink-muted);">TỔNG XP</div>
+          <div id="detailStudentXP" style="font-size: 1.2rem; font-weight: 800; color: var(--gold);">0 XP</div>
+        </div>
+        <div style="background: var(--surface-alt); padding: 10px; border-radius: var(--radius-sm); text-align: center;">
+          <div style="font-size: 0.75rem; color: var(--ink-muted);">CHUỖI HỌC</div>
+          <div id="detailStudentStreak" style="font-size: 1.2rem; font-weight: 800; color: var(--primary);">1 Ngày</div>
+        </div>
+        <div style="background: var(--surface-alt); padding: 10px; border-radius: var(--radius-sm); text-align: center;">
+          <div style="font-size: 0.75rem; color: var(--ink-muted);">NGÀY BẮT ĐẦU</div>
+          <div id="detailStudentCreated" style="font-size: 0.85rem; font-weight: 700; margin-top: 4px;">--</div>
+        </div>
+      </div>
+
+      <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 8px;">🗺️ Trạng Thái 7 Chặng Lộ Trình:</h4>
+      <div id="detailStudentRoadmapList" style="margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px;"></div>
+
+      <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 8px;">📝 Lịch Sử Điểm Thi &amp; Đánh Giá:</h4>
+      <div id="detailStudentExamList" style="margin-bottom: 16px;"></div>
+
+      <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 8px;">⏱️ Nhật Ký Hoạt Động Gần Nhất:</h4>
+      <div id="detailStudentLogsList" style="font-size: 0.82rem; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 4px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENT SHARE PROGRESS MODAL ==================== -->
+  <div id="studentShareModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card" style="max-width: 500px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
+        <h3 style="font-size: 1.2rem; font-weight: 800;">📋 Báo Cáo Tiến Độ Cho Giáo Viên</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseStudentShareModal">✕ Đóng</button>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 12px; line-height: 1.5;">
+        Bạn có thể sao chép đoạn báo cáo này để gửi qua Zalo/Tin nhắn cho Thầy/Cô, hoặc gửi mã đồng bộ để Giáo Viên nạp vào danh sách lớp:
+      </p>
+
+      <textarea id="studentShareTextarea" class="form-input" rows="8" readonly style="font-size: 0.82rem; font-family: monospace; line-height: 1.4; resize: none; margin-bottom: 12px;"></textarea>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-secondary" id="btnCopyStudentCodeOnly" style="flex: 1; font-size: 0.85rem;">
+          🔑 Chỉ Sao Chép Mã
+        </button>
+        <button type="button" class="btn btn-primary" id="btnCopyStudentFullReport" style="flex: 1.4; font-size: 0.85rem; font-weight: 700;">
+          📋 Sao Chép Báo Cáo Gửi Zalo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER CLOUD SYNC MODAL ==================== -->
+  <div id="teacherCloudModal" class="modal-overlay" style="display: none; z-index: 110;">
+    <div class="modal-card" style="max-width: 580px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.5rem;">☁️</span>
+          <h3 style="font-size: 1.15rem; font-weight: 800;">Đồng Bộ Tự Động Lên Google Sheets</h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseTeacherCloudModal">✕ Đóng</button>
+      </div>
+
+      <div style="font-size: 0.85rem; color: var(--ink-muted); line-height: 1.5; margin-bottom: 12px;">
+        Mỗi khi học viên vào học trên điện thoại hoặc máy tính cá nhân, hệ thống sẽ <strong>tự động ghi 1 dòng vào Google Sheets của bạn trong 1 giây</strong> mà học viên không cần gửi mã thủ công!
+      </div>
+
+      <div style="background: var(--surface-alt); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 0.8rem; line-height: 1.5;">
+        <strong>3 Bước Cực Dễ (Miễn Phí 100%):</strong><br>
+        1. Tạo 1 file Google Sheets mới trên Google Drive của bạn.<br>
+        2. Bấm <em>Tiện ích mở rộng ➔ Apps Script</em>, dán mã mẫu và chọn <em>Triển khai dưới dạng Ứng dụng web</em> (Ai cũng có quyền truy cập).<br>
+        3. Dán đường link Webhook nhận được vào ô bên dưới:
+      </div>
+
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="inputTeacherWebhook">Đường Dẫn Webhook Google Sheets:</label>
+        <input type="url" id="inputTeacherWebhook" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn-secondary" id="btnCancelTeacherCloud">Hủy</button>
+        <button type="button" class="btn btn-primary" id="btnSaveTeacherCloud">Lưu Cài Đặt</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v10"></script>
+  <script type="module" src="js/app.js?v=20261119v11"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v10').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261119v11').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {

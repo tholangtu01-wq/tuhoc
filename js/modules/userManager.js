@@ -5,6 +5,17 @@
 
 const USERS_STORAGE_KEY = "tiengtrungdema_users_v3";
 const CURRENT_USER_ID_KEY = "tiengtrungdema_current_user_id_v3";
+const ADMIN_SETTINGS_KEY = "tiengtrungdema_admin_settings_v1";
+
+const encodeUtf8Base64 = (str) => {
+  if (typeof Buffer !== "undefined") return Buffer.from(str, "utf8").toString("base64");
+  return btoa(unescape(encodeURIComponent(str)));
+};
+
+const decodeUtf8Base64 = (b64) => {
+  if (typeof Buffer !== "undefined") return Buffer.from(b64, "base64").toString("utf8");
+  return decodeURIComponent(escape(atob(b64)));
+};
 
 export const LEVEL_LABELS = {
   level_0: "1. Mới bắt đầu (Từ con số 0 / Chưa biết gì)",
@@ -264,6 +275,7 @@ export class UserManager {
     this.users.push(newUser);
     this.saveUsers();
     this.switchUser(newUser.id);
+    this.syncStudentToCloud(newUser);
     return newUser;
   }
 
@@ -336,6 +348,7 @@ export class UserManager {
 
     this.checkRoadmapProgression();
     this.saveUsers();
+    this.syncStudentToCloud(this.currentUser);
   }
 
   checkRoadmapProgression() {
@@ -532,5 +545,271 @@ export class UserManager {
     }
     this.saveUsers();
     return { goal, isCompleted, rewardGranted };
+  }
+
+  // ========================== CỔNG QUẢN TRỊ & THEO DÕI GIÁO VIÊN ==========================
+
+  getAdminSettings() {
+    try {
+      const data = localStorage.getItem(ADMIN_SETTINGS_KEY);
+      if (data) {
+        const parsed = JSON.parse(data);
+        return {
+          pin: parsed.pin || "8888",
+          webhookUrl: parsed.webhookUrl || ""
+        };
+      }
+    } catch (e) {
+      console.warn("Lỗi khi tải cài đặt giáo viên:", e);
+    }
+    return { pin: "8888", webhookUrl: "" };
+  }
+
+  saveAdminSettings(settings) {
+    try {
+      const current = this.getAdminSettings();
+      const updated = { ...current, ...settings };
+      localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(updated));
+      return updated;
+    } catch (e) {
+      console.error("Lỗi khi lưu cài đặt giáo viên:", e);
+      return null;
+    }
+  }
+
+  verifyAdminPin(pin) {
+    const settings = this.getAdminSettings();
+    return String(pin || "").trim() === String(settings.pin).trim();
+  }
+
+  changeAdminPin(oldPin, newPin) {
+    if (!this.verifyAdminPin(oldPin)) {
+      return { success: false, message: "Mã PIN cũ không chính xác!" };
+    }
+    const cleaned = String(newPin || "").trim();
+    if (cleaned.length < 4) {
+      return { success: false, message: "Mã PIN mới phải có ít nhất 4 ký tự!" };
+    }
+    this.saveAdminSettings({ pin: cleaned });
+    return { success: true, message: "Đã cập nhật mã PIN Giáo Viên thành công!" };
+  }
+
+  setCloudSyncWebhook(url) {
+    const cleaned = String(url || "").trim();
+    this.saveAdminSettings({ webhookUrl: cleaned });
+    return cleaned;
+  }
+
+  getCloudSyncWebhook() {
+    return this.getAdminSettings().webhookUrl;
+  }
+
+  getAllStudentsOverview() {
+    return this.users.map(u => {
+      const roadmap = u.roadmap || {};
+      const stages = Object.keys(roadmap);
+      const completedStages = stages.filter(k => roadmap[k].passedTest || roadmap[k].completedLesson).length;
+      let currentStageName = "Chặng 1: Nhập Môn";
+      for (const k of stages) {
+        if (roadmap[k].unlocked) currentStageName = roadmap[k].name;
+      }
+      const latestExam = (u.examHistory && u.examHistory.length > 0)
+        ? u.examHistory[u.examHistory.length - 1]
+        : null;
+      return {
+        id: u.id,
+        name: u.name,
+        avatar: u.avatar || "🐼",
+        currentLevel: u.currentLevel,
+        currentLevelLabel: LEVEL_LABELS[u.currentLevel] || u.currentLevel,
+        targetLevel: u.targetLevel,
+        targetLevelLabel: TARGET_LABELS[u.targetLevel] || u.targetLevel,
+        xp: u.xp || 0,
+        streak: u.streak || 1,
+        createdAt: u.createdAt || "N/A",
+        lastActiveDate: u.lastActiveDate || u.createdAt || "N/A",
+        completedStages,
+        totalStages: 7,
+        currentStageName,
+        examsCount: u.examHistory ? u.examHistory.length : 0,
+        latestExamScore: latestExam ? `${latestExam.score}/${latestExam.total}` : "Chưa thi",
+        latestExamTitle: latestExam ? latestExam.examTitle : "",
+        latestExamDate: latestExam ? latestExam.date : "",
+        srsCount: u.srsCards ? Object.keys(u.srsCards).length : 0,
+        notebookCount: u.notebook ? u.notebook.length : 0,
+        activityLogs: u.activityLogs || []
+      };
+    });
+  }
+
+  exportStudentsToCSV() {
+    const students = this.getAllStudentsOverview();
+    const headers = [
+      "Họ và Tên",
+      "Avatar",
+      "Trình Độ Ban Đầu",
+      "Mục Tiêu",
+      "Điểm XP",
+      "Chuỗi Ngày (Streak)",
+      "Chặng Đang Học",
+      "Số Chặng Đã Xong",
+      "Số Đề Thi Đã Nộp",
+      "Điểm Thi Gần Nhất",
+      "Ngày Học Gần Nhất",
+      "Ngày Đăng Ký"
+    ];
+    
+    const escapeCsv = (val) => {
+      const s = String(val === undefined || val === null ? "" : val);
+      if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    };
+
+    const rows = students.map(s => [
+      escapeCsv(s.name),
+      escapeCsv(s.avatar),
+      escapeCsv(s.currentLevelLabel),
+      escapeCsv(s.targetLevelLabel),
+      escapeCsv(s.xp),
+      escapeCsv(s.streak),
+      escapeCsv(s.currentStageName),
+      escapeCsv(`${s.completedStages}/${s.totalStages}`),
+      escapeCsv(s.examsCount),
+      escapeCsv(s.latestExamScore),
+      escapeCsv(s.lastActiveDate),
+      escapeCsv(s.createdAt)
+    ].join(","));
+
+    return "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+  }
+
+  generateStudentProgressCode(userId = null) {
+    const user = userId ? this.users.find(u => u.id === userId) : this.currentUser;
+    if (!user) return null;
+
+    const payload = {
+      app: "tiengtrungdema",
+      type: "student_progress_sync",
+      v: "3.3",
+      timestamp: new Date().toISOString(),
+      student: {
+        id: user.id,
+        name: user.name,
+        avatar: user.avatar,
+        currentLevel: user.currentLevel,
+        targetLevel: user.targetLevel,
+        xp: user.xp,
+        streak: user.streak,
+        createdAt: user.createdAt,
+        lastActiveDate: user.lastActiveDate,
+        roadmap: user.roadmap,
+        examHistory: user.examHistory || [],
+        activityLogs: (user.activityLogs || []).slice(-15)
+      }
+    };
+
+    const base64Str = encodeUtf8Base64(JSON.stringify(payload));
+    const latestExam = (user.examHistory && user.examHistory.length > 0)
+      ? user.examHistory[user.examHistory.length - 1]
+      : null;
+
+    const summaryText = 
+`🎓 [TIENGTRUNGDEMA - BÁO CÁO TIẾN ĐỘ HỌC TẬP]
+👤 Học viên: ${user.name} (${user.avatar})
+🎯 Trình độ: ${LEVEL_LABELS[user.currentLevel] || user.currentLevel}
+🚀 Mục tiêu: ${TARGET_LABELS[user.targetLevel] || user.targetLevel}
+⚡ Điểm XP: ${user.xp} XP | 🔥 Chuỗi ngày: ${user.streak} ngày
+📝 Bài thi gần nhất: ${latestExam ? `${latestExam.score}/${latestExam.total} (${latestExam.examTitle})` : "Chưa thi"}
+📅 Cập nhật: ${new Date().toLocaleString("vi-VN")}
+--------------------------------------
+🔑 Mã đồng bộ cho Giáo Viên:
+TTDM-SYNC-${base64Str}`;
+
+    return {
+      code: `TTDM-SYNC-${base64Str}`,
+      summaryText,
+      payload
+    };
+  }
+
+  importStudentProgressCode(rawCode) {
+    try {
+      if (!rawCode || typeof rawCode !== "string") {
+        return { success: false, message: "Mã tiến độ không hợp lệ hoặc đang để trống!" };
+      }
+      let cleaned = rawCode.trim();
+      if (cleaned.includes("TTDM-SYNC-")) {
+        const parts = cleaned.split("TTDM-SYNC-");
+        cleaned = parts[parts.length - 1].trim().split(/\s+/)[0];
+      }
+      const jsonStr = decodeUtf8Base64(cleaned);
+      const data = JSON.parse(jsonStr);
+
+      if (data.app !== "tiengtrungdema" || !data.student || !data.student.name) {
+        return { success: false, message: "Dữ liệu mã không đúng cấu trúc tiengtrungdema!" };
+      }
+
+      const s = data.student;
+      const existingIndex = this.users.findIndex(u => u.id === s.id || (u.name.toLowerCase() === s.name.toLowerCase() && u.avatar === s.avatar));
+
+      if (existingIndex >= 0) {
+        const current = this.users[existingIndex];
+        this.users[existingIndex] = {
+          ...current,
+          ...s,
+          xp: Math.max(current.xp || 0, s.xp || 0),
+          streak: Math.max(current.streak || 1, s.streak || 1),
+          lastActiveDate: s.lastActiveDate || current.lastActiveDate,
+          roadmap: { ...(current.roadmap || {}), ...(s.roadmap || {}) },
+          examHistory: s.examHistory && s.examHistory.length > 0 ? s.examHistory : (current.examHistory || [])
+        };
+      } else {
+        this.users.push(s);
+      }
+
+      this.saveUsers();
+      return { success: true, studentName: s.name, isUpdate: existingIndex >= 0 };
+    } catch (e) {
+      console.error("Lỗi khi nhập mã tiến độ:", e);
+      return { success: false, message: "Mã tiến độ bị lỗi hoặc không giải mã được: " + e.message };
+    }
+  }
+
+  syncStudentToCloud(user = null) {
+    const targetUser = user || this.currentUser;
+    if (!targetUser) return;
+    const webhookUrl = this.getCloudSyncWebhook();
+    if (!webhookUrl || !webhookUrl.startsWith("http")) return;
+
+    try {
+      const payload = {
+        action: "student_progress_ping",
+        timestamp: new Date().toLocaleString("vi-VN"),
+        id: targetUser.id,
+        name: targetUser.name,
+        avatar: targetUser.avatar,
+        currentLevel: LEVEL_LABELS[targetUser.currentLevel] || targetUser.currentLevel,
+        targetLevel: TARGET_LABELS[targetUser.targetLevel] || targetUser.targetLevel,
+        xp: targetUser.xp,
+        streak: targetUser.streak,
+        lastActiveDate: targetUser.lastActiveDate,
+        latestExam: (targetUser.examHistory && targetUser.examHistory.length > 0)
+          ? targetUser.examHistory[targetUser.examHistory.length - 1]
+          : null
+      };
+
+      if (typeof fetch !== "undefined") {
+        fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+    } catch (e) {
+      // Non-blocking background
+    }
   }
 }
