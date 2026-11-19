@@ -489,4 +489,48 @@ export class UserManager {
       progressPercent
     };
   }
+
+  /**
+   * Lấy thông tin Mục Tiêu Học Tập Hôm Nay (Tự động reset mỗi ngày mới)
+   */
+  getDailyGoal() {
+    if (!this.currentUser) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    if (!this.currentUser.dailyGoal || this.currentUser.dailyGoal.date !== today) {
+      this.currentUser.dailyGoal = {
+        date: today,
+        flashcard: 0,
+        flashcardTarget: 5,
+        writing: 0,
+        writingTarget: 2,
+        speech: 0,
+        speechTarget: 3,
+        rewardClaimed: false
+      };
+      this.saveUsers();
+    }
+    return this.currentUser.dailyGoal;
+  }
+
+  /**
+   * Cập nhật tiến độ Mục Tiêu Học Tập Hôm Nay & Thưởng +50 XP khi hoàn thành
+   */
+  recordDailyProgress(type, amount = 1) {
+    const goal = this.getDailyGoal();
+    if (!goal) return null;
+    if (goal[type] !== undefined) {
+      goal[type] += amount;
+    }
+    const isCompleted = (goal.flashcard >= goal.flashcardTarget) &&
+                        (goal.writing >= goal.writingTarget) &&
+                        (goal.speech >= goal.speechTarget);
+    let rewardGranted = false;
+    if (isCompleted && !goal.rewardClaimed) {
+      goal.rewardClaimed = true;
+      this.addXP(50, "🎯 Hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay!");
+      rewardGranted = true;
+    }
+    this.saveUsers();
+    return { goal, isCompleted, rewardGranted };
+  }
 }

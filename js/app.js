@@ -407,6 +407,8 @@ class AppController {
     const user = this.userManager.currentUser;
     if (!user) return;
 
+    this.renderDailyGoal();
+
     document.getElementById("roadmapGreetingAvatar").textContent = user.avatar;
     document.getElementById("roadmapGreetingName").textContent = `Lộ Trình Học Của ${user.name}`;
 
@@ -516,6 +518,45 @@ class AppController {
     }
   }
 
+  renderDailyGoal() {
+    const goal = this.userManager.getDailyGoal();
+    if (!goal) return;
+
+    const fcCountEl = document.getElementById("taskProgressFlashcard");
+    const wrCountEl = document.getElementById("taskProgressWriting");
+    const spCountEl = document.getElementById("taskProgressSpeech");
+    const badgeEl = document.getElementById("dailyGoalStatusBadge");
+
+    const itemFc = document.getElementById("taskItemFlashcard");
+    const itemWr = document.getElementById("taskItemWriting");
+    const itemSp = document.getElementById("taskItemSpeech");
+
+    if (fcCountEl) fcCountEl.textContent = `${Math.min(goal.flashcard, goal.flashcardTarget)}/${goal.flashcardTarget}`;
+    if (wrCountEl) wrCountEl.textContent = `${Math.min(goal.writing, goal.writingTarget)}/${goal.writingTarget}`;
+    if (spCountEl) spCountEl.textContent = `${Math.min(goal.speech, goal.speechTarget)}/${goal.speechTarget}`;
+
+    const fcDone = goal.flashcard >= goal.flashcardTarget;
+    const wrDone = goal.writing >= goal.writingTarget;
+    const spDone = goal.speech >= goal.speechTarget;
+
+    if (itemFc) itemFc.classList.toggle("completed", fcDone);
+    if (itemWr) itemWr.classList.toggle("completed", wrDone);
+    if (itemSp) itemSp.classList.toggle("completed", spDone);
+
+    if (fcDone && wrDone && spDone) {
+      if (badgeEl) {
+        badgeEl.textContent = "✅ ĐÃ HOÀN THÀNH (+50 XP)";
+        badgeEl.className = "badge-tag badge-hsk";
+      }
+    } else {
+      const completedCount = (fcDone ? 1 : 0) + (wrDone ? 1 : 0) + (spDone ? 1 : 0);
+      if (badgeEl) {
+        badgeEl.textContent = `Đang thực hiện (${completedCount}/3)`;
+        badgeEl.className = "badge-tag badge-academic";
+      }
+    }
+  }
+
   // ========================== TAB 2: TỪ ĐIỂN & SỔ TAY ==========================
   updateVocabPillsCount() {
     const counts = {
@@ -558,6 +599,27 @@ class AppController {
         categorySelect.value = currentVal;
       }
     }
+
+    document.querySelectorAll("#vocabStudyModesBar .study-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#vocabStudyModesBar .study-mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.getAttribute("data-mode");
+        const grid = document.getElementById("vocabGrid");
+        if (grid) {
+          grid.classList.remove("mode-hide-pinyin", "mode-hide-meaning");
+          if (mode === "hide-pinyin") {
+            grid.classList.add("mode-hide-pinyin");
+            this.showToast("Chế độ Ẩn Pinyin: Bấm vào vùng mờ để tự kiểm tra cách đọc!");
+          } else if (mode === "hide-meaning") {
+            grid.classList.add("mode-hide-meaning");
+            this.showToast("Chế độ Ẩn Nghĩa: Bấm vào vùng mờ để tự kiểm tra ý nghĩa!");
+          } else {
+            this.showToast("Đã hiển thị đầy đủ thông tin từ vựng");
+          }
+        }
+      });
+    });
 
     const render = () => {
       this.updateVocabPillsCount();
@@ -697,6 +759,13 @@ class AppController {
       });
     });
 
+    // Bấm vào vùng mờ để lật mở nhanh Pinyin hoặc Nghĩa (Flash-Quiz Mode)
+    grid.querySelectorAll(".pinyin-line span:first-child, .meaning-text").forEach(el => {
+      el.addEventListener("click", () => {
+        el.classList.toggle("revealed");
+      });
+    });
+
     grid.querySelectorAll(".btn-toggle-notebook").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-id");
@@ -831,7 +900,15 @@ class AppController {
 
     this.srs.reviewCard(currentItem.id, quality);
     this.userManager.addXP(10, `Ôn tập thẻ SRS: ${currentItem.hanzi} (${currentItem.hanViet})`);
+
+    // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
+    const res = this.userManager.recordDailyProgress("flashcard", 1);
+    if (res?.rewardGranted) {
+      this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+    }
+
     this.updateUserUI();
+    this.renderDailyGoal();
 
     const qualityNames = ["Quên (1 ngày)", "Khó", "Tốt", "Dễ"];
     this.showToast(`Đã ghi nhận [${qualityNames[quality]}]: +10 XP`);
@@ -977,6 +1054,14 @@ class AppController {
       if (btn) btn.textContent = `Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? 'BẬT' : 'TẮT'}`;
     });
 
+    document.getElementById("btnAnimateStrokes")?.addEventListener("click", () => {
+      const btn = document.getElementById("btnAnimateStrokes");
+      if (btn) btn.textContent = "⏳ Đang chạy...";
+      this.writingCanvas.playStrokeAnimation(() => {
+        if (btn) btn.textContent = "▶ Nét Mẫu";
+      });
+    });
+
     document.getElementById("btnToggleGrid")?.addEventListener("click", () => {
       this.writingCanvas.gridType = this.writingCanvas.gridType === "mi" ? "tian" : "mi";
       this.writingCanvas.render();
@@ -989,7 +1074,15 @@ class AppController {
 
     document.getElementById("btnCompleteWriting")?.addEventListener("click", () => {
       this.userManager.addXP(20, `Luyện viết chữ Hán: ${this.writingCanvas.charToPractice}`);
+
+      // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
+      const res = this.userManager.recordDailyProgress("writing", 1);
+      if (res?.rewardGranted) {
+        this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+      }
+
       this.updateUserUI();
+      this.renderDailyGoal();
       this.showToast("Xuất sắc! Đã hoàn thành luyện viết 1 chữ Hán (+20 XP)");
     });
   }
@@ -1059,6 +1152,16 @@ class AppController {
   initSpeechTab() {
     this.renderSpeechTarget();
 
+    document.querySelectorAll(".btn-speed-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-speed-toggle").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const rate = parseFloat(btn.getAttribute("data-rate")) || 1.0;
+        this.speech.setSpeechRate(rate);
+        this.showToast(`Đã đổi tốc độ phát âm: ${rate === 0.75 ? "🐢 Chậm rãi 0.75x" : "🐇 Tự nhiên 1.0x"}`);
+      });
+    });
+
     document.getElementById("btnPlaySpeechTarget")?.addEventListener("click", () => {
       const item = VOCABULARY_DATA[this.speechTargetIndex];
       if (item) this.speech.speak(item.hanzi);
@@ -1087,7 +1190,15 @@ class AppController {
 
             if (result.isMatched) {
               this.userManager.addXP(30, `Luyện phát âm chuẩn: ${item.hanzi} (${result.similarity}%)`);
+              
+              // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
+              const res = this.userManager.recordDailyProgress("speech", 1);
+              if (res?.rewardGranted) {
+                this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+              }
+
               this.updateUserUI();
+              this.renderDailyGoal();
               this.showToast("Phát âm rất chuẩn xác! +30 XP");
             }
           },

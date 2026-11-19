@@ -118,6 +118,43 @@
         </div>
       </div>
 
+      <!-- MỤC TIÊU HỌC TẬP HÔM NAY (DAILY GOAL TRACKER) -->
+      <div class="daily-goal-card" id="dailyGoalCard">
+        <div class="daily-goal-header">
+          <div class="daily-goal-title">
+            <span style="font-size: 1.3rem;">🎯</span>
+            <span>Mục Tiêu Học Tập Hôm Nay</span>
+            <span class="badge-tag badge-hsk" id="dailyGoalStatusBadge">Đang thực hiện</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--primary); font-weight: 700;">
+            🎁 Thưởng <strong>+50 XP</strong> khi hoàn thành đủ 3 mục tiêu
+          </div>
+        </div>
+        <div class="daily-goal-grid">
+          <div class="daily-task-item" id="taskItemFlashcard">
+            <div class="task-label">
+              <span>🃏</span>
+              <span>Ôn 5 thẻ Flashcard</span>
+            </div>
+            <span class="task-progress" id="taskProgressFlashcard">0/5</span>
+          </div>
+          <div class="daily-task-item" id="taskItemWriting">
+            <div class="task-label">
+              <span>✍️</span>
+              <span>Luyện viết 2 chữ Hán</span>
+            </div>
+            <span class="task-progress" id="taskProgressWriting">0/2</span>
+          </div>
+          <div class="daily-task-item" id="taskItemSpeech">
+            <div class="task-label">
+              <span>🎙️</span>
+              <span>Luyện phát âm 3 từ</span>
+            </div>
+            <span class="task-progress" id="taskProgressSpeech">0/3</span>
+          </div>
+        </div>
+      </div>
+
       <!-- HƯỚNG DẪN TỪNG BƯỚC ĐI THEO LỘ TRÌNH -->
       <div class="roadmap-guide-card">
         <div class="roadmap-guide-header">
@@ -188,6 +225,20 @@
           <option value="Kinh tế & Quản lý">Kinh tế &amp; Quản lý</option>
           <option value="Khoa học Tự nhiên & Kỹ thuật">Khoa học Tự nhiên &amp; Kỹ thuật</option>
         </select>
+      </div>
+
+      <!-- CHẾ ĐỘ TỰ ĐỐ VUI TỪ ĐIỂN (FLASH-QUIZ STUDY MODES) -->
+      <div class="vocab-study-modes" id="vocabStudyModesBar">
+        <span style="font-size: 0.82rem; font-weight: 800; color: var(--ink-muted); text-transform: uppercase;">Chế Độ Tự Ôn Tập:</span>
+        <button type="button" class="study-mode-btn active" data-mode="all" title="Hiển thị đầy đủ chữ Hán, Pinyin và Nghĩa tiếng Việt">
+          👁️ Hiện Đầy Đủ
+        </button>
+        <button type="button" class="study-mode-btn" data-mode="hide-pinyin" title="Ẩn Bính âm Pinyin để tự luyện đọc chữ Hán (Bấm vào để mở xem)">
+          🙈 Ẩn Pinyin (Tập đọc)
+        </button>
+        <button type="button" class="study-mode-btn" data-mode="hide-meaning" title="Ẩn Nghĩa tiếng Việt để tự nhớ ý nghĩa (Bấm vào để mở xem)">
+          🤐 Ẩn Nghĩa (Tự đoán)
+        </button>
       </div>
 
       <div id="vocabGrid" class="vocab-grid"></div>
@@ -313,6 +364,9 @@
             <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm" title="Bật/Tắt mẫu nét mờ (Phím G)">
               Mẫu Nét Mờ: BẬT <span class="kbd-hint">G</span>
             </button>
+            <button type="button" id="btnAnimateStrokes" class="btn btn-secondary btn-sm" title="Xem hoạt họa hướng dẫn nét bút">
+              ▶ Nét Mẫu
+            </button>
             <button type="button" id="btnToggleGrid" class="btn btn-secondary btn-sm" title="Đổi kiểu lưới (Phím M)">
               Lưới: Mễ tự (米) <span class="kbd-hint">M</span>
             </button>
@@ -416,6 +470,12 @@
           <div class="hanviet-pill" id="speechTargetHanViet" style="font-size: 1.05rem; margin-bottom: 10px;">Nghiên Cứu</div>
           <div id="speechTargetMeaning" style="font-size: 1.02rem; color: var(--ink); margin-bottom: 24px; font-weight: 600; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.4;">
             [Động từ] Nghiên cứu, tìm hiểu sâu sắc về đề tài khoa học.
+          </div>
+
+          <div class="audio-speed-bar" style="justify-content: center; margin-bottom: 18px;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Tốc Độ Phát Âm:</span>
+            <button type="button" class="btn-speed-toggle" data-rate="0.75" title="Phát âm chậm rãi 0.75x để nghe rõ từng thanh điệu">🐢 Chậm (0.75x)</button>
+            <button type="button" class="btn-speed-toggle active" data-rate="1.0" title="Phát âm tốc độ tự nhiên bản ngữ">🐇 Chuẩn (1.0x)</button>
           </div>
 
           <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;">

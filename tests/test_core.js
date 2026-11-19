@@ -263,4 +263,37 @@ assert.strictEqual(Object.keys(ROADMAP_LESSONS).length, 7, "Phải có 7 bài h�
 assert.strictEqual(Object.keys(USER_GUIDE_DATA).length, 7, "Phải có 7 chuyên mục hướng dẫn");
 console.log(`   -> [PASS] 100% DOM IDs (${ids.size} ID), 7 Đề thi CBT (36 câu), 7 Bài học lộ trình và 7 Mục hướng dẫn đều đạt chuẩn`);
 
-console.log("=== TẤT CẢ 11 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 12. Kiểm thử Mục Tiêu Học Tập Hôm Nay (Daily Goal Tracker) & Các Tính Năng Nâng Cao
+console.log("12. Kiểm tra Hệ thống Mục Tiêu Học Tập Hôm Nay (Daily Goals) & Nâng Cấp Web UX...");
+const testUser = userManager.createDefaultUser("Thử Nghiệm Daily");
+userManager.currentUser = testUser;
+
+const initialGoal = userManager.getDailyGoal();
+assert.strictEqual(initialGoal.flashcard, 0);
+assert.strictEqual(initialGoal.writing, 0);
+assert.strictEqual(initialGoal.speech, 0);
+assert.strictEqual(initialGoal.rewardClaimed, false);
+
+const initialXP = userManager.currentUser.xp;
+
+// Hoàn thành flashcard
+userManager.recordDailyProgress("flashcard", 5);
+// Hoàn thành writing
+userManager.recordDailyProgress("writing", 2);
+// Hoàn thành speech
+const finalRes = userManager.recordDailyProgress("speech", 3);
+
+assert.strictEqual(finalRes.isCompleted, true, "Mục tiêu hôm nay phải được hoàn thành");
+assert.strictEqual(finalRes.rewardGranted, true, "Phải được nhận thưởng +50 XP");
+assert.strictEqual(userManager.currentUser.xp, initialXP + 50, "XP phải tăng đúng 50 điểm");
+
+// Kiểm tra Speech Rate
+const testSpeechEngine = new SpeechEngine();
+testSpeechEngine.setSpeechRate(0.75);
+assert.strictEqual(testSpeechEngine.speechRate, 0.75, "Tốc độ đọc chậm phải là 0.75");
+testSpeechEngine.setSpeechRate(1.0);
+assert.strictEqual(testSpeechEngine.speechRate, 1.0, "Tốc độ đọc chuẩn phải là 1.0");
+
+console.log("   -> [PASS] Hệ thống Daily Goal, thưởng +50 XP tự động và điều chỉnh tốc độ âm thanh hoạt động hoàn hảo 100%");
+
+console.log("=== TẤT CẢ 12 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
