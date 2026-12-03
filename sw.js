@@ -2,7 +2,7 @@
  * Service Worker for tiengtrungdema (Network-First Strategy & Offline Support)
  */
 
-const CACHE_NAME = "tiengtrungdema-v3.4.0";
+const CACHE_NAME = "tiengtrungdema-v3.5.0";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   "./js/data/roadmapLessons.js",
   "./js/data/exams.js",
   "./js/modules/userManager.js",
+  "./js/modules/progressStore.js",
   "./js/modules/srs.js",
   "./js/modules/writingCanvas.js",
   "./js/modules/speechEngine.js",
@@ -70,12 +71,12 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       })
       .catch(() => {
-        return caches.match(event.request).then((cachedResponse) => {
+        return caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
           }
           if (event.request.headers.get("accept")?.includes("text/html")) {
-            return caches.match("./index.html");
+            return caches.match("./index.html", { ignoreSearch: true });
           }
         });
       })

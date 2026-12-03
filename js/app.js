@@ -1,11 +1,12 @@
 /**
- * tiengtrungdema — Main Application Controller
+ * tiengtrungdema - Main Application Controller
  * Nền tảng Tự Học Tiếng Trung Cá Nhân Hóa & Lộ Trình Nâng Cấp Tự Động (Checkpoint Exams)
  */
 
 import { VOCABULARY_DATA, RADICALS_DATA, HANZI_CHAR_DETAILS } from "./data/vocabulary.js";
 import { EXAM_SUITES } from "./data/exams.js";
-import { UserManager, LEVEL_LABELS, TARGET_LABELS } from "./modules/userManager.js";
+import { UserManager, LEVEL_LABELS, TARGET_LABELS, VALID_AVATARS, DEFAULT_AVATAR } from "./modules/userManager.js";
+import { LearningProgressStore } from "./modules/progressStore.js";
 import { SRSEngine } from "./modules/srs.js";
 import { HanziWritingCanvas } from "./modules/writingCanvas.js";
 import { SpeechEngine, TONE_DRILL_SETS } from "./modules/speechEngine.js";
@@ -15,19 +16,28 @@ import { ROADMAP_LESSONS, USER_GUIDE_DATA } from "./data/roadmapLessons.js";
 class AppController {
   constructor() {
     this.userManager = new UserManager();
+    this.progressStore = new LearningProgressStore(this.userManager);
     this.srs = new SRSEngine(VOCABULARY_DATA, this.userManager);
     this.speech = new SpeechEngine();
     this.activeExam = null;
     this.currentDueCards = [];
     this.currentCardIndex = 0;
     this.speechTargetIndex = 0;
-    this.selectedAvatar = "🐼";
+    this.selectedAvatar = DEFAULT_AVATAR;
+    this.isEditingProfile = false;
     this.currentLessonStage = "stage1";
+    this.currentLessonSectionIndex = 0;
     this.srsRecallMode = "recognition";
     this.writingMode = "freehand";
     this.hanziWriterInstance = null;
     this.writingPracticeHistory = [];
+    this.lastWritingQuizMistakes = 0;
     this.toneDrillState = { setIndex: 0, targetIndex: 0, correct: 0, total: 0, answered: false };
+    this.isRestoring = false;
+    this._restoringLessonScroll = false;
+    this._suppressLessonScrollUntil = 0;
+    this._lessonScrollTimer = null;
+    this._writingResizeTimer = null;
 
     this.initDOM();
     this.initTheme();
@@ -46,7 +56,98 @@ class AppController {
     this.initKeyboardShortcuts();
     this.initTeacherPortal();
 
+    if (typeof window !== "undefined") {
+      window.addEventListener("beforeunload", () => {
+        this.flushPendingProgress();
+      });
+    }
+
     this.updateUserUI();
+    this.restoreUserSession();
+  }
+
+  normalizeAvatar(avatar) {
+    return (typeof avatar === "string" && VALID_AVATARS.includes(avatar)) ? avatar : DEFAULT_AVATAR;
+  }
+
+  updateResumePointSafe(descriptor) {
+    if (this.isRestoring) return;
+    this.progressStore.setResumePoint(descriptor);
+    this.renderResumeCard();
+  }
+
+  stopActiveRuntimeTasks() {
+    if (this.activeExam) {
+      try { this.activeExam.stop(); } catch (_) {}
+      this.activeExam = null;
+    }
+    const examResultView = document.getElementById("examResultView");
+    const examActiveView = document.getElementById("examActiveView");
+    const examSelectView = document.getElementById("examSelectView");
+    if (examResultView) examResultView.style.display = "none";
+    if (examActiveView) examActiveView.style.display = "none";
+    if (examSelectView) examSelectView.style.display = "block";
+
+    const lessonModal = document.getElementById("roadmapLessonModal");
+    if (lessonModal) lessonModal.style.display = "none";
+
+    if (this.hanziWriterInstance) {
+      try { this.hanziWriterInstance.cancelQuiz(); } catch (_) {}
+      this.hanziWriterInstance = null;
+    }
+    const targetEl = document.getElementById("hanziWriterTarget");
+    if (targetEl) {
+      targetEl.style.display = "none";
+      targetEl.innerHTML = "";
+    }
+  }
+
+  flushPendingProgress() {
+    const modal = document.getElementById("roadmapLessonModal");
+    const bodyEl = document.getElementById("lessonModalBody");
+    if (modal && modal.style.display !== "none" && bodyEl && this.currentLessonStage) {
+      const scrollTop = bodyEl.scrollTop || 0;
+      const saved = this.progressStore.saveLessonProgress(this.currentLessonStage, {
+        scrollTop,
+        activeSectionIndex: this.currentLessonSectionIndex || 0
+      });
+      const existingResume = this.progressStore.getResumePoint();
+      if (existingResume && existingResume.module === "roadmapLesson" && existingResume.targetId === this.currentLessonStage) {
+        this.progressStore.setResumePoint({
+          ...existingResume,
+          subState: {
+            ...(existingResume.subState || {}),
+            isOpen: true,
+            activeSectionIndex: saved?.activeSectionIndex ?? (this.currentLessonSectionIndex || 0),
+            scrollTop
+          }
+        });
+      }
+    }
+
+    if (this.activeExam && !this.activeExam.isSubmitted && this.activeExam.exam?.id) {
+      this.progressStore.saveExamDraft({
+        examId: this.activeExam.exam.id,
+        answers: { ...this.activeExam.answers },
+        timeRemaining: this.activeExam.timeRemaining
+      });
+    }
+  }
+
+  restoreUserSession() {
+    if (!this.userManager.currentUser) return;
+    this.isRestoring = true;
+    try {
+      this.progressStore.ensureSchema(this.userManager.currentUser);
+      this.restoreVocabState();
+      this.restoreSRSState();
+      this.restoreWritingState();
+      this.restoreSpeechState();
+      this.renderRoadmap();
+      this.renderProfile();
+    } finally {
+      this.isRestoring = false;
+    }
   }
 
   showToast(message) {
@@ -157,10 +258,10 @@ class AppController {
       // Cập nhật trạng thái các lựa chọn mục tiêu
       Array.from(targetLevelSelect.options).forEach(opt => {
         const optRank = targetRankMap[opt.value] ?? 1;
-        const cleanText = opt.text.replace(" (✓ Đã đạt)", "");
+        const cleanText = opt.text.replace(" (Đã đạt)", "").replace(" (\u2713 Đã đạt)", "");
         if (optRank <= curRank && optRank < 7) {
           opt.disabled = true;
-          opt.text = cleanText + " (✓ Đã đạt)";
+          opt.text = cleanText + " (Đã đạt)";
         } else {
           opt.disabled = false;
           opt.text = cleanText;
@@ -189,15 +290,24 @@ class AppController {
         const currentLevel = currentLevelSelect?.value || "level_0";
         const targetLevel = targetLevelSelect?.value || "target_hsk2";
 
-        const user = this.userManager.createUser(name, currentLevel, targetLevel, this.selectedAvatar);
+        this.stopActiveRuntimeTasks();
+        const isEdit = Boolean(this.isEditingProfile);
+        const user = isEdit
+          ? this.userManager.updateCurrentProfile(name, currentLevel, targetLevel, this.normalizeAvatar(this.selectedAvatar))
+          : this.userManager.createUser(name, currentLevel, targetLevel, this.normalizeAvatar(this.selectedAvatar));
+        this.isEditingProfile = false;
+        this.progressStore.ensureSchema(user);
         localStorage.setItem("tiengtrungdema_has_onboarded", "true");
         if (onboardingModal) onboardingModal.style.display = "none";
 
         const curText = LEVEL_LABELS[user.currentLevel] || user.currentLevel;
         const tgtText = TARGET_LABELS[user.targetLevel] || user.targetLevel;
-        this.showToast(`Chào mừng ${user.name}! Lộ trình từ [${curText}] tới [${tgtText}] đã sẵn sàng.`);
+        this.showToast(isEdit
+          ? `Đã cập nhật hồ sơ ${user.name} (${curText} -> ${tgtText}).`
+          : `Chào mừng ${user.name}! Lộ trình từ [${curText}] tới [${tgtText}] đã sẵn sàng.`);
         this.updateUserUI();
-        this.switchTab("tabRoadmap");
+        this.restoreUserSession();
+        this.switchTab(isEdit ? "tabProfile" : "tabRoadmap");
       });
     }
 
@@ -226,14 +336,16 @@ class AppController {
       this.openOnboardingModal(false);
     });
 
-    // Tự động mở hộp thoại thiết lập cho học viên lần đầu tiên ghé thăm
+    // Tự động mở hộp thoại thiết lập cho học viên lần đầu tiên ghé thăm (không che nếu đã có tiến trình học)
     const hasOnboarded = localStorage.getItem("tiengtrungdema_has_onboarded");
-    if (!hasOnboarded || (this.userManager.currentUser && this.userManager.currentUser.name === "Học Viên" && this.userManager.currentUser.examHistory.length === 0)) {
+    const resumeSummary = this.progressStore.getOverallResumeSummary();
+    if (!resumeSummary.hasResume && (!hasOnboarded || (this.userManager.currentUser && this.userManager.currentUser.name === "Học Viên" && this.userManager.currentUser.examHistory.length === 0))) {
       this.openOnboardingModal(false);
     }
   }
 
   openOnboardingModal(isEditing = false) {
+    this.isEditingProfile = Boolean(isEditing);
     const modal = document.getElementById("onboardingModal");
     if (!modal) return;
     const nameInput = document.getElementById("inputUserName");
@@ -248,12 +360,12 @@ class AppController {
       if (targetLevelSelect && this.userManager.currentUser.targetLevel) {
         targetLevelSelect.value = this.userManager.currentUser.targetLevel;
       }
-      this.selectedAvatar = this.userManager.currentUser.avatar || "🐼";
+      this.selectedAvatar = this.normalizeAvatar(this.userManager.currentUser.avatar);
     } else {
-      this.selectedAvatar = "🐼";
+      this.selectedAvatar = DEFAULT_AVATAR;
     }
 
-    // Cập nhật trạng thái hiển thị của các nút avatar văn hóa Trung Hoa
+    // Cập nhật trạng thái hiển thị của các nút ấn triện Hán tự
     document.querySelectorAll(".avatar-choice-btn").forEach(btn => {
       if (btn.getAttribute("data-avatar") === this.selectedAvatar) {
         btn.classList.add("selected");
@@ -277,17 +389,18 @@ class AppController {
       const isActive = u.id === this.userManager.currentUserId;
       const curTxt = LEVEL_LABELS[u.currentLevel] || u.currentLevel;
       const tgtTxt = TARGET_LABELS[u.targetLevel] || u.targetLevel;
+      const sealAvatar = this.normalizeAvatar(u.avatar);
       return `
         <div class="user-switch-card ${isActive ? 'active' : ''}" data-uid="${u.id}">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="font-size: 1.8rem;">${u.avatar}</div>
+            <div class="user-avatar-circle kaiti-font" style="width: 42px; height: 42px; font-size: 1.35rem;">${sealAvatar}</div>
             <div>
               <div style="font-weight: 800; font-size: 0.95rem;">${u.name} ${isActive ? '<span class="badge-tag badge-hsk" style="font-size: 0.65rem;">ĐANG CHỌN</span>' : ''}</div>
-              <div style="font-size: 0.75rem; color: var(--ink-muted);">${curTxt} ➔ ${tgtTxt} • ${u.xp} XP</div>
+              <div style="font-size: 0.75rem; color: var(--ink-muted);">${curTxt} -> ${tgtTxt} | ${u.xp} XP</div>
             </div>
           </div>
           <div>
-            ${!isActive ? `<button type="button" class="btn btn-secondary btn-sm btn-delete-user" data-uid="${u.id}" title="Xóa người học này" style="color: var(--danger);">🗑️</button>` : ''}
+            ${!isActive ? `<button type="button" class="btn btn-secondary btn-sm btn-delete-user" data-uid="${u.id}" title="Xóa người học này" style="color: var(--danger);">Xóa</button>` : ''}
           </div>
         </div>
       `;
@@ -297,10 +410,15 @@ class AppController {
       card.addEventListener("click", (e) => {
         if (e.target.closest(".btn-delete-user")) return;
         const uid = card.getAttribute("data-uid");
+        this.flushPendingProgress();
+        this.stopActiveRuntimeTasks();
         this.userManager.switchUser(uid);
+        this.progressStore.ensureSchema(this.userManager.currentUser);
         modal.style.display = "none";
         this.showToast(`Đã chuyển sang hồ sơ của ${this.userManager.currentUser.name}`);
         this.updateUserUI();
+        this.restoreUserSession();
+        this.switchTab("tabRoadmap");
       });
     });
 
@@ -329,14 +447,13 @@ class AppController {
     const streakEl = document.getElementById("streakCount");
     const xpEl = document.getElementById("xpCount");
 
-    const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
-    const displayAvatar = (user.avatar && VALID_AVATARS.includes(user.avatar)) ? user.avatar : "🐼";
+    const displayAvatar = this.normalizeAvatar(user.avatar);
 
     if (avatarEl) avatarEl.textContent = displayAvatar;
     if (nameEl) nameEl.textContent = user.name;
     const curLevelText = LEVEL_LABELS[user.currentLevel] || "Mới bắt đầu";
     const tgtText = TARGET_LABELS[user.targetLevel] || "Học thuật";
-    if (targetEl) targetEl.textContent = `${curLevelText} ➔ ${tgtText}`;
+    if (targetEl) targetEl.textContent = `${curLevelText} -> ${tgtText}`;
     if (streakEl) streakEl.textContent = user.streak;
     if (xpEl) xpEl.textContent = user.xp;
 
@@ -385,16 +502,92 @@ class AppController {
       pane.classList.toggle("active", pane.id === tabId);
     });
 
-    // Cuộn nhẹ lên đầu trang khi chuyển tab trên màn hình điện thoại
-    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+    // Cuộn nhẹ lên đầu trang khi chuyển tab trên màn hình điện thoại (< 768px)
+    if (typeof window !== "undefined" && window.innerWidth <= 767) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    if (!this.isRestoring) {
+      this.progressStore.setActiveTab(tabId);
+      const state = this.progressStore.getState();
+      if (tabId === "tabVocab") {
+        this.updateResumePointSafe({
+          tabId: "tabVocab",
+          module: "vocab",
+          label: "Từ Điển & Sổ Tay",
+          detail: state.vocab?.query ? `Tìm: ${state.vocab.query}` : `Cấp độ: ${state.vocab?.level || "all"}`,
+          targetId: state.vocab?.lastVocabId || null,
+          subState: {
+            query: state.vocab?.query || "",
+            level: state.vocab?.level || "all",
+            category: state.vocab?.category || "all",
+            studyMode: state.vocab?.studyMode || "all"
+          }
+        });
+      } else if (tabId === "tabSRS") {
+        const curCard = this.getCurrentSRSCardItem();
+        this.updateResumePointSafe({
+          tabId: "tabSRS",
+          module: "srs",
+          label: curCard ? `Flashcard SRS: ${curCard.hanzi}` : "Flashcards SRS SM-2",
+          detail: this.srsRecallMode === "orthography" ? "Chế độ nhớ mặt chữ" : "Chế độ đọc hiểu",
+          targetId: curCard?.id || state.srs?.currentCardId || null,
+          subState: { recallMode: this.srsRecallMode }
+        });
+      } else if (tabId === "tabWriting") {
+        const ch = this.writingCanvas?.charToPractice || state.writing?.char || "研";
+        this.updateResumePointSafe({
+          tabId: "tabWriting",
+          module: "writing",
+          label: `Luyện viết chữ ${ch}`,
+          detail: this.writingMode === "quiz" ? "Kiểm tra bút thuận" : "Tự viết Apple Pencil",
+          targetId: ch,
+          subState: { mode: this.writingMode }
+        });
+      } else if (tabId === "tabSpeech") {
+        const activeSpeechMode = document.querySelector("#speechModeBar .subbar-btn.active")?.getAttribute("data-speech-mode") || state.speech?.mode || "production";
+        const word = VOCABULARY_DATA[this.speechTargetIndex];
+        this.updateResumePointSafe({
+          tabId: "tabSpeech",
+          module: "speech",
+          label: activeSpeechMode === "tone-drill" ? "Luyện nghe 4 thanh điệu" : `Luyện phát âm: ${word?.hanzi || "Từ vựng"}`,
+          detail: `Tốc độ ${this.speech.speechRate || 1.0}x`,
+          targetId: word?.id || null,
+          subState: { mode: activeSpeechMode, targetIndex: this.speechTargetIndex }
+        });
+      }
+    }
+
     if (tabId === "tabWriting" && this.writingCanvas) {
-      setTimeout(() => this.writingCanvas.initCanvas(), 100);
+      setTimeout(() => {
+        this.writingCanvas.handleResize();
+        if (this.writingMode === "quiz") {
+          if (typeof window === "undefined" || typeof window.HanziWriter === "undefined") {
+            this.setWritingMode("freehand");
+            const quizStatus = document.getElementById("writingQuizStatus");
+            if (quizStatus) {
+              quizStatus.style.display = "block";
+              quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+            }
+          } else if (!this.hanziWriterInstance) {
+            this.startStrokeQuiz();
+          } else {
+            this.syncHanziWriterSize();
+          }
+        }
+      }, 80);
     }
     if (tabId === "tabSRS") {
-      this.updateSRSView();
+      this.updateSRSView({ preserveFlip: true, restoreCard: true });
+    }
+    if (tabId === "tabExam" && !this.activeExam) {
+      const draft = this.progressStore.getExamDraft();
+      if (draft && draft.examId) {
+        const suite = EXAM_SUITES.find(s => s.id === draft.examId);
+        if (suite) {
+          this.startExam(suite, draft);
+        }
+      }
     }
     if (tabId === "tabProfile") {
       this.renderProfile();
@@ -406,7 +599,124 @@ class AppController {
 
   // ========================== TAB 1: ROADMAP CÁ NHÂN HÓA ==========================
   initRoadmapTab() {
+    document.getElementById("btnResumeLearning")?.addEventListener("click", () => {
+      this.resumeLastPosition();
+    });
     this.renderRoadmap();
+  }
+
+  renderResumeCard() {
+    const card = document.getElementById("resumeLearningCard");
+    const titleEl = document.getElementById("resumeLearningTitle");
+    const metaEl = document.getElementById("resumeLearningMeta");
+    if (!card) return;
+
+    const summary = this.progressStore.getOverallResumeSummary();
+    const lessonSummary = this.progressStore.getLearnedLessonsSummary();
+    const examDraft = this.progressStore.getExamDraft();
+
+    if (!summary.hasResume) {
+      card.style.display = "none";
+      return;
+    }
+
+    let titleText = "Tiếp tục lộ trình học tập";
+    const rp = summary.resumePoint;
+    if (rp && rp.label) {
+      titleText = rp.label;
+    } else if (examDraft && examDraft.examId) {
+      const suite = EXAM_SUITES.find(s => s.id === examDraft.examId);
+      titleText = suite ? `Đang làm dở: ${suite.title}` : "Bài thi CBT đang làm dở";
+    } else if (lessonSummary.inProgressStages.length > 0) {
+      const firstKey = lessonSummary.inProgressStages[0];
+      const l = ROADMAP_LESSONS[firstKey];
+      titleText = l ? `${l.badge} - ${l.title}` : "Bài học lộ trình đang dở";
+    } else if (lessonSummary.completedCount > 0) {
+      titleText = `Đã hoàn thành ${lessonSummary.completedCount}/${lessonSummary.totalCount} bài học chặng`;
+    }
+
+    const metaParts = [];
+    if (rp?.detail) metaParts.push(rp.detail);
+    metaParts.push(`Bài học: ${summary.learnedLessonsCount}/${summary.totalLessonsCount}`);
+    metaParts.push(`Từ đã xem: ${summary.learnedVocabCount}`);
+    metaParts.push(`Chữ đã viết: ${summary.practicedWritingCount}`);
+
+    if (titleEl) titleEl.textContent = titleText;
+    if (metaEl) metaEl.textContent = metaParts.join(" | ");
+    card.style.display = "flex";
+  }
+
+  resumeLastPosition() {
+    const rp = this.progressStore.getResumePoint();
+    const examDraft = this.progressStore.getExamDraft();
+    const state = this.progressStore.getState();
+    const lessonSummary = this.progressStore.getLearnedLessonsSummary();
+
+    if (rp) {
+      if (rp.module === "roadmapLesson") {
+        this.switchTab("tabRoadmap");
+        this.openStageLesson(rp.targetId || "stage1", { restore: true });
+        return;
+      }
+      if (rp.tabId === "tabExam") {
+        this.switchTab("tabExam");
+        return;
+      }
+      if (rp.tabId === "tabVocab") {
+        this.switchTab("tabVocab");
+        this.restoreVocabState({ scrollToLast: true });
+        return;
+      }
+      if (rp.tabId === "tabSRS") {
+        this.switchTab("tabSRS");
+        this.updateSRSView({ preserveFlip: true, restoreCard: true });
+        return;
+      }
+      if (rp.tabId === "tabWriting") {
+        this.switchTab("tabWriting");
+        this.restoreWritingState();
+        return;
+      }
+      if (rp.tabId === "tabSpeech") {
+        this.switchTab("tabSpeech");
+        this.restoreSpeechState();
+        return;
+      }
+      if (rp.tabId) {
+        this.switchTab(rp.tabId);
+        return;
+      }
+    }
+
+    if (examDraft && examDraft.examId) {
+      this.switchTab("tabExam");
+      return;
+    }
+
+    if (state.lastActiveTab && state.lastActiveTab !== "tabRoadmap") {
+      this.switchTab(state.lastActiveTab);
+      return;
+    }
+
+    if (lessonSummary.inProgressStages.length > 0) {
+      this.switchTab("tabRoadmap");
+      this.openStageLesson(lessonSummary.inProgressStages[0], { restore: true });
+      return;
+    }
+
+    const user = this.userManager.currentUser;
+    const stageKeys = Object.keys(ROADMAP_LESSONS);
+    const nextUncompletedStage = stageKeys.find(
+      k => user?.roadmap?.[k]?.unlocked && !user?.roadmap?.[k]?.completedLesson
+    );
+    const unlockedStages = stageKeys.filter(k => user?.roadmap?.[k]?.unlocked);
+    const targetStage = nextUncompletedStage
+      || unlockedStages[unlockedStages.length - 1]
+      || stageKeys[0];
+    if (targetStage && ROADMAP_LESSONS[targetStage]) {
+      this.switchTab("tabRoadmap");
+      this.openStageLesson(targetStage, { restore: true });
+    }
   }
 
   renderRoadmap() {
@@ -414,58 +724,66 @@ class AppController {
     if (!user) return;
 
     this.renderDailyGoal();
+    this.renderResumeCard();
 
-    document.getElementById("roadmapGreetingAvatar").textContent = user.avatar;
-    document.getElementById("roadmapGreetingName").textContent = `Lộ Trình Học Của ${user.name}`;
+    const greetingAvatarEl = document.getElementById("roadmapGreetingAvatar");
+    const greetingNameEl = document.getElementById("roadmapGreetingName");
+    if (greetingAvatarEl) greetingAvatarEl.textContent = this.normalizeAvatar(user.avatar);
+    if (greetingNameEl) greetingNameEl.textContent = `Lộ Trình Học Của ${user.name}`;
 
     const stagesList = document.getElementById("roadmapStagesList");
     if (!stagesList) return;
 
+    const lessonSummary = this.progressStore.getLearnedLessonsSummary();
+
     const stages = [
-      { key: "stage1", icon: "🌱", targetTab: "tabVocab", desc: "Nắm vững 4 thanh điệu, quy tắc phiên âm Pinyin và 214 Bộ thủ Hán tự nền tảng (HSK 1)." },
-      { key: "stage2", icon: "🗣️", targetTab: "tabVocab", desc: "Giao tiếp hàng ngày, ngữ pháp câu chữ 是, 有/没有 và 300 từ vựng cốt lõi (HSK 2)." },
-      { key: "stage3", icon: "📚", targetTab: "tabVocab", desc: "Đoạn văn sinh hoạt, cấu trúc so sánh 比, liên từ ghép câu và 600 từ vựng (HSK 3)." },
-      { key: "stage4", icon: "💼", targetTab: "tabVocab", desc: "Câu chữ 把, câu bị động 被, bổ ngữ khả năng/xu hướng và thảo luận phỏng vấn (HSK 4)." },
-      { key: "stage5", icon: "📰", targetTab: "tabVocab", desc: "Đọc báo chí, nghị luận xã hội, câu phức nhiều tầng định ngữ và từ vựng HSK 5." },
-      { key: "stage6", icon: "🖋️", targetTab: "tabVocab", desc: "Thành ngữ 4 chữ kinh điển, cấu trúc câu cổ điển, biên phiên dịch lưu loát (HSK 6)." },
-      { key: "stage7", icon: "🎓", targetTab: "tabVocab", desc: "Cấu trúc luận văn khoa học IMRaD chuẩn quốc tế, bảo vệ khóa luận và thuật ngữ nghiên cứu." }
+      { key: "stage1", badgeNum: "01", targetTab: "tabVocab", desc: "Nắm vững 4 thanh điệu, quy tắc phiên âm Pinyin và 214 Bộ thủ Hán tự nền tảng (HSK 1)." },
+      { key: "stage2", badgeNum: "02", targetTab: "tabVocab", desc: "Giao tiếp hàng ngày, ngữ pháp câu chữ 是, 有/没有 và 300 từ vựng cốt lõi (HSK 2)." },
+      { key: "stage3", badgeNum: "03", targetTab: "tabVocab", desc: "Đoạn văn sinh hoạt, cấu trúc so sánh 比, liên từ ghép câu và 600 từ vựng (HSK 3)." },
+      { key: "stage4", badgeNum: "04", targetTab: "tabVocab", desc: "Câu chữ 把, câu bị động 被, bổ ngữ khả năng/xu hướng và thảo luận phỏng vấn (HSK 4)." },
+      { key: "stage5", badgeNum: "05", targetTab: "tabVocab", desc: "Đọc báo chí, nghị luận xã hội, câu phức nhiều tầng định ngữ và từ vựng HSK 5." },
+      { key: "stage6", badgeNum: "06", targetTab: "tabVocab", desc: "Thành ngữ 4 chữ kinh điển, cấu trúc câu cổ điển, biên phiên dịch lưu loát (HSK 6)." },
+      { key: "stage7", badgeNum: "07", targetTab: "tabVocab", desc: "Cấu trúc luận văn khoa học IMRaD chuẩn quốc tế, bảo vệ khóa luận và thuật ngữ nghiên cứu." }
     ];
 
     stagesList.innerHTML = stages.map(s => {
-      const stageData = user.roadmap[s.key] || { unlocked: false, progress: 0, name: s.key, desc: s.desc };
+      const stageData = user.roadmap?.[s.key] || { unlocked: false, progress: 0, name: s.key, desc: s.desc };
       const isUnlocked = stageData.unlocked;
       const progress = stageData.progress || 0;
       const isGraduated = stageData.passedTest;
       const isReadyForTest = stageData.readyForTest || progress >= 100;
+      const lpInfo = lessonSummary?.lessons?.[s.key];
+      const hasPartial = Boolean(lpInfo?.inProgress && !isGraduated && !isReadyForTest);
+      const totalSecs = ROADMAP_LESSONS[s.key]?.sections?.length || 3;
 
       let badgeHtml = '';
       let actionButtonsHtml = '';
 
       if (isGraduated) {
-        badgeHtml = `<div class="stage-checkpoint-badge" style="background: rgba(34, 197, 94, 0.15); color: var(--success);">✅ ĐÃ TỐT NGHIỆP CHẶNG (ĐẠT TEST)</div>`;
+        badgeHtml = `<div class="stage-checkpoint-badge" style="background: rgba(34, 197, 94, 0.15); color: var(--success);">ĐÃ TỐT NGHIỆP CHẶNG (ĐẠT TEST)</div>`;
         actionButtonsHtml = `
           <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
-            <button type="button" class="btn btn-secondary btn-sm btn-learn-stage" data-stage="${s.key}">📖 Ôn Tập Bài Học</button>
-            <button type="button" class="btn btn-secondary btn-sm btn-take-checkpoint-test" data-stage="${s.key}">📝 Thi Lại (+XP)</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-learn-stage" data-stage="${s.key}">Ôn Tập Bài Học</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-take-checkpoint-test" data-stage="${s.key}">Thi Lại (+XP)</button>
           </div>
         `;
       } else if (isReadyForTest) {
-        badgeHtml = `<div class="stage-checkpoint-badge">🎯 ĐÃ SẴN SÀNG LÀM BÀI TEST NÂNG CẤP LỘ TRÌNH</div>`;
+        badgeHtml = `<div class="stage-checkpoint-badge">ĐÃ SẴN SÀNG LÀM BÀI TEST NÂNG CẤP LỘ TRÌNH</div>`;
         actionButtonsHtml = `
           <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
-            <button type="button" class="btn btn-secondary btn-sm btn-learn-stage" data-stage="${s.key}">📖 Xem Bài Học</button>
-            <button type="button" class="btn btn-checkpoint-exam btn-sm btn-take-checkpoint-test" data-stage="${s.key}">📝 Làm Bài Test Nâng Lộ Trình (+100 XP)</button>
+            <button type="button" class="btn btn-secondary btn-sm btn-learn-stage" data-stage="${s.key}">Xem Bài Học</button>
+            <button type="button" class="btn btn-checkpoint-exam btn-sm btn-take-checkpoint-test" data-stage="${s.key}">Làm Bài Test Nâng Lộ Trình (+100 XP)</button>
           </div>
         `;
       } else if (isUnlocked) {
-        badgeHtml = `<div style="font-size: 0.8rem; color: var(--primary); font-weight: 700; margin-bottom: 4px;">🚀 Đang trong lộ trình học</div>`;
+        badgeHtml = `<div style="font-size: 0.8rem; color: var(--primary); font-weight: 700; margin-bottom: 4px;">${hasPartial ? `Đang học dở (${lpInfo.visitedSections.length}/${totalSecs} mục)` : "Đang trong lộ trình học"}</div>`;
         actionButtonsHtml = `
           <button type="button" class="btn btn-primary btn-sm btn-learn-stage" data-stage="${s.key}">
-            📖 Học Bài Học Chặng (+40 XP)
+            ${hasPartial ? "Tiếp Tục Bài Học (+40 XP)" : "Học Bài Học Chặng (+40 XP)"}
           </button>
         `;
       } else {
-        badgeHtml = `<div style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 4px;">🔒 Khóa</div>`;
+        badgeHtml = `<div style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 4px;">Chưa mở khóa</div>`;
         actionButtonsHtml = `
           <span class="badge-tag" style="background: var(--surface-alt); color: var(--ink-muted); font-size: 0.78rem;">
             Vượt qua bài test chặng trước để mở khóa
@@ -476,7 +794,7 @@ class AppController {
       return `
         <div class="stage-card ${isUnlocked ? 'unlocked' : 'locked'} ${isReadyForTest && !isGraduated ? 'stage-ready' : ''}">
           <div class="stage-left">
-            <div class="stage-icon-circle">${isGraduated ? '🎓' : (isUnlocked ? s.icon : '🔒')}</div>
+            <div class="stage-icon-circle">${s.badgeNum}</div>
             <div class="stage-info">
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <h3 style="margin: 0;">${stageData.name}</h3>
@@ -519,7 +837,7 @@ class AppController {
     this.switchTab("tabExam");
     const exam = EXAM_SUITES.find(e => e.stageKey === stageKey) || EXAM_SUITES[0];
     if (exam) {
-      this.startExam(exam.id);
+      this.startExam(exam);
       this.showToast(`Bắt đầu làm bài test nâng cấp [${exam.title}]. Đạt >= 70% để mở khóa chặng tiếp theo!`);
     }
   }
@@ -551,7 +869,7 @@ class AppController {
 
     if (fcDone && wrDone && spDone) {
       if (badgeEl) {
-        badgeEl.textContent = "✅ ĐÃ HOÀN THÀNH (+50 XP)";
+        badgeEl.textContent = "ĐÃ HOÀN THÀNH (+50 XP)";
         badgeEl.className = "badge-tag badge-hsk";
       }
     } else {
@@ -610,74 +928,157 @@ class AppController {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#vocabStudyModesBar .study-mode-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        const mode = btn.getAttribute("data-mode");
-        const grid = document.getElementById("vocabGrid");
-        if (grid) {
-          grid.classList.remove("mode-hide-pinyin", "mode-hide-meaning");
-          if (mode === "hide-pinyin") {
-            grid.classList.add("mode-hide-pinyin");
-            this.showToast("Chế độ Ẩn Pinyin: Bấm vào vùng mờ để tự kiểm tra cách đọc!");
-          } else if (mode === "hide-meaning") {
-            grid.classList.add("mode-hide-meaning");
-            this.showToast("Chế độ Ẩn Nghĩa: Bấm vào vùng mờ để tự kiểm tra ý nghĩa!");
-          } else {
-            this.showToast("Đã hiển thị đầy đủ thông tin từ vựng");
-          }
-        }
+        const mode = btn.getAttribute("data-mode") || "all";
+        this.applyVocabStudyMode(mode, { announce: true });
+        this.persistVocabState({ studyMode: mode });
       });
     });
-
-    const render = () => {
-      this.updateVocabPillsCount();
-      const q = (searchInput?.value || "").trim().toLowerCase();
-      const level = levelSelect?.value || "all";
-      const cat = categorySelect?.value || "all";
-      const notebookIds = this.userManager.currentUser?.notebook || [];
-
-      // Đồng bộ trạng thái active của thanh pills
-      pills.forEach(btn => {
-        const pLevel = btn.getAttribute("data-level");
-        btn.classList.toggle("active", pLevel === level);
-      });
-
-      const filtered = VOCABULARY_DATA.filter(item => {
-        const matchQuery = !q ||
-          item.hanzi.toLowerCase().includes(q) ||
-          item.pinyin.toLowerCase().includes(q) ||
-          item.hanViet.toLowerCase().includes(q) ||
-          item.meaning.toLowerCase().includes(q);
-
-        const matchCat = cat === "all" || item.category === cat;
-
-        let matchLevel = true;
-        if (level === "notebook") matchLevel = notebookIds.includes(item.id);
-        else if (level === "academic") matchLevel = item.level.includes("Học thuật") || item.level.includes("HSK 6");
-        else if (level === "hsk1") matchLevel = item.level.includes("HSK 1");
-        else if (level === "hsk2") matchLevel = item.level.includes("HSK 2");
-        else if (level === "hsk3") matchLevel = item.level.includes("HSK 3");
-        else if (level === "hsk4") matchLevel = item.level.includes("HSK 4");
-        else if (level === "hsk5") matchLevel = item.level.includes("HSK 5");
-        else if (level === "hsk6") matchLevel = item.level.includes("HSK 6");
-
-        return matchQuery && matchCat && matchLevel;
-      });
-
-      this.renderVocabGrid(filtered);
-    };
 
     pills.forEach(btn => {
       btn.addEventListener("click", () => {
-        const lvl = btn.getAttribute("data-level");
+        const lvl = btn.getAttribute("data-level") || "all";
         if (levelSelect) levelSelect.value = lvl;
-        render();
+        this.renderVocabFiltered();
+        this.persistVocabState({ level: lvl });
       });
     });
 
-    if (searchInput) searchInput.addEventListener("input", render);
-    if (levelSelect) levelSelect.addEventListener("change", render);
-    if (categorySelect) categorySelect.addEventListener("change", render);
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        this.renderVocabFiltered();
+        this.persistVocabState({ query: searchInput.value || "" });
+      });
+    }
+    if (levelSelect) {
+      levelSelect.addEventListener("change", () => {
+        this.renderVocabFiltered();
+        this.persistVocabState({ level: levelSelect.value || "all" });
+      });
+    }
+    if (categorySelect) {
+      categorySelect.addEventListener("change", () => {
+        this.renderVocabFiltered();
+        this.persistVocabState({ category: categorySelect.value || "all" });
+      });
+    }
 
-    render();
+    this.renderVocabFiltered();
+  }
+
+  applyVocabStudyMode(mode, { announce = false } = {}) {
+    const uiMode = mode === "full" ? "all" : (mode || "all");
+    document.querySelectorAll("#vocabStudyModesBar .study-mode-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-mode") === uiMode);
+    });
+    const grid = document.getElementById("vocabGrid");
+    if (grid) {
+      grid.classList.remove("mode-hide-pinyin", "mode-hide-meaning");
+      if (uiMode === "hide-pinyin") {
+        grid.classList.add("mode-hide-pinyin");
+        if (announce) this.showToast("Chế độ Ẩn Pinyin: Bấm vào vùng mờ để tự kiểm tra cách đọc!");
+      } else if (uiMode === "hide-meaning") {
+        grid.classList.add("mode-hide-meaning");
+        if (announce) this.showToast("Chế độ Ẩn Nghĩa: Bấm vào vùng mờ để tự kiểm tra ý nghĩa!");
+      } else if (announce) {
+        this.showToast("Đã hiển thị đầy đủ thông tin từ vựng");
+      }
+    }
+  }
+
+  persistVocabState(patch = {}) {
+    if (this.isRestoring) return;
+    const searchInput = document.getElementById("vocabSearchInput");
+    const levelSelect = document.getElementById("levelFilterSelect");
+    const categorySelect = document.getElementById("categoryFilterSelect");
+    const activeModeBtn = document.querySelector("#vocabStudyModesBar .study-mode-btn.active");
+    const state = this.progressStore.saveVocabState({
+      query: searchInput?.value || "",
+      level: levelSelect?.value || "all",
+      category: categorySelect?.value || "all",
+      studyMode: activeModeBtn?.getAttribute("data-mode") || "all",
+      ...patch
+    });
+    const activeTab = document.querySelector(".tab-pane.active")?.id;
+    if (activeTab === "tabVocab") {
+      this.updateResumePointSafe({
+        tabId: "tabVocab",
+        module: "vocab",
+        label: "Từ Điển & Sổ Tay",
+        detail: state.query ? `Tìm: ${state.query}` : `Cấp độ: ${state.level}`,
+        targetId: state.lastVocabId || null,
+        subState: {
+          query: state.query,
+          level: state.level,
+          category: state.category,
+          studyMode: state.studyMode
+        }
+      });
+    }
+  }
+
+  restoreVocabState({ scrollToLast = false } = {}) {
+    const v = this.progressStore.getState().vocab;
+    const searchInput = document.getElementById("vocabSearchInput");
+    const levelSelect = document.getElementById("levelFilterSelect");
+    const categorySelect = document.getElementById("categoryFilterSelect");
+
+    if (searchInput) searchInput.value = v.query || "";
+    if (levelSelect) levelSelect.value = v.level || "all";
+    if (categorySelect) {
+      const hasCat = Array.from(categorySelect.options).some(o => o.value === v.category);
+      categorySelect.value = hasCat ? v.category : "all";
+    }
+    this.applyVocabStudyMode(v.studyMode || "all", { announce: false });
+    this.renderVocabFiltered();
+
+    if (scrollToLast && v.lastVocabId) {
+      requestAnimationFrame(() => {
+        const card = document.querySelector(`#vocabGrid .vocab-card[data-id="${v.lastVocabId}"]`);
+        card?.scrollIntoView({ block: "center" });
+      });
+    }
+  }
+
+  renderVocabFiltered() {
+    this.updateVocabPillsCount();
+    const searchInput = document.getElementById("vocabSearchInput");
+    const levelSelect = document.getElementById("levelFilterSelect");
+    const categorySelect = document.getElementById("categoryFilterSelect");
+    const pills = document.querySelectorAll("#vocabLevelPills .level-pill-btn");
+
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    const level = levelSelect?.value || "all";
+    const cat = categorySelect?.value || "all";
+    const notebookIds = this.userManager.currentUser?.notebook || [];
+
+    pills.forEach(btn => {
+      const pLevel = btn.getAttribute("data-level");
+      btn.classList.toggle("active", pLevel === level);
+    });
+
+    const filtered = VOCABULARY_DATA.filter(item => {
+      const matchQuery = !q ||
+        item.hanzi.toLowerCase().includes(q) ||
+        item.pinyin.toLowerCase().includes(q) ||
+        item.hanViet.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q);
+
+      const matchCat = cat === "all" || item.category === cat;
+
+      let matchLevel = true;
+      if (level === "notebook") matchLevel = notebookIds.includes(item.id);
+      else if (level === "academic") matchLevel = item.level.includes("Học thuật") || item.level.includes("HSK 6");
+      else if (level === "hsk1") matchLevel = item.level.includes("HSK 1");
+      else if (level === "hsk2") matchLevel = item.level.includes("HSK 2");
+      else if (level === "hsk3") matchLevel = item.level.includes("HSK 3");
+      else if (level === "hsk4") matchLevel = item.level.includes("HSK 4");
+      else if (level === "hsk5") matchLevel = item.level.includes("HSK 5");
+      else if (level === "hsk6") matchLevel = item.level.includes("HSK 6");
+
+      return matchQuery && matchCat && matchLevel;
+    });
+
+    this.renderVocabGrid(filtered);
   }
 
   renderVocabGrid(items) {
@@ -697,7 +1098,7 @@ class AppController {
 
     grid.innerHTML = items.map(item => {
       const inNotebook = notebook.includes(item.id);
-      const charsHtml = Array.from(item.hanzi).map(ch => 
+      const charsHtml = Array.from(item.hanzi).map(ch =>
         `<span class="vocab-char-link" data-char="${ch}" title="Bấm vào chữ '${ch}' để chuyển sang bảng tập viết">${ch}</span>`
       ).join("");
       return `
@@ -710,7 +1111,7 @@ class AppController {
               </div>
               <div class="hanzi-badges">
                 <button type="button" class="btn btn-secondary btn-sm btn-toggle-notebook" data-id="${item.id}" title="${inNotebook ? 'Bỏ lưu' : 'Lưu vào sổ tay cá nhân'}">
-                  ${inNotebook ? '★ Đã Lưu' : '☆ Lưu Sổ Tay'}
+                  ${inNotebook ? 'Đã Lưu' : 'Lưu Sổ Tay'}
                 </button>
                 <span class="badge-tag ${item.level.includes('Học thuật') ? 'badge-academic' : 'badge-hsk'}">${item.level}</span>
               </div>
@@ -755,13 +1156,12 @@ class AppController {
     grid.querySelectorAll(".vocab-char-link").forEach(span => {
       span.addEventListener("click", () => {
         const ch = span.getAttribute("data-char");
-        this.switchTab("tabWriting");
-        if (this.writingCanvas) {
-          this.writingCanvas.setChar(ch);
-          const infoEl = document.getElementById("canvasCharInfo");
-          if (infoEl) infoEl.textContent = `Chữ: ${ch}`;
-          this.updateWritingCharDetails(ch);
+        const cardId = span.closest(".vocab-card")?.getAttribute("data-id");
+        if (cardId) {
+          this.progressStore.markVocabLearned(cardId);
         }
+        this.switchTab("tabWriting");
+        this.loadWritingCharacter(ch);
       });
     });
 
@@ -769,6 +1169,11 @@ class AppController {
     grid.querySelectorAll(".pinyin-line span:first-child, .meaning-text").forEach(el => {
       el.addEventListener("click", () => {
         el.classList.toggle("revealed");
+        const cardId = el.closest(".vocab-card")?.getAttribute("data-id");
+        if (cardId) {
+          this.progressStore.markVocabLearned(cardId);
+          this.persistVocabState({ lastVocabId: cardId });
+        }
       });
     });
 
@@ -776,18 +1181,25 @@ class AppController {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-id");
         const added = this.userManager.toggleNotebook(id);
+        this.progressStore.markVocabLearned(id);
+        this.persistVocabState({ lastVocabId: id });
         this.showToast(added ? "Đã lưu từ vào Sổ tay cá nhân (+5 XP)" : "Đã bỏ lưu khỏi Sổ tay");
         this.updateUserUI();
-        this.initVocabTab();
+        this.renderVocabFiltered();
       });
     });
 
     grid.querySelectorAll(".btn-speak").forEach(btn => {
       btn.addEventListener("click", () => {
         const text = btn.getAttribute("data-text");
+        const cardId = btn.closest(".vocab-card")?.getAttribute("data-id");
+        if (cardId) {
+          this.progressStore.markVocabLearned(cardId);
+          this.persistVocabState({ lastVocabId: cardId });
+        }
         this.speech.speak(
           text,
-          () => { btn.textContent = "🔊 Đang phát..."; },
+          () => { btn.textContent = "Đang phát..."; },
           () => { btn.textContent = "Nghe"; }
         );
       });
@@ -796,6 +1208,10 @@ class AppController {
     grid.querySelectorAll(".btn-goto-write").forEach(btn => {
       btn.addEventListener("click", () => {
         const char = btn.getAttribute("data-char");
+        const cardId = btn.closest(".vocab-card")?.getAttribute("data-id");
+        if (cardId) {
+          this.progressStore.markVocabLearned(cardId);
+        }
         this.switchTab("tabWriting");
         this.loadWritingCharacter(char);
       });
@@ -804,9 +1220,11 @@ class AppController {
     grid.querySelectorAll(".btn-goto-speech").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-id");
+        this.progressStore.markVocabLearned(id);
         const idx = VOCABULARY_DATA.findIndex(v => v.id === id);
         if (idx !== -1) {
           this.speechTargetIndex = idx;
+          this.progressStore.saveSpeechState({ targetIndex: idx, targetWordId: id });
           this.switchTab("tabSpeech");
           this.renderSpeechTarget();
         }
@@ -820,6 +1238,22 @@ class AppController {
     if (wrap) {
       wrap.addEventListener("click", () => {
         wrap.classList.toggle("flipped");
+        const flipped = wrap.classList.contains("flipped");
+        const item = this.getCurrentSRSCardItem();
+        if (!this.isRestoring) {
+          this.progressStore.saveSRSState({
+            currentCardId: item?.id || null,
+            isFlipped: flipped
+          });
+          this.updateResumePointSafe({
+            tabId: "tabSRS",
+            module: "srs",
+            label: item ? `Flashcard SRS: ${item.hanzi}` : "Flashcards SRS SM-2",
+            detail: flipped ? "Đang xem giải nghĩa" : "Đang ôn mặt chữ",
+            targetId: item?.id || null,
+            subState: { recallMode: this.srsRecallMode }
+          });
+        }
       });
     }
 
@@ -828,7 +1262,21 @@ class AppController {
         document.querySelectorAll("#srsRecallModeBar .subbar-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         this.srsRecallMode = btn.getAttribute("data-srs-mode") || "recognition";
-        this.updateSRSView();
+        if (!this.isRestoring) {
+          this.progressStore.saveSRSState({ recallMode: this.srsRecallMode });
+        }
+        this.updateSRSView({ preserveFlip: false, restoreCard: true });
+        if (!this.isRestoring) {
+          const item = this.getCurrentSRSCardItem();
+          this.updateResumePointSafe({
+            tabId: "tabSRS",
+            module: "srs",
+            label: item ? `Flashcard SRS: ${item.hanzi}` : "Flashcards SRS SM-2",
+            detail: this.srsRecallMode === "orthography" ? "Chế độ nhớ mặt chữ" : "Chế độ đọc hiểu",
+            targetId: item?.id || null,
+            subState: { recallMode: this.srsRecallMode }
+          });
+        }
       });
     });
 
@@ -875,29 +1323,59 @@ class AppController {
     });
   }
 
+  restoreSRSState() {
+    const s = this.progressStore.getState().srs;
+    this.srsRecallMode = s.recallMode || "recognition";
+    document.querySelectorAll("#srsRecallModeBar .subbar-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-srs-mode") === this.srsRecallMode);
+    });
+    this.updateSRSView({ preserveFlip: true, restoreCard: true });
+  }
+
   getCurrentSRSCardItem() {
     if (this.currentDueCards.length === 0) return null;
     const item = this.currentDueCards[this.currentCardIndex % this.currentDueCards.length];
     return item || VOCABULARY_DATA[0];
   }
 
-  updateSRSView() {
-    const stats = this.srs.getStats();
-    document.getElementById("srsStatTotal").textContent = stats.total;
-    document.getElementById("srsStatDue").textContent = stats.due;
-    document.getElementById("srsStatLearning").textContent = stats.learning;
-    document.getElementById("srsStatMastered").textContent = stats.mastered;
+  updateSRSView({ preserveFlip = false, restoreCard = false } = {}) {
+    const now = Date.now();
+    const stats = this.srs.getStats(now);
+    const totalEl = document.getElementById("srsStatTotal");
+    const dueEl = document.getElementById("srsStatDue");
+    const learningEl = document.getElementById("srsStatLearning");
+    const masteredEl = document.getElementById("srsStatMastered");
+    if (totalEl) totalEl.textContent = stats.total;
+    if (dueEl) dueEl.textContent = stats.due;
+    if (learningEl) learningEl.textContent = stats.learning;
+    if (masteredEl) masteredEl.textContent = stats.mastered;
 
-    this.currentDueCards = this.srs.getDueCards();
+    this.currentDueCards = this.srs.getDueCards(now);
     if (this.currentDueCards.length === 0) {
       this.currentDueCards = VOCABULARY_DATA;
+    }
+
+    const savedSrs = this.progressStore.getState().srs;
+    if (restoreCard && savedSrs?.currentCardId) {
+      const foundIdx = this.currentDueCards.findIndex(c => c.id === savedSrs.currentCardId);
+      this.currentCardIndex = foundIdx !== -1 ? foundIdx : 0;
+    } else if (this.currentCardIndex >= this.currentDueCards.length) {
+      this.currentCardIndex = 0;
     }
 
     const item = this.getCurrentSRSCardItem();
     if (!item) return;
 
     const wrap = document.getElementById("flashcardWrap");
-    if (wrap) wrap.classList.remove("flipped");
+    const shouldFlip = Boolean(preserveFlip && savedSrs?.isFlipped);
+    if (wrap) wrap.classList.toggle("flipped", shouldFlip);
+
+    if (!this.isRestoring) {
+      this.progressStore.saveSRSState({
+        currentCardId: item.id,
+        isFlipped: shouldFlip
+      });
+    }
 
     const frontHanziEl = document.getElementById("fcFrontHanzi");
     const frontHvEl = document.getElementById("fcFrontHanViet");
@@ -937,13 +1415,14 @@ class AppController {
     const currentItem = this.getCurrentSRSCardItem();
     if (!currentItem) return;
 
+    const prevReviewed = this.progressStore.getState().srs?.sessionReviewedIds || [];
     this.srs.reviewCard(currentItem.id, quality);
     this.userManager.addXP(10, `Ôn tập thẻ SRS: ${currentItem.hanzi} (${currentItem.hanViet})`);
 
     // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
     const res = this.userManager.recordDailyProgress("flashcard", 1);
     if (res?.rewardGranted) {
-      this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+      this.showToast("Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
     }
 
     this.updateUserUI();
@@ -952,8 +1431,35 @@ class AppController {
     const qualityNames = ["Quên (1 ngày)", "Khó", "Tốt", "Dễ"];
     this.showToast(`Đã ghi nhận [${qualityNames[quality]}]: +10 XP`);
 
-    this.currentCardIndex += 1;
-    this.updateSRSView();
+    const now = Date.now();
+    const remainingDue = this.srs.getDueCards(now);
+    if (remainingDue.length > 0) {
+      if (remainingDue.some(c => c.id === currentItem.id)) {
+        this.currentCardIndex = (this.currentCardIndex + 1) % remainingDue.length;
+      } else {
+        this.currentCardIndex = Math.min(this.currentCardIndex, remainingDue.length - 1);
+      }
+    } else {
+      this.currentCardIndex = (this.currentCardIndex + 1) % VOCABULARY_DATA.length;
+    }
+
+    const nextList = remainingDue.length > 0 ? remainingDue : VOCABULARY_DATA;
+    const nextItem = nextList[this.currentCardIndex % nextList.length];
+    const updatedSrs = this.progressStore.saveSRSState({
+      currentCardId: nextItem?.id || null,
+      isFlipped: false,
+      sessionReviewedIds: [...prevReviewed, currentItem.id]
+    });
+
+    this.updateSRSView({ preserveFlip: false, restoreCard: false });
+    this.updateResumePointSafe({
+      tabId: "tabSRS",
+      module: "srs",
+      label: nextItem ? `Flashcard SRS: ${nextItem.hanzi}` : "Flashcards SRS SM-2",
+      detail: `Đã ôn ${updatedSrs.sessionReviewedIds.length} thẻ`,
+      targetId: nextItem?.id || null,
+      subState: { recallMode: this.srsRecallMode }
+    });
   }
 
   // ========================== TAB 4: LUYỆN VIẾT BÚT THUẬN ==========================
@@ -973,83 +1479,74 @@ class AppController {
     const searchInput = document.getElementById("inputSearchWritingChar");
     const levelSelect = document.getElementById("selectWritingLevel");
 
-    const renderWritingChars = (level = "all", query = "") => {
-      if (!selectorList) return;
-
-      let filteredVocab = VOCABULARY_DATA;
-      if (level && level !== "all") {
-        filteredVocab = VOCABULARY_DATA.filter(v => v.level === level);
-      }
-
-      let chars = Array.from(new Set(filteredVocab.flatMap(v => v.hanzi.split(""))));
-
-      if (query && query.trim()) {
-        const q = query.trim().toLowerCase();
-        chars = chars.filter(ch => {
-          if (ch.includes(q)) return true;
-          const info = HANZI_CHAR_DETAILS[ch];
-          if (info) {
-            if (info.pinyin.toLowerCase().includes(q)) return true;
-            if (info.hanViet.toLowerCase().includes(q)) return true;
-            if (info.meaning.toLowerCase().includes(q)) return true;
-          }
-          return false;
-        });
-      }
-
-      if (chars.length === 0) {
-        selectorList.innerHTML = `<div style="font-size: 0.82rem; color: var(--ink-muted); padding: 14px; text-align: center; width: 100%;">Không tìm thấy chữ Hán nào phù hợp</div>`;
-        return;
-      }
-
-      selectorList.innerHTML = chars.map((ch, idx) => {
-        let sub = "";
-        const info = HANZI_CHAR_DETAILS[ch];
-        if (info && info.hanViet) {
-          sub = info.hanViet.split("/")[0].trim();
-        } else {
-          const matchWord = VOCABULARY_DATA.find(v => v.hanzi.includes(ch));
-          if (matchWord) {
-            const pos = matchWord.hanzi.indexOf(ch);
-            const hvSyllables = matchWord.hanViet.split(/\s+/);
-            sub = (pos >= 0 && pos < hvSyllables.length) ? hvSyllables[pos] : matchWord.meaning.slice(0, 4);
-          }
-        }
-
-        const isCurrent = (this.writingCanvas?.charToPractice === ch) || (idx === 0 && !this.writingCanvas?.charToPractice);
-        return `
-          <button type="button" class="char-btn ${isCurrent ? 'active' : ''}" data-char="${ch}" title="${sub ? `${ch} (${sub})` : ch}">
-            <span class="char-btn-hanzi">${ch}</span>
-            <span class="char-btn-sub">${sub || 'Chữ Hán'}</span>
-          </button>
-        `;
-      }).join("");
-
-      selectorList.querySelectorAll(".char-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const ch = btn.getAttribute("data-char");
-          this.loadWritingCharacter(ch);
-        });
-      });
-    };
-
     if (selectorList) {
-      renderWritingChars("all", "");
+      this.renderWritingCharsList("all", "");
 
       if (searchInput) {
         searchInput.addEventListener("input", () => {
-          renderWritingChars(levelSelect?.value || "all", searchInput.value);
+          this.renderWritingCharsList(levelSelect?.value || "all", searchInput.value);
         });
       }
 
       if (levelSelect) {
         levelSelect.addEventListener("change", () => {
-          renderWritingChars(levelSelect.value, searchInput?.value || "");
+          const lvl = levelSelect.value || "all";
+          this.renderWritingCharsList(lvl, searchInput?.value || "");
+          if (!this.isRestoring) {
+            this.progressStore.saveWritingState({ levelFilter: lvl });
+          }
         });
       }
 
       this.updateWritingCharDetails("研");
       this.updateWritingStrokeCounter(0);
+    }
+
+    // Chống tỳ tay (Palm Rejection) trên lớp phủ #hanziWriterTarget khi bật Chỉ Nhận Bút
+    const writerTarget = document.getElementById("hanziWriterTarget");
+    if (writerTarget) {
+      const guardWriterTouch = (e) => {
+        if (!this.writingCanvas) return;
+        const firstTouch = e.touches?.[0] || e.changedTouches?.[0];
+        const pType = e.pointerType || (firstTouch ? (firstTouch.touchType === "stylus" ? "pen" : "touch") : "mouse");
+        if (pType === "pen") {
+          this.writingCanvas.lastPointerType = "pen";
+          this.writingCanvas.lastPenTime = Date.now();
+          return;
+        }
+        if (this.writingCanvas.shouldRejectTouch(pType)) {
+          if (e.cancelable !== false && typeof e.preventDefault === "function") {
+            e.preventDefault();
+          }
+          if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+          if (typeof e.stopPropagation === "function") e.stopPropagation();
+        }
+      };
+      writerTarget.addEventListener("pointerdown", guardWriterTouch, { capture: true });
+      writerTarget.addEventListener("pointermove", guardWriterTouch, { capture: true });
+      writerTarget.addEventListener("touchstart", guardWriterTouch, { capture: true, passive: false });
+      writerTarget.addEventListener("touchmove", guardWriterTouch, { capture: true, passive: false });
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", () => {
+        clearTimeout(this._writingResizeTimer);
+        this._writingResizeTimer = setTimeout(() => {
+          if (document.getElementById("tabWriting")?.classList.contains("active")) {
+            this.writingCanvas?.handleResize();
+            this.syncHanziWriterSize();
+          }
+        }, 180);
+      });
+      window.addEventListener("orientationchange", () => {
+        clearTimeout(this._writingResizeTimer);
+        this._writingResizeTimer = setTimeout(() => {
+          if (document.getElementById("tabWriting")?.classList.contains("active")) {
+            this.writingCanvas?.handleResize();
+            this.syncHanziWriterSize();
+          }
+        }, 280);
+      });
     }
 
     // Chế độ Tự Viết Apple Pencil vs Kiểm Tra Bút Thuận
@@ -1070,6 +1567,9 @@ class AppController {
           this.writingCanvas.setPenType(penType);
           this.writingCanvas.render();
         }
+        if (!this.isRestoring) {
+          this.progressStore.saveWritingState({ penType });
+        }
         const penNames = {
           ballpoint: "Bút bi thanh 0.5mm",
           gel: "Bút gel học sinh 0.7mm",
@@ -1087,6 +1587,9 @@ class AppController {
         btn.classList.add("active");
         const color = btn.getAttribute("data-ink") || "#18181b";
         this.writingCanvas?.setInkColor(color);
+        if (!this.isRestoring) {
+          this.progressStore.saveWritingState({ inkColor: color });
+        }
         if (this.writingMode === "quiz") this.startStrokeQuiz();
       });
     });
@@ -1101,6 +1604,9 @@ class AppController {
         heroEl.classList.remove("kaiti-font", "brush-font", "handwriting-font");
         heroEl.classList.add(cls);
       }
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ fontStyle: style });
+      }
       this.showToast(style === "brush" ? "Đã đổi phông mẫu: Thư Pháp Bút Lông" : "Đã đổi phông mẫu: Khải Thư Viết Tay (Văn Khải)");
     });
 
@@ -1112,6 +1618,9 @@ class AppController {
       if (btn) {
         btn.textContent = `Chỉ Nhận Bút (iPad): ${next ? "BẬT" : "TẮT"}`;
         btn.classList.toggle("pencil-active", next);
+      }
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ pencilOnly: next });
       }
       this.showToast(next
         ? "Đã bật chế độ Chỉ Nhận Apple Pencil (Bỏ qua tỳ tay trên màn hình iPad)"
@@ -1136,6 +1645,9 @@ class AppController {
       this.writingCanvas.toggleGhost();
       const btn = document.getElementById("btnToggleGhost");
       if (btn) btn.textContent = `Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? 'BẬT' : 'TẮT'}`;
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ showGhost: this.writingCanvas.showGhost });
+      }
       if (this.writingMode === "quiz" && this.hanziWriterInstance) {
         this.writingCanvas.showGhost ? this.hanziWriterInstance.showOutline() : this.hanziWriterInstance.hideOutline();
       }
@@ -1154,11 +1666,24 @@ class AppController {
         hui: "Lưới: Hồi cung (回)"
       };
       if (btn) btn.textContent = labels[nextGrid] || "Lưới: Mễ tự (米)";
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ gridType: nextGrid });
+      }
     });
 
     document.getElementById("btnUndoStroke")?.addEventListener("click", () => this.writingCanvas.undo());
     document.getElementById("btnClearCanvas")?.addEventListener("click", () => {
       if (this.writingMode === "quiz") {
+        if (typeof window === "undefined" || typeof window.HanziWriter === "undefined") {
+          this.setWritingMode("freehand");
+          const quizStatus = document.getElementById("writingQuizStatus");
+          if (quizStatus) {
+            quizStatus.style.display = "block";
+            quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+          }
+          this.writingCanvas.clear();
+          return;
+        }
         this.startStrokeQuiz();
       } else {
         this.writingCanvas.clear();
@@ -1170,8 +1695,161 @@ class AppController {
     });
   }
 
+  renderWritingCharsList(level = "all", query = "") {
+    const selectorList = document.getElementById("charSelectorList");
+    if (!selectorList) return;
+
+    let filteredVocab = VOCABULARY_DATA;
+    if (level && level !== "all") {
+      filteredVocab = VOCABULARY_DATA.filter(v => v.level === level);
+    }
+
+    let chars = Array.from(new Set(filteredVocab.flatMap(v => v.hanzi.split(""))));
+
+    if (query && query.trim()) {
+      const q = query.trim().toLowerCase();
+      chars = chars.filter(ch => {
+        if (ch.includes(q)) return true;
+        const info = HANZI_CHAR_DETAILS[ch];
+        if (info) {
+          if (info.pinyin.toLowerCase().includes(q)) return true;
+          if (info.hanViet.toLowerCase().includes(q)) return true;
+          if (info.meaning.toLowerCase().includes(q)) return true;
+        }
+        return false;
+      });
+    }
+
+    if (chars.length === 0) {
+      selectorList.innerHTML = `<div style="font-size: 0.82rem; color: var(--ink-muted); padding: 14px; text-align: center; width: 100%;">Không tìm thấy chữ Hán nào phù hợp</div>`;
+      return;
+    }
+
+    selectorList.innerHTML = chars.map((ch, idx) => {
+      let sub = "";
+      const info = HANZI_CHAR_DETAILS[ch];
+      if (info && info.hanViet) {
+        sub = info.hanViet.split("/")[0].trim();
+      } else {
+        const matchWord = VOCABULARY_DATA.find(v => v.hanzi.includes(ch));
+        if (matchWord) {
+          const pos = matchWord.hanzi.indexOf(ch);
+          const hvSyllables = matchWord.hanViet.split(/\s+/);
+          sub = (pos >= 0 && pos < hvSyllables.length) ? hvSyllables[pos] : matchWord.meaning.slice(0, 4);
+        }
+      }
+
+      const isCurrent = (this.writingCanvas?.charToPractice === ch) || (idx === 0 && !this.writingCanvas?.charToPractice);
+      return `
+        <button type="button" class="char-btn ${isCurrent ? 'active' : ''}" data-char="${ch}" title="${sub ? `${ch} (${sub})` : ch}">
+          <span class="char-btn-hanzi">${ch}</span>
+          <span class="char-btn-sub">${sub || 'Chữ Hán'}</span>
+        </button>
+      `;
+    }).join("");
+
+    selectorList.querySelectorAll(".char-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ch = btn.getAttribute("data-char");
+        this.loadWritingCharacter(ch);
+      });
+    });
+  }
+
+  restoreWritingState() {
+    if (!this.writingCanvas) return;
+    const w = this.progressStore.getState().writing;
+    const levelSelect = document.getElementById("selectWritingLevel");
+    const searchInput = document.getElementById("inputSearchWritingChar");
+
+    if (levelSelect) {
+      const hasLvl = Array.from(levelSelect.options).some(o => o.value === w.levelFilter);
+      levelSelect.value = hasLvl ? w.levelFilter : "all";
+    }
+    this.renderWritingCharsList(levelSelect?.value || "all", searchInput?.value || "");
+
+    const penType = w.penType || "ballpoint";
+    this.writingCanvas.setPenType(penType);
+    document.querySelectorAll(".btn-pen-type").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-pen") === penType);
+    });
+
+    const inkColor = w.inkColor || "#18181b";
+    this.writingCanvas.setInkColor(inkColor);
+    document.querySelectorAll(".ink-swatch").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-ink") === inkColor);
+    });
+
+    const fontStyle = w.fontStyle === "brush" ? "brush" : "kaiti";
+    this.writingCanvas.setFontStyle(fontStyle);
+    const fontSel = document.getElementById("selectWritingFont");
+    if (fontSel) fontSel.value = fontStyle;
+    const heroEl = document.getElementById("detailCharHanzi");
+    if (heroEl) {
+      heroEl.classList.remove("kaiti-font", "brush-font", "handwriting-font");
+      heroEl.classList.add(fontStyle === "brush" ? "brush-font" : "handwriting-font");
+    }
+
+    const gridType = ["mi", "tian", "hui"].includes(w.gridType) ? w.gridType : "mi";
+    this.writingCanvas.toggleGrid(gridType);
+    const gridBtn = document.getElementById("btnToggleGrid");
+    const gridLabels = {
+      mi: "Lưới: Mễ tự (米)",
+      tian: "Lưới: Điền tự (田)",
+      hui: "Lưới: Hồi cung (回)"
+    };
+    if (gridBtn) gridBtn.textContent = gridLabels[gridType] || "Lưới: Mễ tự (米)";
+
+    const pencilOnly = Boolean(w.pencilOnly);
+    this.writingCanvas.setPencilOnlyMode(pencilOnly);
+    const pencilBtn = document.getElementById("btnTogglePencilOnly");
+    if (pencilBtn) {
+      pencilBtn.textContent = `Chỉ Nhận Bút (iPad): ${pencilOnly ? "BẬT" : "TẮT"}`;
+      pencilBtn.classList.toggle("pencil-active", pencilOnly);
+    }
+
+    const showGhost = w.showGhost !== false;
+    this.writingCanvas.toggleGhost(showGhost);
+    const ghostBtn = document.getElementById("btnToggleGhost");
+    if (ghostBtn) ghostBtn.textContent = `Mẫu Nét Mờ: ${showGhost ? "BẬT" : "TẮT"}`;
+
+    const hasHanziWriter = typeof window !== "undefined" && typeof window.HanziWriter !== "undefined";
+    this.writingMode = (w.mode === "quiz" && hasHanziWriter) ? "quiz" : "freehand";
+    document.querySelectorAll("#writingModeBar .subbar-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-write-mode") === this.writingMode);
+    });
+    const quizStatusEl = document.getElementById("writingQuizStatus");
+    if (w.mode === "quiz" && !hasHanziWriter) {
+      if (quizStatusEl) {
+        quizStatusEl.style.display = "block";
+        quizStatusEl.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+      }
+    } else if (this.writingMode === "freehand" && quizStatusEl) {
+      quizStatusEl.style.display = "none";
+    }
+
+    this.loadWritingCharacter(w.char || "研");
+    this.writingPracticeHistory = this.progressStore.getWritingHistory();
+    this.renderWritingPracticeHistory();
+  }
+
+  syncHanziWriterSize() {
+    if (this.writingMode !== "quiz" || !this.writingCanvas) return;
+    if (!document.getElementById("tabWriting")?.classList.contains("active")) return;
+    const size = Math.min(this.writingCanvas.displayWidth || 320, this.writingCanvas.displayHeight || 320);
+    if (size < 60) return;
+    if (this.hanziWriterInstance && typeof this.hanziWriterInstance.updateDimensions === "function") {
+      try {
+        this.hanziWriterInstance.updateDimensions({ width: size, height: size, padding: 20 });
+        return;
+      } catch (_) {}
+    }
+    this.startStrokeQuiz();
+  }
+
   loadWritingCharacter(ch) {
     if (!ch || !this.writingCanvas) return;
+    this.lastWritingQuizMistakes = 0;
     document.querySelectorAll("#charSelectorList .char-btn").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-char") === ch);
     });
@@ -1181,8 +1859,24 @@ class AppController {
     this.updateWritingCharDetails(ch);
     this.updateWritingStrokeCounter(0);
 
+    if (!this.isRestoring) {
+      this.progressStore.saveWritingState({ char: ch });
+      this.updateResumePointSafe({
+        tabId: "tabWriting",
+        module: "writing",
+        label: `Luyện viết chữ ${ch}`,
+        detail: this.writingMode === "quiz" ? "Kiểm tra bút thuận" : "Tự viết Apple Pencil",
+        targetId: ch,
+        subState: { mode: this.writingMode }
+      });
+    }
+
     if (this.writingMode === "quiz") {
-      this.startStrokeQuiz();
+      if (document.getElementById("tabWriting")?.classList.contains("active")) {
+        this.startStrokeQuiz();
+      } else {
+        this.hanziWriterInstance = null;
+      }
     } else {
       const targetEl = document.getElementById("hanziWriterTarget");
       if (targetEl) {
@@ -1201,7 +1895,7 @@ class AppController {
     el.textContent = `Nét: ${drawnCount} / ${stdStrokes}`;
   }
 
-  setWritingMode(mode) {
+  setWritingMode(mode, { preserveStatus = false } = {}) {
     this.writingMode = mode === "quiz" ? "quiz" : "freehand";
     document.querySelectorAll("#writingModeBar .subbar-btn").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-write-mode") === this.writingMode);
@@ -1220,9 +1914,26 @@ class AppController {
           quizStatus.style.display = "block";
           quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
         }
+        if (!this.isRestoring) {
+          this.progressStore.saveWritingState({ mode: "freehand" });
+        }
         return;
       }
-      this.startStrokeQuiz();
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ mode: "quiz" });
+        const ch = this.writingCanvas?.charToPractice || "研";
+        this.updateResumePointSafe({
+          tabId: "tabWriting",
+          module: "writing",
+          label: `Luyện viết chữ ${ch}`,
+          detail: "Kiểm tra bút thuận",
+          targetId: ch,
+          subState: { mode: "quiz" }
+        });
+      }
+      if (document.getElementById("tabWriting")?.classList.contains("active")) {
+        this.startStrokeQuiz();
+      }
     } else {
       if (this.hanziWriterInstance) {
         try { this.hanziWriterInstance.cancelQuiz(); } catch (_) {}
@@ -1232,19 +1943,39 @@ class AppController {
         targetEl.style.display = "none";
         targetEl.innerHTML = "";
       }
-      if (quizStatus) quizStatus.style.display = "none";
-      this.writingCanvas.showGhost = true;
+      if (quizStatus && !preserveStatus) quizStatus.style.display = "none";
       const ghostBtn = document.getElementById("btnToggleGhost");
-      if (ghostBtn) ghostBtn.textContent = "Mẫu Nét Mờ: BẬT";
+      if (ghostBtn) ghostBtn.textContent = `Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? "BẬT" : "TẮT"}`;
       this.writingCanvas.render();
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ mode: "freehand" });
+        const ch = this.writingCanvas?.charToPractice || "研";
+        this.updateResumePointSafe({
+          tabId: "tabWriting",
+          module: "writing",
+          label: `Luyện viết chữ ${ch}`,
+          detail: "Tự viết Apple Pencil",
+          targetId: ch,
+          subState: { mode: "freehand" }
+        });
+      }
     }
   }
 
   startStrokeQuiz() {
     const targetEl = document.getElementById("hanziWriterTarget");
     const quizStatus = document.getElementById("writingQuizStatus");
-    if (!targetEl || typeof window === "undefined" || typeof window.HanziWriter === "undefined") return;
+    if (typeof window === "undefined" || typeof window.HanziWriter === "undefined") {
+      this.setWritingMode("freehand");
+      if (quizStatus) {
+        quizStatus.style.display = "block";
+        quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+      }
+      return;
+    }
+    if (!targetEl) return;
 
+    this.lastWritingQuizMistakes = 0;
     const ch = this.writingCanvas.charToPractice || "研";
     const size = Math.min(this.writingCanvas.displayWidth || 320, this.writingCanvas.displayHeight || 320);
 
@@ -1273,10 +2004,18 @@ class AppController {
         radicalColor: "#b91c1c",
         outlineColor: "#cbd5e1",
         highlightColor: "#b91c1c",
-        drawingWidth: 16
+        drawingWidth: 16,
+        onLoadCharDataError: () => {
+          this.hanziWriterInstance = null;
+          this.setWritingMode("freehand", { preserveStatus: true });
+          if (quizStatus) {
+            quizStatus.style.display = "block";
+            quizStatus.textContent = `Không tải được dữ liệu bút thuận cho chữ "${ch}" khi ngoại tuyến. Đã chuyển về chế độ Tự Viết Apple Pencil.`;
+          }
+        }
       });
 
-      this.hanziWriterInstance.quiz({
+      const quizPromise = this.hanziWriterInstance.quiz({
         showHintAfterMisses: 2,
         onCorrectStroke: (data) => {
           this.updateWritingStrokeCounter(data.strokeNum + 1);
@@ -1285,17 +2024,22 @@ class AppController {
           }
         },
         onMistake: (data) => {
+          this.lastWritingQuizMistakes = data.totalMistakes || 0;
           if (quizStatus) {
             quizStatus.textContent = `Chưa đúng hướng nét ${data.strokeNum + 1} (Lỗi: ${data.totalMistakes}). Hãy đi theo nét từ trái sang phải / trên xuống dưới.`;
           }
         },
         onComplete: (summary) => {
+          this.lastWritingQuizMistakes = summary.totalMistakes || 0;
           if (quizStatus) {
             quizStatus.textContent = `Hoàn thành chữ "${ch}" chuẩn bút thuận với ${summary.totalMistakes} lỗi!`;
           }
           this.completeCurrentWritingChar();
         }
       });
+      if (quizPromise && typeof quizPromise.catch === "function") {
+        quizPromise.catch(() => {});
+      }
     } catch (_) {
       this.setWritingMode("freehand");
     }
@@ -1329,10 +2073,18 @@ class AppController {
           delayBetweenStrokes: 260,
           strokeColor: "#b91c1c",
           radicalColor: "#0d9488",
-          outlineColor: "#cbd5e1"
+          outlineColor: "#cbd5e1",
+          onLoadCharDataError: () => {
+            targetEl.style.display = "none";
+            targetEl.innerHTML = "";
+            this.writingCanvas.showGhost = prevGhost;
+            this.writingCanvas.playStrokeAnimation(() => {
+              if (btn) btn.textContent = "Nét Mẫu Bút Thuận";
+            });
+          }
         });
 
-        animWriter.animateCharacter({
+        const animPromise = animWriter.animateCharacter({
           onComplete: () => {
             if (btn) btn.textContent = "Nét Mẫu Bút Thuận";
             this.writingCanvas.showGhost = prevGhost;
@@ -1345,6 +2097,9 @@ class AppController {
             }
           }
         });
+        if (animPromise && typeof animPromise.catch === "function") {
+          animPromise.catch(() => {});
+        }
         return;
       } catch (_) {
         this.writingCanvas.showGhost = prevGhost;
@@ -1359,18 +2114,16 @@ class AppController {
 
   completeCurrentWritingChar() {
     const ch = this.writingCanvas?.charToPractice || "研";
-    const thumb = this.writingCanvas?.exportThumbnailDataUrl();
-    if (thumb && this.writingCanvas.strokes.length > 0) {
-      this.writingPracticeHistory.unshift({
-        char: ch,
-        dataUrl: thumb,
-        strokes: this.writingCanvas.strokes.length
-      });
-      if (this.writingPracticeHistory.length > 12) {
-        this.writingPracticeHistory.pop();
-      }
-      this.renderWritingPracticeHistory();
-    }
+    const strokeCount = this.writingCanvas?.strokes?.length || 0;
+    const thumb = strokeCount > 0 ? this.writingCanvas?.exportThumbnailDataUrl() : null;
+
+    const rec = this.progressStore.recordWritingPractice(ch, {
+      quizMistakes: this.lastWritingQuizMistakes || 0,
+      thumbDataUrl: thumb,
+      strokes: strokeCount
+    });
+    this.writingPracticeHistory = rec?.history || this.progressStore.getWritingHistory();
+    this.renderWritingPracticeHistory();
 
     this.userManager.addXP(20, `Luyện viết chữ Hán: ${ch}`);
     const res = this.userManager.recordDailyProgress("writing", 1);
@@ -1380,6 +2133,14 @@ class AppController {
 
     this.updateUserUI();
     this.renderDailyGoal();
+    this.updateResumePointSafe({
+      tabId: "tabWriting",
+      module: "writing",
+      label: `Luyện viết chữ ${ch}`,
+      detail: `Đã luyện ${rec?.charStats?.count || 1} lần`,
+      targetId: ch,
+      subState: { mode: this.writingMode }
+    });
     this.showToast(`Hoàn thành luyện viết chữ "${ch}" (+20 XP)`);
   }
 
@@ -1400,7 +2161,7 @@ class AppController {
     strip.innerHTML = this.writingPracticeHistory.map(item => `
       <button type="button" class="writing-history-item" data-char="${item.char}" title="Bấm để luyện viết lại chữ ${item.char}">
         <img src="${item.dataUrl}" alt="${item.char}">
-        <span>${item.char} (${item.strokes} nét)</span>
+        <span>${item.char}${item.strokes != null ? ` (${item.strokes} nét)` : ""}</span>
       </button>
     `).join("");
 
@@ -1416,9 +2177,16 @@ class AppController {
     const btn = document.getElementById("btnToggleExpandCanvas");
     if (!panel) return;
     const isExpanded = panel.classList.toggle("expanded");
-    if (btn) btn.textContent = isExpanded ? "🗗 Thu Nhỏ" : "⛶ Phóng To";
+    if (btn) {
+      btn.innerHTML = isExpanded
+        ? 'Thu Nhỏ <span class="kbd-hint">F</span>'
+        : 'Phóng To <span class="kbd-hint">F</span>';
+    }
     if (this.writingCanvas) {
-      setTimeout(() => this.writingCanvas.handleResize(), 80);
+      setTimeout(() => {
+        this.writingCanvas.handleResize();
+        this.syncHanziWriterSize();
+      }, 80);
     }
     this.showToast(isExpanded ? "Đã phóng to bảng viết (Tối ưu cho iPad & Laptop)" : "Đã đưa bảng viết về kích thước mặc định");
   }
@@ -1479,13 +2247,20 @@ class AppController {
 
     document.querySelectorAll("#speechModeBar .subbar-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#speechModeBar .subbar-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
         const mode = btn.getAttribute("data-speech-mode") || "production";
-        const prodEl = document.getElementById("speechProductionPanel");
-        const toneEl = document.getElementById("speechToneDrillPanel");
-        if (prodEl) prodEl.style.display = mode === "production" ? "block" : "none";
-        if (toneEl) toneEl.style.display = mode === "tone-drill" ? "block" : "none";
+        this.applySpeechMode(mode);
+        if (!this.isRestoring) {
+          this.progressStore.saveSpeechState({ mode });
+          const word = VOCABULARY_DATA[this.speechTargetIndex];
+          this.updateResumePointSafe({
+            tabId: "tabSpeech",
+            module: "speech",
+            label: mode === "tone-drill" ? "Luyện nghe 4 thanh điệu" : `Luyện phát âm: ${word?.hanzi || "Từ vựng"}`,
+            detail: `Tốc độ ${this.speech.speechRate || 1.0}x`,
+            targetId: word?.id || null,
+            subState: { mode, targetIndex: this.speechTargetIndex }
+          });
+        }
       });
     });
 
@@ -1495,6 +2270,9 @@ class AppController {
         btn.classList.add("active");
         const rate = parseFloat(btn.getAttribute("data-rate")) || 1.0;
         this.speech.setSpeechRate(rate);
+        if (!this.isRestoring) {
+          this.progressStore.saveSpeechState({ speechRate: rate });
+        }
         this.showToast(`Đã đổi tốc độ phát âm: ${rate === 0.75 ? "Chậm rãi 0.75x" : "Tự nhiên 1.0x"}`);
       });
     });
@@ -1507,6 +2285,21 @@ class AppController {
     document.getElementById("btnNextSpeechTarget")?.addEventListener("click", () => {
       this.speechTargetIndex = (this.speechTargetIndex + 1) % VOCABULARY_DATA.length;
       this.renderSpeechTarget();
+      const item = VOCABULARY_DATA[this.speechTargetIndex];
+      if (!this.isRestoring && item) {
+        this.progressStore.saveSpeechState({
+          targetIndex: this.speechTargetIndex,
+          targetWordId: item.id
+        });
+        this.updateResumePointSafe({
+          tabId: "tabSpeech",
+          module: "speech",
+          label: `Luyện phát âm: ${item.hanzi}`,
+          detail: `Tốc độ ${this.speech.speechRate || 1.0}x`,
+          targetId: item.id,
+          subState: { mode: "production", targetIndex: this.speechTargetIndex }
+        });
+      }
     });
 
     const btnRecord = document.getElementById("btnRecordVoice");
@@ -1527,7 +2320,8 @@ class AppController {
 
             if (result.isMatched) {
               this.userManager.addXP(30, `Luyện phát âm chuẩn: ${item.hanzi} (${result.similarity}%)`);
-              
+              this.progressStore.markSpeechPracticed(item.id, result.similarity);
+
               const res = this.userManager.recordDailyProgress("speech", 1);
               if (res?.rewardGranted) {
                 this.showToast("Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
@@ -1535,6 +2329,14 @@ class AppController {
 
               this.updateUserUI();
               this.renderDailyGoal();
+              this.updateResumePointSafe({
+                tabId: "tabSpeech",
+                module: "speech",
+                label: `Luyện phát âm: ${item.hanzi}`,
+                detail: `Độ khớp ${result.similarity}%`,
+                targetId: item.id,
+                subState: { mode: "production", targetIndex: this.speechTargetIndex }
+              });
               this.showToast("Phát âm rất chuẩn xác! +30 XP");
             }
           },
@@ -1548,8 +2350,53 @@ class AppController {
     }
   }
 
+  applySpeechMode(mode) {
+    const activeMode = mode === "tone-drill" ? "tone-drill" : "production";
+    document.querySelectorAll("#speechModeBar .subbar-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-speech-mode") === activeMode);
+    });
+    const prodEl = document.getElementById("speechProductionPanel");
+    const toneEl = document.getElementById("speechToneDrillPanel");
+    if (prodEl) prodEl.style.display = activeMode === "production" ? "block" : "none";
+    if (toneEl) toneEl.style.display = activeMode === "tone-drill" ? "block" : "none";
+  }
+
+  restoreSpeechState() {
+    const sp = this.progressStore.getState().speech;
+    let idx = typeof sp.targetIndex === "number" ? sp.targetIndex : 0;
+    if (sp.targetWordId) {
+      const found = VOCABULARY_DATA.findIndex(v => v.id === sp.targetWordId);
+      if (found !== -1) idx = found;
+    }
+    this.speechTargetIndex = Math.max(0, Math.min(VOCABULARY_DATA.length - 1, idx));
+
+    const rate = typeof sp.speechRate === "number" && sp.speechRate > 0 ? sp.speechRate : 0.92;
+    this.speech.setSpeechRate(rate);
+    document.querySelectorAll(".btn-speed-toggle").forEach(btn => {
+      const btnRate = parseFloat(btn.getAttribute("data-rate"));
+      const shouldActive = Math.abs(btnRate - rate) < 0.01 || (Math.abs(rate - 0.92) < 0.01 && Math.abs(btnRate - 1.0) < 0.01);
+      btn.classList.toggle("active", shouldActive);
+    });
+
+    this.toneDrillState = {
+      setIndex: sp.toneDrillState?.setIndex ?? 0,
+      targetIndex: sp.toneDrillState?.targetIndex ?? 0,
+      correct: sp.toneDrillState?.correct ?? 0,
+      total: sp.toneDrillState?.total ?? 0,
+      answered: Boolean(sp.toneDrillState?.answered)
+    };
+
+    this.applySpeechMode(sp.mode || "production");
+    this.renderSpeechTarget();
+    this.renderToneDrill();
+  }
+
   initToneDrill() {
-    this.pickRandomToneQuestion(false);
+    const savedTone = this.progressStore.getState().speech?.toneDrillState;
+    if (savedTone) {
+      this.toneDrillState = { ...savedTone };
+    }
+    this.renderToneDrill();
 
     document.getElementById("btnPlayToneDrillAudio")?.addEventListener("click", () => {
       const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
@@ -1584,17 +2431,22 @@ class AppController {
     this.toneDrillState.targetIndex = nextTarget;
     this.toneDrillState.answered = false;
     this.renderToneDrill();
+    if (!this.isRestoring) {
+      this.progressStore.saveSpeechState({
+        toneDrillState: { ...this.toneDrillState }
+      });
+    }
     if (autoPlay) {
       this.speech.speak(set.options[nextTarget].hanzi);
     }
   }
 
   renderToneDrill() {
-    const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
+    const set = TONE_DRILL_SETS[this.toneDrillState.setIndex] || TONE_DRILL_SETS[0];
     if (!set) return;
 
     const groupEl = document.getElementById("toneDrillGroupLabel");
-    if (groupEl) groupEl.textContent = `${set.groupLabel} — Nghe và chọn đúng từ bạn nghe được`;
+    if (groupEl) groupEl.textContent = `${set.groupLabel} - Nghe và chọn đúng từ bạn nghe được`;
 
     const scoreEl = document.getElementById("toneDrillScoreBadge");
     if (scoreEl) scoreEl.textContent = `Đúng: ${this.toneDrillState.correct} / ${this.toneDrillState.total}`;
@@ -1616,6 +2468,20 @@ class AppController {
         </div>
       </button>
     `).join("");
+
+    if (this.toneDrillState.answered) {
+      const targetIdx = this.toneDrillState.targetIndex;
+      const target = set.options[targetIdx];
+      grid.querySelectorAll(".tone-option-btn").forEach(btn => {
+        const idx = parseInt(btn.getAttribute("data-tone-idx"), 10);
+        btn.disabled = true;
+        if (idx === targetIdx) btn.classList.add("correct");
+      });
+      if (feedbackEl && target) {
+        feedbackEl.style.display = "block";
+        feedbackEl.textContent = `Đã trả lời: Đáp án là ${target.hanzi} (${target.pinyin} - ${target.toneLabel}: ${target.meaning}). Bấm "Câu Tiếp Theo" để luyện tiếp.`;
+      }
+    }
 
     grid.querySelectorAll(".tone-option-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1664,6 +2530,21 @@ class AppController {
       }
       this.updateUserUI();
       this.renderDailyGoal();
+    }
+
+    if (!this.isRestoring) {
+      this.progressStore.saveSpeechState({
+        mode: "tone-drill",
+        toneDrillState: { ...this.toneDrillState }
+      });
+      this.updateResumePointSafe({
+        tabId: "tabSpeech",
+        module: "speech",
+        label: "Luyện nghe 4 thanh điệu",
+        detail: `Đúng ${this.toneDrillState.correct}/${this.toneDrillState.total} câu`,
+        targetId: set.id,
+        subState: { mode: "tone-drill" }
+      });
     }
   }
 
@@ -1714,12 +2595,16 @@ class AppController {
     });
 
     document.getElementById("btnBackToExams")?.addEventListener("click", () => {
+      this.activeExam?.stop();
+      this.activeExam = null;
       document.getElementById("examResultView").style.display = "none";
       document.getElementById("examActiveView").style.display = "none";
       document.getElementById("examSelectView").style.display = "block";
     });
 
     document.getElementById("btnGoToNextStage")?.addEventListener("click", () => {
+      this.activeExam?.stop();
+      this.activeExam = null;
       document.getElementById("examResultView").style.display = "none";
       document.getElementById("examActiveView").style.display = "none";
       document.getElementById("examSelectView").style.display = "block";
@@ -1743,7 +2628,7 @@ class AppController {
             ${exam.description}
           </p>
           <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 16px;">
-            Số lượng: <strong>${exam.questions.length} câu hỏi</strong> • Điểm đạt: <strong>≥ ${exam.passScorePercent}%</strong>
+            Số lượng: <strong>${exam.questions.length} câu hỏi</strong> | Điểm đạt: <strong>≥ ${exam.passScorePercent}%</strong>
           </div>
         </div>
         <button type="button" class="btn btn-primary btn-start-exam" data-id="${exam.id}">
@@ -1761,7 +2646,17 @@ class AppController {
     });
   }
 
-  startExam(suite) {
+  startExam(suiteOrId, draft = null) {
+    const suite = typeof suiteOrId === "string"
+      ? EXAM_SUITES.find(s => s.id === suiteOrId)
+      : suiteOrId;
+    if (!suite || !Array.isArray(suite.questions)) return;
+
+    if (this.activeExam) {
+      try { this.activeExam.stop(); } catch (_) {}
+      this.activeExam = null;
+    }
+
     document.getElementById("examSelectView").style.display = "none";
     document.getElementById("examResultView").style.display = "none";
     document.getElementById("examActiveView").style.display = "block";
@@ -1773,20 +2668,62 @@ class AppController {
       this.handleExamCompleted(result);
     });
 
+    if (draft && draft.examId === suite.id) {
+      if (draft.answers && typeof draft.answers === "object") {
+        this.activeExam.answers = { ...draft.answers };
+      }
+      if (typeof draft.timeRemaining === "number" && Number.isFinite(draft.timeRemaining)) {
+        this.activeExam.timeRemaining = Math.max(1, draft.timeRemaining);
+      }
+    }
+
     const timerEl = document.getElementById("examTimerDisplay");
+    if (timerEl) timerEl.textContent = this.activeExam.formatTime(this.activeExam.timeRemaining);
+
     this.activeExam.start((remainingSecs) => {
       if (timerEl) timerEl.textContent = this.activeExam.formatTime(remainingSecs);
+      if (
+        !this.isRestoring &&
+        remainingSecs > 0 &&
+        remainingSecs % 5 === 0 &&
+        this.activeExam &&
+        !this.activeExam.isSubmitted
+      ) {
+        this.progressStore.saveExamDraft({
+          examId: suite.id,
+          answers: { ...this.activeExam.answers },
+          timeRemaining: remainingSecs
+        });
+      }
     });
 
-    this.renderExamQuestions(suite.questions);
+    this.renderExamQuestions(suite.questions, this.activeExam.answers);
+
+    if (!this.isRestoring) {
+      const answeredCount = Object.keys(this.activeExam.answers).length;
+      this.progressStore.saveExamDraft({
+        examId: suite.id,
+        answers: { ...this.activeExam.answers },
+        timeRemaining: this.activeExam.timeRemaining,
+        startedAt: draft?.startedAt
+      });
+      this.updateResumePointSafe({
+        tabId: "tabExam",
+        module: "exam",
+        label: `Đang thi: ${suite.title}`,
+        detail: `Đã trả lời ${answeredCount}/${suite.questions.length} câu`,
+        targetId: suite.id
+      });
+    }
   }
 
-  renderExamQuestions(questions) {
+  renderExamQuestions(questions, existingAnswers = {}) {
     const container = document.getElementById("examQuestionsContainer");
     if (!container) return;
 
     container.innerHTML = questions.map((q, qIndex) => {
       if (q.type === "choice") {
+        const chosenOpt = existingAnswers[q.id];
         return `
           <div class="question-card" data-qid="${q.id}">
             <div class="question-title">
@@ -1794,7 +2731,7 @@ class AppController {
             </div>
             <div class="option-list">
               ${q.options.map((opt, optIdx) => `
-                <button type="button" class="option-btn" data-qid="${q.id}" data-opt="${optIdx}">
+                <button type="button" class="option-btn ${chosenOpt === optIdx ? 'selected' : ''}" data-qid="${q.id}" data-opt="${optIdx}">
                   <span style="font-weight: 800;">${String.fromCharCode(65 + optIdx)}.</span>
                   <span>${opt.text}</span>
                 </button>
@@ -1803,6 +2740,7 @@ class AppController {
           </div>
         `;
       } else if (q.type === "reorder") {
+        const savedOrder = Array.isArray(existingAnswers[q.id]) ? existingAnswers[q.id] : [];
         return `
           <div class="question-card" data-qid="${q.id}">
             <div class="question-title">
@@ -1810,20 +2748,44 @@ class AppController {
             </div>
             <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 12px;">Bấm chọn các cụm từ theo đúng thứ tự câu:</p>
             <div class="reorder-pool" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;" data-qid="${q.id}">
-              ${q.items.map((item, itemIdx) => `
-                <button type="button" class="btn btn-secondary btn-sm btn-reorder-item" data-idx="${itemIdx}">
-                  ${item}
-                </button>
-              `).join("")}
+              ${q.items.map((item, itemIdx) => {
+                const used = savedOrder.includes(itemIdx);
+                return `
+                  <button type="button" class="btn btn-secondary btn-sm btn-reorder-item" data-idx="${itemIdx}" style="${used ? 'opacity: 0.4; pointer-events: none;' : ''}">
+                    ${item}
+                  </button>
+                `;
+              }).join("")}
             </div>
             <div class="reorder-selected" style="min-height: 44px; background-color: var(--surface-alt); border-radius: var(--radius-md); padding: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;" data-qid="${q.id}">
-              <span style="font-size: 0.8rem; color: var(--ink-muted);">Thứ tự đã chọn: (Trống)</span>
+              ${savedOrder.length > 0
+                ? savedOrder.map(i => `<span class="badge-tag badge-academic" style="font-size: 0.85rem;">${q.items[i]}</span>`).join(" ")
+                : '<span style="font-size: 0.8rem; color: var(--ink-muted);">Thứ tự đã chọn: (Trống)</span>'
+              }
             </div>
           </div>
         `;
       }
       return "";
     }).join("");
+
+    const saveDraftFromActive = () => {
+      if (!this.activeExam || this.isRestoring) return;
+      const suite = this.activeExam.exam;
+      this.progressStore.saveExamDraft({
+        examId: suite.id,
+        answers: { ...this.activeExam.answers },
+        timeRemaining: this.activeExam.timeRemaining
+      });
+      const answeredCount = Object.keys(this.activeExam.answers).length;
+      this.updateResumePointSafe({
+        tabId: "tabExam",
+        module: "exam",
+        label: `Đang thi: ${suite.title}`,
+        detail: `Đã trả lời ${answeredCount}/${suite.questions.length} câu`,
+        targetId: suite.id
+      });
+    };
 
     container.querySelectorAll(".option-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1833,13 +2795,15 @@ class AppController {
 
         container.querySelectorAll(`.option-btn[data-qid="${qid}"]`).forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
+        saveDraftFromActive();
       });
     });
 
     container.querySelectorAll(".reorder-pool").forEach(pool => {
       const qid = pool.getAttribute("data-qid");
       const selectedBox = container.querySelector(`.reorder-selected[data-qid="${qid}"]`);
-      let userOrder = [];
+      const existingOrder = this.activeExam?.answers?.[qid];
+      let userOrder = Array.isArray(existingOrder) ? [...existingOrder] : [];
 
       pool.querySelectorAll(".btn-reorder-item").forEach(itemBtn => {
         itemBtn.addEventListener("click", () => {
@@ -1854,6 +2818,7 @@ class AppController {
             selectedBox.innerHTML = userOrder.map(i => `
               <span class="badge-tag badge-academic" style="font-size: 0.85rem;">${q.items[i]}</span>
             `).join(" ");
+            saveDraftFromActive();
           }
         });
       });
@@ -1873,9 +2838,12 @@ class AppController {
     document.getElementById("certExamStatus").style.color = result.isPassed ? "var(--success)" : "var(--danger)";
     document.getElementById("certExamHash").textContent = result.certCode;
 
-    // Xác định xem đề thi này có thuộc chặng nào không
+    // Xác định xem đề thi này có thuộc chặng nào không trước khi giải phóng activeExam
     const stageKey = this.activeExam?.exam?.stageKey || result.stageKey || "";
     result.stageKey = stageKey;
+
+    this.progressStore.clearExamDraft();
+    this.activeExam = null;
 
     let promoResult = null;
     const alertEl = document.getElementById("examGraduationAlert");
@@ -1887,7 +2855,6 @@ class AppController {
         alertEl.style.display = "block";
         alertEl.innerHTML = `
           <div class="graduation-banner">
-            <div style="font-size: 2.8rem; margin-bottom: 8px;">🎉 🏆 🎓</div>
             <h3 style="margin: 0 0 8px 0; color: var(--success); font-size: 1.35rem; font-weight: 900;">
               XUẤT SẮC VƯỢT QUA BÀI TEST ĐÁNH GIÁ NÂNG CẤP!
             </h3>
@@ -1899,7 +2866,7 @@ class AppController {
       }
       if (nextStageBtn) {
         nextStageBtn.style.display = "inline-block";
-        nextStageBtn.textContent = promoResult?.graduatedAll ? "🎓 Xem Lại Toàn Bộ Lộ Trình" : `🚀 Đi Đến ${promoResult?.nextStageName}`;
+        nextStageBtn.textContent = promoResult?.graduatedAll ? "Xem Lại Toàn Bộ Lộ Trình" : `Đi Đến ${promoResult?.nextStageName}`;
       }
       this.showToast(`Chúc mừng! Bạn đã vượt qua bài test và được nâng cấp lộ trình!`);
     } else if (!result.isPassed && stageKey) {
@@ -1907,7 +2874,6 @@ class AppController {
         alertEl.style.display = "block";
         alertEl.innerHTML = `
           <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid var(--danger); border-radius: var(--radius-lg); padding: 20px 24px; text-align: center;">
-            <div style="font-size: 2rem; margin-bottom: 6px;">⚠️</div>
             <h3 style="margin: 0 0 6px 0; color: var(--danger); font-size: 1.2rem; font-weight: 900;">
               CHƯA ĐẠT ĐIỂM NÂNG CẤP LỘ TRÌNH (CẦN >= 70%)
             </h3>
@@ -1925,6 +2891,13 @@ class AppController {
 
     this.userManager.recordExam(result);
     this.updateUserUI();
+    this.updateResumePointSafe({
+      tabId: "tabExam",
+      module: "examResult",
+      label: result.examTitle,
+      detail: `Kết quả: ${result.scorePercent}% (${result.correctCount}/${result.totalQuestions})`,
+      targetId: stageKey || null
+    });
 
     const reviewContainer = document.getElementById("examReviewContainer");
     if (reviewContainer) {
@@ -1950,26 +2923,123 @@ class AppController {
   // ========================== ROADMAP INTERACTIVE LESSONS ==========================
   initLessonRunner() {
     const modal = document.getElementById("roadmapLessonModal");
-    document.getElementById("btnCloseLessonModal")?.addEventListener("click", () => {
+    const bodyEl = document.getElementById("lessonModalBody");
+    const statusEl = document.getElementById("lessonAutoSaveStatus");
+
+    const closeLessonModalWithSave = () => {
+      const stageKey = this.currentLessonStage || "stage1";
+      const lesson = ROADMAP_LESSONS[stageKey];
+      const scrollTop = bodyEl?.scrollTop || 0;
+      const saved = this.progressStore.saveLessonProgress(stageKey, {
+        scrollTop,
+        activeSectionIndex: this.currentLessonSectionIndex || 0
+      });
+      if (lesson) {
+        this.updateResumePointSafe({
+          tabId: "tabRoadmap",
+          module: "roadmapLesson",
+          label: `${lesson.badge} - ${lesson.title}`,
+          detail: `Mục ${(saved?.activeSectionIndex ?? 0) + 1}/${lesson.sections.length}`,
+          targetId: stageKey,
+          subState: {
+            isOpen: false,
+            activeSectionIndex: saved?.activeSectionIndex ?? 0,
+            scrollTop
+          }
+        });
+      }
       if (modal) modal.style.display = "none";
-    });
-    document.getElementById("btnCancelLesson")?.addEventListener("click", () => {
-      if (modal) modal.style.display = "none";
-    });
+      this.renderRoadmap();
+    };
+
+    document.getElementById("btnCloseLessonModal")?.addEventListener("click", closeLessonModalWithSave);
+    document.getElementById("btnCancelLesson")?.addEventListener("click", closeLessonModalWithSave);
+
+    if (bodyEl) {
+      bodyEl.addEventListener("scroll", () => {
+        if (this._restoringLessonScroll || !modal || modal.style.display === "none") return;
+        clearTimeout(this._lessonScrollTimer);
+        this._lessonScrollTimer = setTimeout(() => {
+          if (this._restoringLessonScroll || !modal || modal.style.display === "none") return;
+          const stageKey = this.currentLessonStage || "stage1";
+          const lesson = ROADMAP_LESSONS[stageKey];
+          if (!lesson) return;
+
+          const scrollTop = bodyEl.scrollTop || 0;
+          let visibleIdx = this.currentLessonSectionIndex || 0;
+          if (Date.now() >= (this._suppressLessonScrollUntil || 0)) {
+            const boxes = Array.from(bodyEl.querySelectorAll(".lesson-section-box[data-sidx]"));
+            if (boxes.length > 0 && bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 16) {
+              const lastIdx = parseInt(boxes[boxes.length - 1].getAttribute("data-sidx"), 10);
+              visibleIdx = Number.isNaN(lastIdx) ? (boxes.length - 1) : lastIdx;
+            } else {
+              visibleIdx = 0;
+              for (const box of boxes) {
+                if (box.offsetTop - bodyEl.offsetTop <= scrollTop + 60) {
+                  const parsedIdx = parseInt(box.getAttribute("data-sidx"), 10);
+                  visibleIdx = Number.isNaN(parsedIdx) ? 0 : parsedIdx;
+                }
+              }
+            }
+            this.currentLessonSectionIndex = visibleIdx;
+            bodyEl.querySelectorAll(".lesson-section-nav .subbar-btn").forEach(btn => {
+              btn.classList.toggle("active", parseInt(btn.getAttribute("data-sidx"), 10) === visibleIdx);
+            });
+          }
+
+          this.progressStore.saveLessonProgress(stageKey, {
+            scrollTop,
+            activeSectionIndex: visibleIdx,
+            visitedSections: [visibleIdx]
+          });
+          this.updateResumePointSafe({
+            tabId: "tabRoadmap",
+            module: "roadmapLesson",
+            label: `${lesson.badge} - ${lesson.title}`,
+            detail: `Mục ${visibleIdx + 1}/${lesson.sections.length}`,
+            targetId: stageKey,
+            subState: {
+              isOpen: true,
+              activeSectionIndex: visibleIdx,
+              scrollTop
+            }
+          });
+          if (statusEl) statusEl.textContent = "Đã tự động lưu vị trí đọc";
+        }, 50);
+      });
+    }
 
     document.getElementById("btnFinishLesson")?.addEventListener("click", () => {
       const stageKey = this.currentLessonStage || "stage1";
       const lesson = ROADMAP_LESSONS[stageKey];
       if (!lesson) return;
 
+      const scrollTop = bodyEl?.scrollTop || 0;
       const stage = this.userManager.completeStageLesson(stageKey);
+      this.progressStore.saveLessonProgress(stageKey, {
+        completed: true,
+        scrollTop,
+        activeSectionIndex: this.currentLessonSectionIndex || 0
+      });
+      this.updateResumePointSafe({
+        tabId: "tabRoadmap",
+        module: "roadmapLesson",
+        label: `${lesson.badge} - ${lesson.title}`,
+        detail: "Đã hoàn thành bài học",
+        targetId: stageKey,
+        subState: {
+          isOpen: false,
+          activeSectionIndex: this.currentLessonSectionIndex || 0,
+          scrollTop
+        }
+      });
       this.updateUserUI();
       if (modal) modal.style.display = "none";
-      this.showToast(`Xuất sắc! Bạn đã hoàn thành toàn bộ bài tập của [${stage?.name || 'chặng này'}] 🎉. Trạng thái bài test nâng cấp đã sẵn sàng!`);
+      this.showToast(`Xuất sắc! Bạn đã hoàn thành toàn bộ bài tập của [${stage?.name || 'chặng này'}]. Trạng thái bài test nâng cấp đã sẵn sàng!`);
     });
   }
 
-  openStageLesson(stageKey) {
+  openStageLesson(stageKey, { restore = true } = {}) {
     const lesson = ROADMAP_LESSONS[stageKey];
     if (!lesson) return;
     this.currentLessonStage = stageKey;
@@ -1979,15 +3049,37 @@ class AppController {
     const titleEl = document.getElementById("lessonStageTitle");
     const bodyEl = document.getElementById("lessonModalBody");
     const finishBtn = document.getElementById("btnFinishLesson");
+    const statusEl = document.getElementById("lessonAutoSaveStatus");
+
+    const saved = restore ? this.progressStore.getLessonProgress(stageKey) : null;
+    const savedQuizAnswers = saved?.quizAnswers || {};
+    const activeSectionIndex = Math.min(
+      Math.max(0, lesson.sections.length - 1),
+      Math.max(0, saved?.activeSectionIndex ?? 0)
+    );
+    this.currentLessonSectionIndex = activeSectionIndex;
 
     if (badgeEl) badgeEl.textContent = lesson.badge;
     if (titleEl) titleEl.textContent = lesson.title;
     if (finishBtn) finishBtn.textContent = `Hoàn Thành Bài Học (+${lesson.xpReward} XP)`;
+    if (statusEl) statusEl.textContent = saved ? "Đã khôi phục vị trí học gần nhất" : "Tự động lưu tiến trình";
 
     if (bodyEl) {
-      bodyEl.innerHTML = lesson.sections.map((sec, sIdx) => {
+      this._restoringLessonScroll = true;
+      const sectionNavHtml = `
+        <div class="study-subbar lesson-section-nav" style="justify-content: flex-start; margin-bottom: 4px;">
+          <span class="subbar-label">Mục bài học:</span>
+          ${lesson.sections.map((_, sIdx) => `
+            <button type="button" class="subbar-btn ${sIdx === activeSectionIndex ? 'active' : ''}" data-sidx="${sIdx}">
+              Mục ${sIdx + 1}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      bodyEl.innerHTML = sectionNavHtml + lesson.sections.map((sec, sIdx) => {
         let secHtml = `
-          <div class="lesson-section-box">
+          <div class="lesson-section-box" data-sidx="${sIdx}">
             <div class="lesson-section-title">${sec.title}</div>
             ${sec.content ? `<div style="font-size: 0.92rem; color: var(--ink-secondary); line-height: 1.6;">${sec.content}</div>` : ''}
         `;
@@ -2001,25 +3093,34 @@ class AppController {
                 <span style="font-size: 0.85rem; color: var(--ink-muted);">${v.mean}</span>
               </div>
               <button type="button" class="btn btn-secondary btn-sm btn-lesson-speak" data-text="${v.hanzi}" title="Nghe phát âm chuẩn">
-                🔊 Nghe
+                Nghe
               </button>
             </div>
           `).join("") + `</div>`;
         }
 
         if (sec.quiz) {
+          const savedChoice = savedQuizAnswers[String(sIdx)];
+          const hasSavedAnswer = typeof savedChoice === "number";
           secHtml += `
             <div style="margin-top: 14px; background: var(--surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
               <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 10px; color: var(--ink);">${sec.quiz.question}</div>
               <div class="lesson-quiz-options" data-sidx="${sIdx}">
-                ${sec.quiz.options.map((opt, oIdx) => `
-                  <button type="button" class="lesson-quiz-option" data-correct="${opt.correct}" data-oidx="${oIdx}">
-                    ${opt.text}
-                  </button>
-                `).join("")}
+                ${sec.quiz.options.map((opt, oIdx) => {
+                  let extraClass = "";
+                  if (hasSavedAnswer) {
+                    if (opt.correct) extraClass = " correct";
+                    else if (savedChoice === oIdx) extraClass = " wrong";
+                  }
+                  return `
+                    <button type="button" class="lesson-quiz-option${extraClass}" data-correct="${opt.correct}" data-oidx="${oIdx}" ${hasSavedAnswer ? "disabled" : ""}>
+                      ${opt.text}
+                    </button>
+                  `;
+                }).join("")}
               </div>
-              <div class="lesson-quiz-explain" style="display: none; font-size: 0.84rem; color: var(--ink-secondary); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);">
-                💡 <strong>Giải thích:</strong> ${sec.quiz.explanation}
+              <div class="lesson-quiz-explain" style="display: ${hasSavedAnswer ? 'block' : 'none'}; font-size: 0.84rem; color: var(--ink-secondary); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);">
+                <strong>Giải thích:</strong> ${sec.quiz.explanation}
               </div>
             </div>
           `;
@@ -2029,24 +3130,64 @@ class AppController {
         return secHtml;
       }).join("");
 
+      // Chuyển mục bài học nhanh (nhảy tức thì tới vị trí mục để tránh xung đột smooth-scroll với scroll-spy)
+      bodyEl.querySelectorAll(".lesson-section-nav .subbar-btn").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const sIdx = parseInt(pill.getAttribute("data-sidx"), 10) || 0;
+          this.currentLessonSectionIndex = sIdx;
+          this._suppressLessonScrollUntil = Date.now() + 90;
+          bodyEl.querySelectorAll(".lesson-section-nav .subbar-btn").forEach(b => {
+            b.classList.toggle("active", parseInt(b.getAttribute("data-sidx"), 10) === sIdx);
+          });
+          const boxes = Array.from(bodyEl.querySelectorAll(".lesson-section-box[data-sidx]"));
+          const targetBox = bodyEl.querySelector(`.lesson-section-box[data-sidx="${sIdx}"]`);
+          const maxScroll = Math.max(0, (bodyEl.scrollHeight || 0) - (bodyEl.clientHeight || 0));
+          let targetTop = 0;
+          if (sIdx === boxes.length - 1 && maxScroll > 0) {
+            targetTop = maxScroll;
+          } else if (targetBox) {
+            targetTop = Math.min(maxScroll, Math.max(0, targetBox.offsetTop - bodyEl.offsetTop - 8));
+          }
+          bodyEl.scrollTop = targetTop;
+
+          const scrollTop = bodyEl.scrollTop || 0;
+          this.progressStore.saveLessonProgress(stageKey, {
+            visitedSections: [sIdx],
+            activeSectionIndex: sIdx,
+            scrollTop
+          });
+          this.updateResumePointSafe({
+            tabId: "tabRoadmap",
+            module: "roadmapLesson",
+            label: `${lesson.badge} - ${lesson.title}`,
+            detail: `Mục ${sIdx + 1}/${lesson.sections.length}`,
+            targetId: stageKey,
+            subState: { isOpen: true, activeSectionIndex: sIdx, scrollTop }
+          });
+          if (statusEl) statusEl.textContent = "Đã tự động lưu mục đang học";
+        });
+      });
+
       // Gắn sự kiện phát âm
       bodyEl.querySelectorAll(".btn-lesson-speak").forEach(btn => {
         btn.addEventListener("click", () => {
           const txt = btn.getAttribute("data-text");
           this.speech.speak(
             txt,
-            () => { btn.textContent = "🔊 Đang đọc..."; },
-            () => { btn.textContent = "🔊 Nghe"; }
+            () => { btn.textContent = "Đang đọc..."; },
+            () => { btn.textContent = "Nghe"; }
           );
         });
       });
 
       // Gắn sự kiện trắc nghiệm
       bodyEl.querySelectorAll(".lesson-quiz-options").forEach(quizWrap => {
+        const sIdx = parseInt(quizWrap.getAttribute("data-sidx"), 10) || 0;
         const explainEl = quizWrap.parentElement.querySelector(".lesson-quiz-explain");
         quizWrap.querySelectorAll(".lesson-quiz-option").forEach(optBtn => {
           optBtn.addEventListener("click", () => {
             const isCorrect = optBtn.getAttribute("data-correct") === "true";
+            const oIdx = parseInt(optBtn.getAttribute("data-oidx"), 10);
             quizWrap.querySelectorAll(".lesson-quiz-option").forEach(b => {
               b.disabled = true;
               if (b.getAttribute("data-correct") === "true") b.classList.add("correct");
@@ -2055,12 +3196,70 @@ class AppController {
               optBtn.classList.add("wrong");
             }
             if (explainEl) explainEl.style.display = "block";
+
+            this.currentLessonSectionIndex = sIdx;
+            const scrollTop = bodyEl.scrollTop || 0;
+            this.progressStore.saveLessonProgress(stageKey, {
+              visitedSections: [sIdx],
+              activeSectionIndex: sIdx,
+              quizAnswers: { [sIdx]: oIdx },
+              scrollTop
+            });
+            this.updateResumePointSafe({
+              tabId: "tabRoadmap",
+              module: "roadmapLesson",
+              label: `${lesson.badge} - ${lesson.title}`,
+              detail: `Mục ${sIdx + 1}/${lesson.sections.length}`,
+              targetId: stageKey,
+              subState: { isOpen: true, activeSectionIndex: sIdx, scrollTop }
+            });
+            if (statusEl) statusEl.textContent = "Đã tự động lưu đáp án";
           });
         });
       });
     }
 
+    if (!this.isRestoring) {
+      this.progressStore.saveLessonProgress(stageKey, {
+        visitedSections: [activeSectionIndex],
+        activeSectionIndex
+      });
+      this.updateResumePointSafe({
+        tabId: "tabRoadmap",
+        module: "roadmapLesson",
+        label: `${lesson.badge} - ${lesson.title}`,
+        detail: `Mục ${activeSectionIndex + 1}/${lesson.sections.length}`,
+        targetId: stageKey,
+        subState: {
+          isOpen: true,
+          activeSectionIndex,
+          scrollTop: saved?.scrollTop || 0
+        }
+      });
+    }
+
     if (modal) modal.style.display = "flex";
+
+    if (bodyEl) {
+      this._suppressLessonScrollUntil = Date.now() + 550;
+      const targetScrollTop = saved?.scrollTop || 0;
+      bodyEl.scrollTop = targetScrollTop;
+      const finishScrollRestore = () => {
+        if (targetScrollTop > 0) {
+          bodyEl.scrollTop = targetScrollTop;
+        } else if (activeSectionIndex > 0) {
+          bodyEl.querySelector(`.lesson-section-box[data-sidx="${activeSectionIndex}"]`)?.scrollIntoView({ block: "start" });
+        }
+        setTimeout(() => {
+          this._restoringLessonScroll = false;
+        }, 40);
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(finishScrollRestore);
+      } else {
+        finishScrollRestore();
+      }
+    }
   }
 
   // ========================== USER GUIDE CONTROLLER ==========================
@@ -2116,14 +3315,40 @@ class AppController {
         reader.onload = (evt) => {
           try {
             const parsed = JSON.parse(evt.target.result);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              this.userManager.users = parsed;
-              this.userManager.currentUserId = parsed[0].id;
-              this.userManager.currentUser = parsed[0];
+            const validEntries = Array.isArray(parsed)
+              ? parsed.filter(u => u && typeof u === "object" && !Array.isArray(u))
+              : [];
+            if (validEntries.length > 0) {
+              this.stopActiveRuntimeTasks();
+              const normalizedEntries = validEntries.map((u, idx) => {
+                const base = this.userManager.createDefaultUser(
+                  typeof u.name === "string" && u.name.trim() ? u.name : "Học Viên",
+                  u.currentLevel || "level_0",
+                  u.targetLevel || "target_hsk2",
+                  u.avatar
+                );
+                return {
+                  ...base,
+                  ...u,
+                  id: (typeof u.id === "string" && u.id.trim()) ? u.id : `user_import_${Date.now()}_${idx}`,
+                  roadmap: this.userManager.normalizeRoadmap(u.roadmap, u.currentLevel || "level_0"),
+                  srsCards: (u.srsCards && typeof u.srsCards === "object" && !Array.isArray(u.srsCards)) ? u.srsCards : base.srsCards,
+                  notebook: Array.isArray(u.notebook) ? u.notebook : base.notebook,
+                  examHistory: Array.isArray(u.examHistory) ? u.examHistory : base.examHistory,
+                  activityLogs: Array.isArray(u.activityLogs) ? u.activityLogs : base.activityLogs
+                };
+              });
+              this.userManager.users = normalizedEntries;
+              this.userManager.saveUsers();
+              this.userManager.users = this.userManager.loadUsers();
+              this.userManager.currentUser = this.userManager.users[0] || this.userManager.createDefaultUser();
+              this.userManager.currentUserId = this.userManager.currentUser.id;
               this.userManager.saveUsers();
               this.userManager.saveCurrentUserId();
               this.showToast("Đã khôi phục danh sách người dùng thành công!");
               this.updateUserUI();
+              this.restoreUserSession();
+              this.switchTab("tabRoadmap");
             } else {
               this.showToast("File sao lưu không hợp lệ.");
             }
@@ -2140,13 +3365,12 @@ class AppController {
     const user = this.userManager.currentUser;
     if (!user) return;
 
-    const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
-    const displayAvatar = (user.avatar && VALID_AVATARS.includes(user.avatar)) ? user.avatar : "🐼";
+    const displayAvatar = this.normalizeAvatar(user.avatar);
     document.getElementById("profileBigAvatar").textContent = displayAvatar;
     document.getElementById("profileBigName").textContent = user.name;
     const curTxt = LEVEL_LABELS[user.currentLevel] || user.currentLevel;
     const tgtTxt = TARGET_LABELS[user.targetLevel] || user.targetLevel;
-    document.getElementById("profileBigTarget").textContent = `Trình độ: ${curTxt} ➔ Mục tiêu: ${tgtTxt}`;
+    document.getElementById("profileBigTarget").textContent = `Trình độ: ${curTxt} -> Mục tiêu: ${tgtTxt}`;
     document.getElementById("profileCreatedAt").textContent = user.createdAt || "Hôm nay";
 
     const lvl = this.userManager.getLevelInfo();
@@ -2156,10 +3380,12 @@ class AppController {
 
     const statusEl = document.getElementById("profileRoadmapStatus");
     if (statusEl && user.roadmap) {
-      const unlockedStages = Object.values(user.roadmap).filter(s => s.unlocked);
+      const unlockedStages = Object.values(user.roadmap).filter(s => s && typeof s === "object" && s.unlocked);
       const activeStage = unlockedStages[unlockedStages.length - 1] || user.roadmap.stage1;
-      const statusText = activeStage.passedTest ? "Đã Tốt Nghiệp Chặng" : (activeStage.readyForTest ? "Đã sẵn sàng thi nâng cấp" : `${activeStage.progress}% tiến độ`);
-      statusEl.innerHTML = `Đang học tại <strong>${activeStage.name}</strong> (${statusText}). Vượt qua các bài test nâng cấp để mở khóa chặng tiếp theo.`;
+      if (activeStage) {
+        const statusText = activeStage.passedTest ? "Đã Tốt Nghiệp Chặng" : (activeStage.readyForTest ? "Đã sẵn sàng thi nâng cấp" : `${activeStage.progress || 0}% tiến độ`);
+        statusEl.innerHTML = `Đang học tại <strong>${activeStage.name}</strong> (${statusText}). Vượt qua các bài test nâng cấp để mở khóa chặng tiếp theo.`;
+      }
     }
 
     const historyBody = document.getElementById("profileExamHistoryTableBody");
@@ -2395,9 +3621,9 @@ class AppController {
         if (authModal) authModal.style.display = "none";
         if (dashModal) dashModal.style.display = "flex";
         this.renderTeacherDashboard();
-        this.showToast("🔓 Đã mở Bảng Quản Trị Giáo Viên thành công!");
+        this.showToast("Đã mở Bảng Quản Trị Giáo Viên thành công!");
       } else {
-        this.showToast("❌ Mã PIN Giáo Viên không chính xác!");
+        this.showToast("Mã PIN Giáo Viên không chính xác!");
         if (pinInput) {
           pinInput.value = "";
           pinInput.focus();
@@ -2427,7 +3653,7 @@ class AppController {
       a.download = `tiengtrungdema-danh-sach-hoc-vien-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      this.showToast("📊 Đã xuất file Excel (CSV) danh sách cả lớp!");
+      this.showToast("Đã xuất file Excel (CSV) danh sách cả lớp!");
     });
 
     // Import student code
@@ -2436,7 +3662,7 @@ class AppController {
       if (!code) return;
       const res = this.userManager.importStudentProgressCode(code);
       if (res.success) {
-        this.showToast(`✅ Đã nạp thành công tiến độ của học viên: ${res.studentName}!`);
+        this.showToast(`Đã nạp thành công tiến độ của học viên: ${res.studentName}!`);
         this.renderTeacherDashboard();
       } else {
         alert(res.message);
@@ -2451,7 +3677,7 @@ class AppController {
       if (!newPin) return;
       const res = this.userManager.changeAdminPin(oldPin, newPin);
       if (res.success) {
-        this.showToast("🔑 " + res.message);
+        this.showToast(res.message);
       } else {
         alert(res.message);
       }
@@ -2474,7 +3700,7 @@ class AppController {
       const url = webhookInput?.value || "";
       this.userManager.setCloudSyncWebhook(url);
       if (cloudModal) cloudModal.style.display = "none";
-      this.showToast("☁️ Đã lưu thiết lập đồng bộ Google Sheets!");
+      this.showToast("Đã lưu thiết lập đồng bộ Google Sheets!");
     });
 
     // Student share progress modal
@@ -2496,11 +3722,11 @@ class AppController {
     document.getElementById("btnCopyStudentCodeOnly")?.addEventListener("click", () => {
       if (currentShareObj && currentShareObj.code) {
         navigator.clipboard.writeText(currentShareObj.code).then(() => {
-          this.showToast("🔑 Đã sao chép mã đồng bộ vào bộ nhớ tạm!");
+          this.showToast("Đã sao chép mã đồng bộ vào bộ nhớ tạm!");
         }).catch(() => {
           shareTextarea.select();
           document.execCommand("copy");
-          this.showToast("🔑 Đã sao chép mã!");
+          this.showToast("Đã sao chép mã!");
         });
       }
     });
@@ -2508,11 +3734,11 @@ class AppController {
     document.getElementById("btnCopyStudentFullReport")?.addEventListener("click", () => {
       if (currentShareObj && currentShareObj.summaryText) {
         navigator.clipboard.writeText(currentShareObj.summaryText).then(() => {
-          this.showToast("📋 Đã sao chép toàn bộ báo cáo gửi qua Zalo!");
+          this.showToast("Đã sao chép toàn bộ báo cáo gửi qua Zalo!");
         }).catch(() => {
           shareTextarea.select();
           document.execCommand("copy");
-          this.showToast("📋 Đã sao chép báo cáo!");
+          this.showToast("Đã sao chép báo cáo!");
         });
       }
     });
@@ -2544,7 +3770,7 @@ class AppController {
     if (statXpEl) statXpEl.textContent = totalXP.toLocaleString() + " XP";
     if (statExamsEl) statExamsEl.textContent = totalExams;
     if (statTopEl) {
-      statTopEl.textContent = topStudent ? `${topStudent.avatar} ${topStudent.name} (${topStudent.xp} XP)` : "Chưa có";
+      statTopEl.textContent = topStudent ? `${this.normalizeAvatar(topStudent.avatar)} ${topStudent.name} (${topStudent.xp} XP)` : "Chưa có";
     }
 
     // Filter
@@ -2563,12 +3789,13 @@ class AppController {
     }
 
     tbody.innerHTML = filtered.map((s, idx) => {
+      const sealAvatar = this.normalizeAvatar(s.avatar);
       return `
         <tr>
           <td style="font-weight: 700; color: var(--ink-muted);">${idx + 1}</td>
           <td>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 1.4rem;">${s.avatar}</span>
+              <span class="user-avatar-circle kaiti-font" style="width: 30px; height: 30px; font-size: 1rem;">${sealAvatar}</span>
               <div>
                 <strong style="color: var(--ink-base);">${s.name}</strong>
                 <div style="font-size: 0.72rem; color: var(--ink-muted);">ID: ${s.id.slice(-6)}</div>
@@ -2581,14 +3808,14 @@ class AppController {
           </td>
           <td>
             <span class="teacher-student-badge">
-              📍 ${s.currentStageName.split(":")[0]} (${s.completedStages}/7)
+              ${s.currentStageName.split(":")[0]} (${s.completedStages}/7)
             </span>
           </td>
           <td>
             <strong style="color: var(--gold);">${s.xp.toLocaleString()} XP</strong>
           </td>
           <td>
-            <span style="color: var(--primary); font-weight: 700;">🔥 ${s.streak} ngày</span>
+            <span style="color: var(--primary); font-weight: 700;">${s.streak} ngày</span>
           </td>
           <td>
             <div style="font-weight: 700;">${s.latestExamScore}</div>
@@ -2599,7 +3826,7 @@ class AppController {
           </td>
           <td style="text-align: center;">
             <button type="button" class="btn btn-secondary btn-sm btn-teacher-view-detail" data-uid="${s.id}" style="padding: 4px 8px; font-size: 0.78rem;">
-              👁️ Chi Tiết
+              Chi Tiết
             </button>
           </td>
         </tr>
@@ -2620,9 +3847,9 @@ class AppController {
     const modal = document.getElementById("teacherStudentDetailModal");
     if (!modal) return;
 
-    document.getElementById("detailStudentAvatar").textContent = user.avatar || "🐼";
+    document.getElementById("detailStudentAvatar").textContent = this.normalizeAvatar(user.avatar);
     document.getElementById("detailStudentName").textContent = user.name;
-    document.getElementById("detailStudentSub").textContent = `${LEVEL_LABELS[user.currentLevel] || user.currentLevel} ➔ ${TARGET_LABELS[user.targetLevel] || user.targetLevel}`;
+    document.getElementById("detailStudentSub").textContent = `${LEVEL_LABELS[user.currentLevel] || user.currentLevel} -> ${TARGET_LABELS[user.targetLevel] || user.targetLevel}`;
     document.getElementById("detailStudentXP").textContent = (user.xp || 0) + " XP";
     document.getElementById("detailStudentStreak").textContent = (user.streak || 1) + " Ngày";
     document.getElementById("detailStudentCreated").textContent = user.createdAt || "--";
@@ -2643,11 +3870,11 @@ class AppController {
 
       roadmapListEl.innerHTML = stages.map(st => {
         const data = roadmap[st.k];
-        let statusTag = `<span style="color: var(--ink-muted);">🔒 Khóa</span>`;
+        let statusTag = `<span style="color: var(--ink-muted);">Khóa</span>`;
         if (data && data.passedTest) {
-          statusTag = `<span style="color: var(--secondary); font-weight: 700;">✅ Hoàn Thành</span>`;
+          statusTag = `<span style="color: var(--secondary); font-weight: 700;">Hoàn Thành</span>`;
         } else if (data && data.unlocked) {
-          statusTag = `<span style="color: var(--gold-dark); font-weight: 700;">📖 Đang Học</span>`;
+          statusTag = `<span style="color: var(--gold-dark); font-weight: 700;">Đang Học</span>`;
         }
         return `
           <div style="display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.82rem;">
@@ -2666,15 +3893,21 @@ class AppController {
         examListEl.innerHTML = `<div style="font-size: 0.82rem; color: var(--ink-muted); font-style: italic;">Học viên chưa làm bài kiểm tra nào.</div>`;
       } else {
         examListEl.innerHTML = exams.map(ex => {
+          const correct = ex.correctCount !== undefined ? ex.correctCount : (ex.score ?? 0);
+          const total = ex.totalQuestions !== undefined ? ex.totalQuestions : (ex.total ?? 0);
+          const percent = ex.scorePercent !== undefined
+            ? ex.scorePercent
+            : (total > 0 ? Math.round((correct / total) * 100) : 0);
+          const isPassed = ex.isPassed !== undefined ? Boolean(ex.isPassed) : Boolean(ex.passed);
           return `
             <div style="display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem;">
               <div>
-                <strong>${ex.examTitle}</strong>
-                <div style="font-size: 0.72rem; color: var(--ink-muted);">${ex.date}</div>
+                <strong>${ex.examTitle || "Bài thi"}</strong>
+                <div style="font-size: 0.72rem; color: var(--ink-muted);">${ex.date || "--"}</div>
               </div>
               <div style="text-align: right;">
-                <span style="font-weight: 800; color: ${ex.passed ? 'var(--secondary)' : 'var(--primary)'};">${ex.score}/${ex.total}</span>
-                <div style="font-size: 0.72rem;">${ex.passed ? 'Đạt' : 'Chưa đạt'}</div>
+                <span style="font-weight: 800; color: ${isPassed ? 'var(--secondary)' : 'var(--primary)'};">${percent}% (${correct}/${total})</span>
+                <div style="font-size: 0.72rem;">${isPassed ? 'Đạt' : 'Chưa đạt'}</div>
               </div>
             </div>
           `;
@@ -2682,10 +3915,10 @@ class AppController {
       }
     }
 
-    // Activity Logs
+    // Activity Logs (newest 10 first)
     const logsEl = document.getElementById("detailStudentLogsList");
     if (logsEl) {
-      const logs = (user.activityLogs || []).slice(-10).reverse();
+      const logs = (user.activityLogs || []).slice(0, 10);
       if (logs.length === 0) {
         logsEl.innerHTML = `<div>Chưa có nhật ký hoạt động.</div>`;
       } else {

@@ -7,6 +7,274 @@ const USERS_STORAGE_KEY = "tiengtrungdema_users_v3";
 const CURRENT_USER_ID_KEY = "tiengtrungdema_current_user_id_v3";
 const ADMIN_SETTINGS_KEY = "tiengtrungdema_admin_settings_v1";
 
+export const VALID_AVATARS = ["学", "文", "语", "书", "墨", "茶", "雅", "德"];
+export const DEFAULT_AVATAR = "学";
+
+const isPlainObject = (val) => Boolean(val && typeof val === "object" && !Array.isArray(val));
+
+const generateUserId = () => "user_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+const normalizeAvatar = (avatar) => {
+  if (typeof avatar === "string" && VALID_AVATARS.includes(avatar)) {
+    return avatar;
+  }
+  return DEFAULT_AVATAR;
+};
+
+export function createDefaultLearningProgress() {
+  return {
+    lastActiveTab: "tabRoadmap",
+    resumePoint: null,
+    roadmapLessons: {},
+    vocab: {
+      query: "",
+      level: "all",
+      category: "all",
+      studyMode: "full",
+      learnedIds: [],
+      lastVocabId: null
+    },
+    srs: {
+      currentCardId: null,
+      recallMode: "recognition",
+      isFlipped: false,
+      sessionReviewedIds: []
+    },
+    writing: {
+      char: "研",
+      mode: "freehand",
+      penType: "ballpoint",
+      inkColor: "#18181b",
+      fontStyle: "kaiti",
+      gridType: "mi",
+      pencilOnly: false,
+      showGhost: true,
+      levelFilter: "all",
+      practicedChars: {}
+    },
+    speech: {
+      mode: "production",
+      targetWordId: null,
+      targetIndex: 0,
+      speechRate: 0.92,
+      practicedIds: [],
+      toneDrillState: {
+        setIndex: 0,
+        targetIndex: 0,
+        correct: 0,
+        total: 0,
+        answered: false
+      }
+    },
+    examDraft: null
+  };
+}
+
+export function normalizeLearningProgress(raw) {
+  const defaults = createDefaultLearningProgress();
+  if (!isPlainObject(raw)) return defaults;
+
+  const dedupeStrings = (arr) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      if (typeof item === "string" && item.length > 0 && !seen.has(item)) {
+        seen.add(item);
+        out.push(item);
+      }
+    }
+    return out;
+  };
+
+  const dedupeNonNegInts = (arr) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      if (typeof item === "number" && Number.isFinite(item) && item >= 0) {
+        const n = Math.floor(item);
+        if (!seen.has(n)) {
+          seen.add(n);
+          out.push(n);
+        }
+      }
+    }
+    return out;
+  };
+
+  const lastActiveTab =
+    typeof raw.lastActiveTab === "string" && raw.lastActiveTab.trim()
+      ? raw.lastActiveTab
+      : defaults.lastActiveTab;
+
+  const resumePoint = isPlainObject(raw.resumePoint)
+    ? {
+        tabId: typeof raw.resumePoint.tabId === "string" && raw.resumePoint.tabId.trim() ? raw.resumePoint.tabId : lastActiveTab,
+        module: typeof raw.resumePoint.module === "string" ? raw.resumePoint.module : "",
+        label: typeof raw.resumePoint.label === "string" ? raw.resumePoint.label : "",
+        detail: typeof raw.resumePoint.detail === "string" ? raw.resumePoint.detail : "",
+        targetId: raw.resumePoint.targetId !== undefined ? raw.resumePoint.targetId : null,
+        subState: isPlainObject(raw.resumePoint.subState) ? { ...raw.resumePoint.subState } : null,
+        updatedAt: typeof raw.resumePoint.updatedAt === "string" ? raw.resumePoint.updatedAt : new Date().toISOString()
+      }
+    : null;
+
+  const roadmapLessons = {};
+  if (isPlainObject(raw.roadmapLessons)) {
+    for (const [stageKey, entry] of Object.entries(raw.roadmapLessons)) {
+      if (typeof stageKey === "string" && stageKey.trim() && isPlainObject(entry)) {
+        const quizAnswers = {};
+        if (isPlainObject(entry.quizAnswers)) {
+          for (const [k, v] of Object.entries(entry.quizAnswers)) {
+            if (typeof v === "number" && Number.isFinite(v)) {
+              quizAnswers[k] = v;
+            }
+          }
+        }
+        roadmapLessons[stageKey] = {
+          visitedSections: dedupeNonNegInts(entry.visitedSections),
+          activeSectionIndex:
+            typeof entry.activeSectionIndex === "number" && Number.isFinite(entry.activeSectionIndex) && entry.activeSectionIndex >= 0
+              ? Math.floor(entry.activeSectionIndex)
+              : 0,
+          scrollTop:
+            typeof entry.scrollTop === "number" && Number.isFinite(entry.scrollTop) && entry.scrollTop >= 0
+              ? entry.scrollTop
+              : 0,
+          quizAnswers,
+          completed: typeof entry.completed === "boolean" ? entry.completed : false,
+          updatedAt: typeof entry.updatedAt === "string" ? entry.updatedAt : null
+        };
+      }
+    }
+  }
+
+  const rawVocab = isPlainObject(raw.vocab) ? raw.vocab : {};
+  const rawSrs = isPlainObject(raw.srs) ? raw.srs : {};
+  const rawWriting = isPlainObject(raw.writing) ? raw.writing : {};
+  const practicedChars = {};
+  if (isPlainObject(rawWriting.practicedChars)) {
+    for (const [ch, stats] of Object.entries(rawWriting.practicedChars)) {
+      if (typeof ch === "string" && ch && isPlainObject(stats)) {
+        practicedChars[ch] = {
+          count: typeof stats.count === "number" && Number.isFinite(stats.count) && stats.count >= 0 ? stats.count : 1,
+          lastPracticedAt: typeof stats.lastPracticedAt === "string" ? stats.lastPracticedAt : null,
+          quizMistakes:
+            typeof stats.quizMistakes === "number" && Number.isFinite(stats.quizMistakes) && stats.quizMistakes >= 0
+              ? stats.quizMistakes
+              : 0
+        };
+      }
+    }
+  }
+
+  const rawSpeech = isPlainObject(raw.speech) ? raw.speech : {};
+  const rawTone = isPlainObject(rawSpeech.toneDrillState) ? rawSpeech.toneDrillState : {};
+
+  let examDraft = null;
+  if (isPlainObject(raw.examDraft) && typeof raw.examDraft.examId === "string" && raw.examDraft.examId.trim()) {
+    const answers = {};
+    if (isPlainObject(raw.examDraft.answers)) {
+      for (const [k, v] of Object.entries(raw.examDraft.answers)) {
+        if (Array.isArray(v)) answers[k] = [...v];
+        else if (v !== undefined) answers[k] = v;
+      }
+    }
+    examDraft = {
+      examId: raw.examDraft.examId,
+      answers,
+      timeRemaining:
+        typeof raw.examDraft.timeRemaining === "number" && Number.isFinite(raw.examDraft.timeRemaining)
+          ? Math.max(0, raw.examDraft.timeRemaining)
+          : null,
+      startedAt: typeof raw.examDraft.startedAt === "string" ? raw.examDraft.startedAt : new Date().toISOString(),
+      updatedAt: typeof raw.examDraft.updatedAt === "string" ? raw.examDraft.updatedAt : new Date().toISOString()
+    };
+  }
+
+  return {
+    lastActiveTab,
+    resumePoint,
+    roadmapLessons,
+    vocab: {
+      query: typeof rawVocab.query === "string" ? rawVocab.query : defaults.vocab.query,
+      level: typeof rawVocab.level === "string" ? rawVocab.level : defaults.vocab.level,
+      category: typeof rawVocab.category === "string" ? rawVocab.category : defaults.vocab.category,
+      studyMode: typeof rawVocab.studyMode === "string" ? rawVocab.studyMode : defaults.vocab.studyMode,
+      learnedIds: dedupeStrings(rawVocab.learnedIds),
+      lastVocabId: typeof rawVocab.lastVocabId === "string" && rawVocab.lastVocabId ? rawVocab.lastVocabId : null
+    },
+    srs: {
+      currentCardId: typeof rawSrs.currentCardId === "string" && rawSrs.currentCardId ? rawSrs.currentCardId : null,
+      recallMode: typeof rawSrs.recallMode === "string" ? rawSrs.recallMode : defaults.srs.recallMode,
+      isFlipped: typeof rawSrs.isFlipped === "boolean" ? rawSrs.isFlipped : defaults.srs.isFlipped,
+      sessionReviewedIds: dedupeStrings(rawSrs.sessionReviewedIds)
+    },
+    writing: {
+      char: typeof rawWriting.char === "string" && rawWriting.char ? rawWriting.char : defaults.writing.char,
+      mode: typeof rawWriting.mode === "string" ? rawWriting.mode : defaults.writing.mode,
+      penType: typeof rawWriting.penType === "string" ? rawWriting.penType : defaults.writing.penType,
+      inkColor: typeof rawWriting.inkColor === "string" ? rawWriting.inkColor : defaults.writing.inkColor,
+      fontStyle: typeof rawWriting.fontStyle === "string" ? rawWriting.fontStyle : defaults.writing.fontStyle,
+      gridType: typeof rawWriting.gridType === "string" ? rawWriting.gridType : defaults.writing.gridType,
+      pencilOnly: typeof rawWriting.pencilOnly === "boolean" ? rawWriting.pencilOnly : defaults.writing.pencilOnly,
+      showGhost: typeof rawWriting.showGhost === "boolean" ? rawWriting.showGhost : defaults.writing.showGhost,
+      levelFilter: typeof rawWriting.levelFilter === "string" ? rawWriting.levelFilter : defaults.writing.levelFilter,
+      practicedChars
+    },
+    speech: {
+      mode: typeof rawSpeech.mode === "string" ? rawSpeech.mode : defaults.speech.mode,
+      targetWordId: typeof rawSpeech.targetWordId === "string" && rawSpeech.targetWordId ? rawSpeech.targetWordId : null,
+      targetIndex:
+        typeof rawSpeech.targetIndex === "number" && Number.isFinite(rawSpeech.targetIndex) && rawSpeech.targetIndex >= 0
+          ? Math.floor(rawSpeech.targetIndex)
+          : defaults.speech.targetIndex,
+      speechRate:
+        typeof rawSpeech.speechRate === "number" && Number.isFinite(rawSpeech.speechRate) && rawSpeech.speechRate > 0
+          ? rawSpeech.speechRate
+          : defaults.speech.speechRate,
+      practicedIds: dedupeStrings(rawSpeech.practicedIds),
+      toneDrillState: {
+        setIndex:
+          typeof rawTone.setIndex === "number" && Number.isFinite(rawTone.setIndex) && rawTone.setIndex >= 0
+            ? Math.floor(rawTone.setIndex)
+            : 0,
+        targetIndex:
+          typeof rawTone.targetIndex === "number" && Number.isFinite(rawTone.targetIndex) && rawTone.targetIndex >= 0
+            ? Math.floor(rawTone.targetIndex)
+            : 0,
+        correct:
+          typeof rawTone.correct === "number" && Number.isFinite(rawTone.correct) && rawTone.correct >= 0
+            ? Math.floor(rawTone.correct)
+            : 0,
+        total:
+          typeof rawTone.total === "number" && Number.isFinite(rawTone.total) && rawTone.total >= 0
+            ? Math.floor(rawTone.total)
+            : 0,
+        answered: typeof rawTone.answered === "boolean" ? rawTone.answered : false
+      }
+    },
+    examDraft
+  };
+}
+
+const formatExamMetrics = (exam) => {
+  if (!isPlainObject(exam)) return null;
+  const correctCount = exam.correctCount ?? exam.score ?? 0;
+  const totalQuestions = exam.totalQuestions ?? exam.total ?? 0;
+  const scorePercent =
+    exam.scorePercent ?? (totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0);
+  const isPassed = Boolean(exam.isPassed ?? exam.passed);
+  return {
+    correctCount,
+    totalQuestions,
+    scorePercent,
+    isPassed,
+    scoreDisplay: `${scorePercent}% (${correctCount}/${totalQuestions})`
+  };
+};
+
 const encodeUtf8Base64 = (str) => {
   if (typeof Buffer !== "undefined") return Buffer.from(str, "utf8").toString("base64");
   return btoa(unescape(encodeURIComponent(str)));
@@ -54,7 +322,7 @@ export class UserManager {
     
     // Nếu chưa có người dùng nào, tạo sẵn học viên mặc định
     if (this.users.length === 0) {
-      const defUser = this.createDefaultUser("Học Viên", "level_0", "target_hsk2", "🐼");
+      const defUser = this.createDefaultUser("Học Viên", "level_0", "target_hsk2", DEFAULT_AVATAR);
       this.users = [defUser];
       this.currentUser = defUser;
       this.currentUserId = defUser.id;
@@ -62,9 +330,9 @@ export class UserManager {
       this.saveCurrentUserId();
     } else {
       this.currentUser = this.users.find(u => u.id === this.currentUserId) || this.users[0];
-      const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
-      if (this.currentUser && (!this.currentUser.avatar || !VALID_AVATARS.includes(this.currentUser.avatar))) {
-        this.currentUser.avatar = "🐼";
+      if (this.currentUser) {
+        this.currentUser.avatar = normalizeAvatar(this.currentUser.avatar);
+        this.currentUser.learningProgress = normalizeLearningProgress(this.currentUser.learningProgress);
       }
       this.currentUserId = this.currentUser ? this.currentUser.id : "";
       this.saveUsers();
@@ -72,11 +340,8 @@ export class UserManager {
     }
   }
 
-  createDefaultUser(name = "Học Viên", currentLevel = "level_0", targetLevel = "target_hsk2", avatar = "🐼") {
-    const today = new Date().toISOString().slice(0, 10);
-    const nowStr = new Date().toLocaleString("vi-VN");
-
-    const roadmap = {
+  createBaseRoadmap() {
+    return {
       stage1: {
         key: "stage1",
         name: "Chặng 1: Nhập Môn Pinyin & 214 Bộ Thủ (HSK 1)",
@@ -155,8 +420,9 @@ export class UserManager {
         checkpointExamId: "exam-stage7"
       }
     };
+  }
 
-    // Tự động thích ứng lộ trình dựa trên Trình độ hiện tại (currentLevel: 1 -> 6 + Học thuật)
+  applyLevelToRoadmap(roadmap, currentLevel = "level_0") {
     const levelOrder = ["level_0", "level_hsk1", "level_hsk2", "level_hsk3", "level_hsk4", "level_hsk5", "level_hsk6", "level_academic"];
     let normalizedLevel = currentLevel;
     if (currentLevel === "hsk1-2") normalizedLevel = "level_hsk1";
@@ -168,6 +434,7 @@ export class UserManager {
     const stageKeys = ["stage1", "stage2", "stage3", "stage4", "stage5", "stage6", "stage7"];
 
     stageKeys.forEach((sKey, sIdx) => {
+      if (!isPlainObject(roadmap[sKey])) return;
       if (sIdx < userLevelIdx) {
         roadmap[sKey].unlocked = true;
         roadmap[sKey].progress = 100;
@@ -177,17 +444,41 @@ export class UserManager {
         roadmap[sKey].unlocked = true;
       }
     });
+    return roadmap;
+  }
+
+  normalizeRoadmap(rawRoadmap, currentLevel = "level_0") {
+    const base = this.createBaseRoadmap();
+    const raw = isPlainObject(rawRoadmap) ? rawRoadmap : {};
+    const stageKeys = Object.keys(base);
+    stageKeys.forEach((sKey) => {
+      if (isPlainObject(raw[sKey])) {
+        base[sKey] = {
+          ...base[sKey],
+          ...raw[sKey],
+          key: sKey,
+          checkpointExamId: raw[sKey].checkpointExamId || base[sKey].checkpointExamId
+        };
+      }
+    });
+    return this.applyLevelToRoadmap(base, currentLevel);
+  }
+
+  createDefaultUser(name = "Học Viên", currentLevel = "level_0", targetLevel = "target_hsk2", avatar = DEFAULT_AVATAR) {
+    const today = new Date().toISOString().slice(0, 10);
+    const nowStr = new Date().toLocaleString("vi-VN");
+    const roadmap = this.applyLevelToRoadmap(this.createBaseRoadmap(), currentLevel);
 
     const curLabel = LEVEL_LABELS[currentLevel] || currentLevel;
     const tgtLabel = TARGET_LABELS[targetLevel] || targetLevel;
 
     return {
-      id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+      id: generateUserId(),
       name: (name || "Học Viên").trim(),
       currentLevel: currentLevel || "level_0",
       targetLevel: targetLevel || "target_hsk2",
       target: targetLevel || "target_hsk2",
-      avatar: avatar || "🐼",
+      avatar: normalizeAvatar(avatar),
       createdAt: nowStr,
       xp: 50,
       streak: 1,
@@ -202,7 +493,8 @@ export class UserManager {
           action: `Khởi tạo lộ trình từ [${curLabel}] hướng đến [${tgtLabel}]`,
           xpEarned: 50
         }
-      ]
+      ],
+      learningProgress: createDefaultLearningProgress()
     };
   }
 
@@ -210,13 +502,23 @@ export class UserManager {
     try {
       const data = localStorage.getItem(USERS_STORAGE_KEY) || localStorage.getItem("hanzii_users_v2");
       const users = data ? JSON.parse(data) : [];
-      const VALID_AVATARS = ["🐼", "🐉", "🏮", "🀄", "📜", "🥟", "🍵", "🏯"];
-      users.forEach(u => {
-        if (!u.avatar || !VALID_AVATARS.includes(u.avatar) || u.avatar.includes("\uFFFD")) {
-          u.avatar = "🐼";
+      if (!Array.isArray(users)) return [];
+      const validUsers = users.filter(u => isPlainObject(u));
+      validUsers.forEach(u => {
+        if (typeof u.id !== "string" || !u.id.trim()) {
+          u.id = generateUserId();
         }
+        u.avatar = normalizeAvatar(u.avatar);
+        u.roadmap = this.normalizeRoadmap(u.roadmap, u.currentLevel || "level_0");
+        u.srsCards = isPlainObject(u.srsCards) ? u.srsCards : {};
+        u.notebook = Array.isArray(u.notebook) ? u.notebook : [];
+        u.examHistory = Array.isArray(u.examHistory) ? u.examHistory : [];
+        u.activityLogs = Array.isArray(u.activityLogs) ? u.activityLogs : [];
+        u.xp = typeof u.xp === "number" && Number.isFinite(u.xp) ? u.xp : 50;
+        u.streak = typeof u.streak === "number" && Number.isFinite(u.streak) && u.streak >= 1 ? u.streak : 1;
+        u.learningProgress = normalizeLearningProgress(u.learningProgress);
       });
-      return users;
+      return validUsers;
     } catch (e) {
       console.warn("Lỗi khi tải danh sách người dùng:", e);
       return [];
@@ -232,12 +534,21 @@ export class UserManager {
   }
 
   loadCurrentUserId() {
-    return localStorage.getItem(CURRENT_USER_ID_KEY) || localStorage.getItem("hanzii_current_user_id_v2") || "";
+    try {
+      return localStorage.getItem(CURRENT_USER_ID_KEY) || localStorage.getItem("hanzii_current_user_id_v2") || "";
+    } catch (e) {
+      console.warn("Lỗi khi tải ID người dùng hiện tại:", e);
+      return "";
+    }
   }
 
   saveCurrentUserId() {
-    if (this.currentUserId) {
-      localStorage.setItem(CURRENT_USER_ID_KEY, this.currentUserId);
+    try {
+      if (this.currentUserId) {
+        localStorage.setItem(CURRENT_USER_ID_KEY, this.currentUserId);
+      }
+    } catch (e) {
+      console.error("Lỗi khi lưu ID người dùng hiện tại:", e);
     }
   }
 
@@ -245,23 +556,23 @@ export class UserManager {
    * Tạo một hồ sơ người học mới với lộ trình cá nhân hóa
    * Hỗ trợ cả hai cú pháp: (name, currentLevel, targetLevel, avatar) hoặc (name, targetLevel, avatar)
    */
-  createUser(name, currentLevelOrTarget = "level_0", targetLevel = "target_hsk2", avatar = "🐼") {
+  createUser(name, currentLevelOrTarget = "level_0", targetLevel = "target_hsk2", avatar = DEFAULT_AVATAR) {
     const trimmedName = (name || "Học Viên").trim();
     let curLevel = "level_0";
     let tgtLevel = "target_hsk2";
-    let avt = avatar;
+    let avt = DEFAULT_AVATAR;
 
     if (typeof currentLevelOrTarget === "string" && currentLevelOrTarget.startsWith("level_")) {
       curLevel = currentLevelOrTarget;
       tgtLevel = targetLevel || "target_hsk2";
-      avt = avatar || "🐼";
+      avt = normalizeAvatar(avatar);
     } else {
       tgtLevel = currentLevelOrTarget || "target_hsk2";
-      avt = (typeof targetLevel === "string" && targetLevel.length <= 4) ? targetLevel : "🐼";
+      avt = normalizeAvatar(targetLevel);
     }
 
     // Nếu hồ sơ duy nhất hiện tại là "Học Viên" mặc định, cập nhật trực tiếp
-    if (this.users.length === 1 && (this.users[0].name === "Học Viên" || this.users[0].name === "Đang tải...") && this.users[0].examHistory.length === 0) {
+    if (this.users.length === 1 && (this.users[0].name === "Học Viên" || this.users[0].name === "Đang tải...") && (!this.users[0].examHistory || this.users[0].examHistory.length === 0)) {
       const updated = this.createDefaultUser(trimmedName, curLevel, tgtLevel, avt);
       this.users[0] = { ...updated, id: this.users[0].id };
       this.currentUser = this.users[0];
@@ -277,6 +588,44 @@ export class UserManager {
     this.switchUser(newUser.id);
     this.syncStudentToCloud(newUser);
     return newUser;
+  }
+
+  /**
+   * Cập nhật hồ sơ người học hiện tại tại chỗ (giữ nguyên điểm XP, lịch sử thi và tiến trình đã học)
+   */
+  updateCurrentProfile(name, currentLevel = "level_0", targetLevel = "target_hsk2", avatar = DEFAULT_AVATAR) {
+    if (!this.currentUser) {
+      return this.createUser(name, currentLevel, targetLevel, avatar);
+    }
+    const trimmedName = (name || this.currentUser.name || "Học Viên").trim();
+    const curLevel = currentLevel || this.currentUser.currentLevel || "level_0";
+    const tgtLevel = targetLevel || this.currentUser.targetLevel || "target_hsk2";
+    const avt = normalizeAvatar(avatar || this.currentUser.avatar);
+
+    this.currentUser.name = trimmedName;
+    this.currentUser.currentLevel = curLevel;
+    this.currentUser.targetLevel = tgtLevel;
+    this.currentUser.target = tgtLevel;
+    this.currentUser.avatar = avt;
+    this.currentUser.roadmap = this.normalizeRoadmap(this.currentUser.roadmap, curLevel);
+
+    if (!Array.isArray(this.currentUser.activityLogs)) {
+      this.currentUser.activityLogs = [];
+    }
+    const curLabel = LEVEL_LABELS[curLevel] || curLevel;
+    const tgtLabel = TARGET_LABELS[tgtLevel] || tgtLevel;
+    this.currentUser.activityLogs.unshift({
+      timestamp: new Date().toLocaleString("vi-VN"),
+      action: `Cập nhật hồ sơ học tập: [${curLabel}] -> [${tgtLabel}]`,
+      xpEarned: 0
+    });
+    if (this.currentUser.activityLogs.length > 50) {
+      this.currentUser.activityLogs.pop();
+    }
+
+    this.saveUsers();
+    this.syncStudentToCloud(this.currentUser);
+    return this.currentUser;
   }
 
   /**
@@ -300,6 +649,11 @@ export class UserManager {
   deleteUser(userId) {
     this.users = this.users.filter(u => u.id !== userId);
     this.saveUsers();
+    try {
+      localStorage.removeItem(`tiengtrungdema_writing_history_v1_${userId}`);
+    } catch (e) {
+      // ignore storage cleanup errors
+    }
     if (this.currentUserId === userId) {
       this.currentUser = this.users[0] || null;
       this.currentUserId = this.currentUser ? this.currentUser.id : "";
@@ -369,10 +723,13 @@ export class UserManager {
   completeStageLesson(stageKey) {
     if (!this.currentUser || !this.currentUser.roadmap || !this.currentUser.roadmap[stageKey]) return null;
     const stage = this.currentUser.roadmap[stageKey];
+    const alreadyCompleted = Boolean(stage.completedLesson);
     stage.completedLesson = true;
     stage.progress = 100;
     stage.readyForTest = true;
-    this.addXP(40, `Hoàn thành xuất sắc bài tập [${stage.name}]`);
+    if (!alreadyCompleted) {
+      this.addXP(40, `Hoàn thành xuất sắc bài tập [${stage.name}]`);
+    }
     this.saveUsers();
     return stage;
   }
@@ -411,7 +768,7 @@ export class UserManager {
         this.currentUser.currentLevel = nextLevelMap[nextKey];
       }
 
-      this.addXP(100, `🎉 Vượt qua bài test nâng cấp! Đã mở khóa [${nextStage.name}]`);
+      this.addXP(100, `Vượt qua bài test nâng cấp! Đã mở khóa [${nextStage.name}]`);
       this.saveUsers();
       return {
         graduatedAll: false,
@@ -421,7 +778,7 @@ export class UserManager {
     } else {
       // Đã tốt nghiệp toàn bộ lộ trình
       this.currentUser.currentLevel = "level_academic";
-      this.addXP(200, `🎓 XUẤT SẮC TỐT NGHIỆP TOÀN BỘ LỘ TRÌNH TIẾNG TRUNG HỌC THUẬT!`);
+      this.addXP(200, `XUẤT SẮC TỐT NGHIỆP TOÀN BỘ LỘ TRÌNH TIẾNG TRUNG HỌC THUẬT!`);
       this.saveUsers();
       return {
         graduatedAll: true,
@@ -540,7 +897,7 @@ export class UserManager {
     let rewardGranted = false;
     if (isCompleted && !goal.rewardClaimed) {
       goal.rewardClaimed = true;
-      this.addXP(50, "🎯 Hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay!");
+      this.addXP(50, "Hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay!");
       rewardGranted = true;
     }
     this.saveUsers();
@@ -614,12 +971,13 @@ export class UserManager {
         if (roadmap[k].unlocked) currentStageName = roadmap[k].name;
       }
       const latestExam = (u.examHistory && u.examHistory.length > 0)
-        ? u.examHistory[u.examHistory.length - 1]
+        ? u.examHistory[0]
         : null;
+      const examMetrics = formatExamMetrics(latestExam);
       return {
         id: u.id,
         name: u.name,
-        avatar: u.avatar || "🐼",
+        avatar: normalizeAvatar(u.avatar),
         currentLevel: u.currentLevel,
         currentLevelLabel: LEVEL_LABELS[u.currentLevel] || u.currentLevel,
         targetLevel: u.targetLevel,
@@ -632,12 +990,14 @@ export class UserManager {
         totalStages: 7,
         currentStageName,
         examsCount: u.examHistory ? u.examHistory.length : 0,
-        latestExamScore: latestExam ? `${latestExam.score}/${latestExam.total}` : "Chưa thi",
+        latestExamScore: examMetrics ? examMetrics.scoreDisplay : "Chưa thi",
+        latestExamPercent: examMetrics ? examMetrics.scorePercent : null,
+        latestExamPassed: examMetrics ? examMetrics.isPassed : null,
         latestExamTitle: latestExam ? latestExam.examTitle : "",
         latestExamDate: latestExam ? latestExam.date : "",
         srsCount: u.srsCards ? Object.keys(u.srsCards).length : 0,
         notebookCount: u.notebook ? u.notebook.length : 0,
-        activityLogs: u.activityLogs || []
+        activityLogs: (u.activityLogs || []).slice(0, 10)
       };
     });
   }
@@ -689,15 +1049,16 @@ export class UserManager {
     const user = userId ? this.users.find(u => u.id === userId) : this.currentUser;
     if (!user) return null;
 
+    const normalizedAvatar = normalizeAvatar(user.avatar);
     const payload = {
       app: "tiengtrungdema",
       type: "student_progress_sync",
-      v: "3.3",
+      v: "3.4",
       timestamp: new Date().toISOString(),
       student: {
         id: user.id,
         name: user.name,
-        avatar: user.avatar,
+        avatar: normalizedAvatar,
         currentLevel: user.currentLevel,
         targetLevel: user.targetLevel,
         xp: user.xp,
@@ -706,25 +1067,30 @@ export class UserManager {
         lastActiveDate: user.lastActiveDate,
         roadmap: user.roadmap,
         examHistory: user.examHistory || [],
-        activityLogs: (user.activityLogs || []).slice(-15)
+        activityLogs: (user.activityLogs || []).slice(0, 15),
+        learningProgress: normalizeLearningProgress(user.learningProgress)
       }
     };
 
     const base64Str = encodeUtf8Base64(JSON.stringify(payload));
     const latestExam = (user.examHistory && user.examHistory.length > 0)
-      ? user.examHistory[user.examHistory.length - 1]
+      ? user.examHistory[0]
       : null;
+    const examMetrics = formatExamMetrics(latestExam);
+    const latestExamText = examMetrics
+      ? `${examMetrics.scoreDisplay} (${latestExam.examTitle || ""})`
+      : "Chưa thi";
 
-    const summaryText = 
-`🎓 [TIENGTRUNGDEMA - BÁO CÁO TIẾN ĐỘ HỌC TẬP]
-👤 Học viên: ${user.name} (${user.avatar})
-🎯 Trình độ: ${LEVEL_LABELS[user.currentLevel] || user.currentLevel}
-🚀 Mục tiêu: ${TARGET_LABELS[user.targetLevel] || user.targetLevel}
-⚡ Điểm XP: ${user.xp} XP | 🔥 Chuỗi ngày: ${user.streak} ngày
-📝 Bài thi gần nhất: ${latestExam ? `${latestExam.score}/${latestExam.total} (${latestExam.examTitle})` : "Chưa thi"}
-📅 Cập nhật: ${new Date().toLocaleString("vi-VN")}
+    const summaryText =
+`[TIENGTRUNGDEMA - BÁO CÁO TIẾN ĐỘ HỌC TẬP]
+Học viên: ${user.name} (${normalizedAvatar})
+Trình độ: ${LEVEL_LABELS[user.currentLevel] || user.currentLevel}
+Mục tiêu: ${TARGET_LABELS[user.targetLevel] || user.targetLevel}
+Điểm XP: ${user.xp} XP | Chuỗi ngày: ${user.streak} ngày
+Bài thi gần nhất: ${latestExamText}
+Cập nhật: ${new Date().toLocaleString("vi-VN")}
 --------------------------------------
-🔑 Mã đồng bộ cho Giáo Viên:
+Mã đồng bộ cho Giáo Viên:
 TTDM-SYNC-${base64Str}`;
 
     return {
@@ -752,21 +1118,40 @@ TTDM-SYNC-${base64Str}`;
       }
 
       const s = data.student;
-      const existingIndex = this.users.findIndex(u => u.id === s.id || (u.name.toLowerCase() === s.name.toLowerCase() && u.avatar === s.avatar));
+      const normalizedAvatar = normalizeAvatar(s.avatar);
+      const normalizedLP = normalizeLearningProgress(s.learningProgress);
+      const hasValidStudentId = typeof s.id === "string" && Boolean(s.id.trim());
+      const existingIndex = this.users.findIndex(
+        u =>
+          (hasValidStudentId && u.id === s.id) ||
+          (typeof u.name === "string" && typeof s.name === "string" && u.name.toLowerCase() === s.name.toLowerCase() && normalizeAvatar(u.avatar) === normalizedAvatar)
+      );
 
       if (existingIndex >= 0) {
         const current = this.users[existingIndex];
         this.users[existingIndex] = {
           ...current,
           ...s,
+          id: hasValidStudentId ? s.id : (typeof current.id === "string" && current.id.trim() ? current.id : generateUserId()),
+          avatar: normalizedAvatar,
           xp: Math.max(current.xp || 0, s.xp || 0),
           streak: Math.max(current.streak || 1, s.streak || 1),
           lastActiveDate: s.lastActiveDate || current.lastActiveDate,
           roadmap: { ...(current.roadmap || {}), ...(s.roadmap || {}) },
-          examHistory: s.examHistory && s.examHistory.length > 0 ? s.examHistory : (current.examHistory || [])
+          examHistory: s.examHistory && s.examHistory.length > 0 ? s.examHistory : (current.examHistory || []),
+          learningProgress: normalizeLearningProgress(s.learningProgress || current.learningProgress)
         };
       } else {
-        this.users.push(s);
+        this.users.push({
+          srsCards: {},
+          notebook: [],
+          examHistory: [],
+          activityLogs: [],
+          ...s,
+          id: hasValidStudentId ? s.id : generateUserId(),
+          avatar: normalizedAvatar,
+          learningProgress: normalizedLP
+        });
       }
 
       this.saveUsers();
@@ -789,14 +1174,14 @@ TTDM-SYNC-${base64Str}`;
         timestamp: new Date().toLocaleString("vi-VN"),
         id: targetUser.id,
         name: targetUser.name,
-        avatar: targetUser.avatar,
+        avatar: normalizeAvatar(targetUser.avatar),
         currentLevel: LEVEL_LABELS[targetUser.currentLevel] || targetUser.currentLevel,
         targetLevel: TARGET_LABELS[targetUser.targetLevel] || targetUser.targetLevel,
         xp: targetUser.xp,
         streak: targetUser.streak,
         lastActiveDate: targetUser.lastActiveDate,
         latestExam: (targetUser.examHistory && targetUser.examHistory.length > 0)
-          ? targetUser.examHistory[targetUser.examHistory.length - 1]
+          ? targetUser.examHistory[0]
           : null
       };
 

@@ -1,5 +1,5 @@
 /**
- * tiengtrungdema — Data Nội Dung Bài Học Tương Tác Theo Chặng & Hướng Dẫn Sử Dụng
+ * tiengtrungdema - Data Nội Dung Bài Học Tương Tác Theo Chặng & Hướng Dẫn Sử Dụng
  */
 
 export const ROADMAP_LESSONS = {
@@ -25,11 +25,11 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Bộ Thủ Hán Tự Nền Tảng Có Phát Âm Bản Ngữ",
         vocabList: [
-          { hanzi: "氵", pinyin: "shuǐ", mean: "Bộ Thủy (Nước, sông suối) • Ví dụ: 汉 (Hán), 洗 (Tẩy), 没 (Một)" },
-          { hanzi: "亻", pinyin: "rén", mean: "Bộ Nhân đứng (Con người) • Ví dụ: 你 (Bạn), 他 (Anh ấy), 们 (Chúng tôi)" },
-          { hanzi: "口", pinyin: "kǒu", mean: "Bộ Khẩu (Miệng, lời nói) • Ví dụ: 叫 (Gọi), 吃 (Ăn), 喝 (Uống)" },
-          { hanzi: "木", pinyin: "mù", mean: "Bộ Mộc (Cây cối, gỗ) • Ví dụ: 机 (Cơ), 析 (Tích), 本 (Bản)" },
-          { hanzi: "讠", pinyin: "yán", mean: "Bộ Ngôn (Lời nói, ngôn ngữ) • Ví dụ: 论 (Luận), 设 (Thiết), 词 (Từ)" }
+          { hanzi: "氵", pinyin: "shuǐ", mean: "Bộ Thủy (Nước, sông suối) - Ví dụ: 汉 (Hán), 洗 (Tẩy), 没 (Một)" },
+          { hanzi: "亻", pinyin: "rén", mean: "Bộ Nhân đứng (Con người) - Ví dụ: 你 (Bạn), 他 (Anh ấy), 们 (Chúng tôi)" },
+          { hanzi: "口", pinyin: "kǒu", mean: "Bộ Khẩu (Miệng, lời nói) - Ví dụ: 叫 (Gọi), 吃 (Ăn), 喝 (Uống)" },
+          { hanzi: "木", pinyin: "mù", mean: "Bộ Mộc (Cây cối, gỗ) - Ví dụ: 机 (Cơ), 析 (Tích), 本 (Bản)" },
+          { hanzi: "讠", pinyin: "yán", mean: "Bộ Ngôn (Lời nói, ngôn ngữ) - Ví dụ: 论 (Luận), 设 (Thiết), 词 (Từ)" }
         ]
       },
       {
@@ -67,9 +67,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Mẫu Câu Thực Hành Giao Tiếp",
         vocabList: [
-          { hanzi: "学习", pinyin: "xuéxí", mean: "Học tập • 我们每天都在认真学习汉语。" },
-          { hanzi: "准备", pinyin: "zhǔnbèi", mean: "Chuẩn bị • 我们已经为考试做好了准备。" },
-          { hanzi: "帮助", pinyin: "bāngzhù", mean: "Giúp đỡ • 谢谢你的热情帮助！" }
+          { hanzi: "学习", pinyin: "xuéxí", mean: "Học tập - 我们每天都在认真学习汉语。" },
+          { hanzi: "准备", pinyin: "zhǔnbèi", mean: "Chuẩn bị - 我们已经为考试做好了准备。" },
+          { hanzi: "帮助", pinyin: "bāngzhù", mean: "Giúp đỡ - 谢谢你的热情帮助！" }
         ]
       },
       {
@@ -106,9 +106,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Từ Vựng Trọng Tâm HSK 3",
         vocabList: [
-          { hanzi: "提高", pinyin: "tígāo", mean: "Nâng cao • 显著提高学术汉语水平。" },
-          { hanzi: "解决", pinyin: "jiějué", mean: "Giải quyết • 成功解决了学习中的难题。" },
-          { hanzi: "清楚", pinyin: "qīngchu", mean: "Rõ ràng, sáng tỏ • 请把问题解释清楚。" }
+          { hanzi: "提高", pinyin: "tígāo", mean: "Nâng cao - 显著提高学术汉语水平。" },
+          { hanzi: "解决", pinyin: "jiějué", mean: "Giải quyết - 成功解决了学习中的难题。" },
+          { hanzi: "清楚", pinyin: "qīngchu", mean: "Rõ ràng, sáng tỏ - 请把问题解释清楚。" }
         ]
       },
       {
@@ -145,9 +145,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Từ Vựng Trọng Tâm HSK 4",
         vocabList: [
-          { hanzi: "关键", pinyin: "guānjiàn", mean: "Mấu chốt • 抓住了解决问题的关键环节。" },
-          { hanzi: "考虑", pinyin: "kǎolǜ", mean: "Cân nhắc, suy xét • 需要全面考虑各种实际情况。" },
-          { hanzi: "顺利", pinyin: "shùnlì", mean: "Thuận lợi • 祝你面试工作一切顺利。" }
+          { hanzi: "关键", pinyin: "guānjiàn", mean: "Mấu chốt - 抓住了解决问题的关键环节。" },
+          { hanzi: "考虑", pinyin: "kǎolǜ", mean: "Cân nhắc, suy xét - 需要全面考虑各种实际情况。" },
+          { hanzi: "顺利", pinyin: "shùnlì", mean: "Thuận lợi - 祝你面试工作一切顺利。" }
         ]
       },
       {
@@ -185,9 +185,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Thuật Ngữ & Từ Vựng Báo Chí HSK 5",
         vocabList: [
-          { hanzi: "趋势", pinyin: "qūshì", mean: "Xu thế • 清晰展现了全球变暖的演进趋势。" },
-          { hanzi: "核心", pinyin: "héxīn", mean: "Cốt lõi • 科技创新是现代产业升级的核心驱动力。" },
-          { hanzi: "价值", pinyin: "jiàzhí", mean: "Giá trị • 蕴含着深刻的当代伦理与社会价值。" }
+          { hanzi: "趋势", pinyin: "qūshì", mean: "Xu thế - 清晰展现了全球变暖的演进趋势。" },
+          { hanzi: "核心", pinyin: "héxīn", mean: "Cốt lõi - 科技创新是现代产业升级的核心驱动力。" },
+          { hanzi: "价值", pinyin: "jiàzhí", mean: "Giá trị - 蕴含着深刻的当代伦理与社会价值。" }
         ]
       },
       {
@@ -225,9 +225,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Từ Vựng & Cấu Trúc HSK 6",
         vocabList: [
-          { hanzi: "阐述", pinyin: "chǎnshù", mean: "Xiển thuật • 深刻阐述了文化交融与创新的历史逻辑。" },
-          { hanzi: "渊博", pinyin: "yuānbó", mean: "Uyên bác • 展现了极为渊博的跨学科人文底蕴。" },
-          { hanzi: "涵义", pinyin: "hányì", mean: "Hàm nghĩa • 剖析古汉语经典词汇的多重哲理涵义。" }
+          { hanzi: "阐述", pinyin: "chǎnshù", mean: "Xiển thuật - 深刻阐述了文化交融与创新的历史逻辑。" },
+          { hanzi: "渊博", pinyin: "yuānbó", mean: "Uyên bác - 展现了极为渊博的跨学科人文底蕴。" },
+          { hanzi: "涵义", pinyin: "hányì", mean: "Hàm nghĩa - 剖析古汉语经典词汇的多重哲理涵义。" }
         ]
       },
       {
@@ -265,9 +265,9 @@ export const ROADMAP_LESSONS = {
       {
         title: "2. Thuật Ngữ Nghiên Cứu & Bảo Vệ Luận Văn",
         vocabList: [
-          { hanzi: "答辩", pinyin: "dábiàn", mean: "Bảo vệ luận án • 顺利通过硕士/博士学位论文答辩。" },
-          { hanzi: "假设", pinyin: "jiǎshè", mean: "Giả thuyết • 验证关于复杂系统演进的初始假设。" },
-          { hanzi: "范式", pinyin: "fànshì", mean: "Hệ hình paradigm • 深刻重塑跨学科科学研究的基本范式。" }
+          { hanzi: "答辩", pinyin: "dábiàn", mean: "Bảo vệ luận án - 顺利通过硕士/博士学位论文答辩。" },
+          { hanzi: "假设", pinyin: "jiǎshè", mean: "Giả thuyết - 验证关于复杂系统演进的初始假设。" },
+          { hanzi: "范式", pinyin: "fànshì", mean: "Hệ hình paradigm - 深刻重塑跨学科科学研究的基本范式。" }
         ]
       },
       {
@@ -292,15 +292,15 @@ export const USER_GUIDE_DATA = {
     title: "1. Hướng Dẫn Lộ Trình Học Cá Nhân Hóa (7 Chặng HSK 1 - HSK 6 & Học Thuật)",
     content: `
       <div class="guide-step-card">
-        <strong>🎯 Mục Đích:</strong>
+        <strong>Mục Đích:</strong>
         <p>Lộ trình học tập được thiết kế phân tầng khoa học và tuần tự qua 7 chặng từ HSK 1, HSK 2, HSK 3, HSK 4, HSK 5, HSK 6 đến Học thuật Luận văn chuyên sâu IMRaD. Dữ liệu tiến độ và XP hoàn toàn riêng biệt cho từng người học.</p>
       </div>
       <div class="guide-step-card">
-        <strong>🚀 Cách Học:</strong>
+        <strong>Cách Học:</strong>
         <ol style="padding-left: 20px; line-height: 1.6;">
           <li>Tại tab <em>"Lộ Trình Của Tôi"</em>, bạn sẽ thấy 7 chặng học được đánh số liên tục từ Chặng 1 đến Chặng 7.</li>
           <li>Bấm vào nút <strong>"Học Ngay"</strong> trên chặng đã mở khóa để mở bài học tương tác.</li>
-          <li>Đọc phần lý thuyết, bấm nút <strong>"🔊 Nghe"</strong> để nghe phát âm chuẩn bản ngữ của các từ vựng cốt lõi.</li>
+          <li>Đọc phần lý thuyết, bấm nút <strong>"Nghe"</strong> để nghe phát âm chuẩn bản ngữ của các từ vựng cốt lõi.</li>
           <li>Làm bài tập trắc nghiệm củng cố (Mini-Quiz).</li>
           <li>Bấm nút <strong>"Hoàn Thành Bài Học (+XP)"</strong> để kích hoạt bài test nâng cấp. Vượt qua bài test đạt >= 70% để hệ thống tự động mở khóa chặng tiếp theo!</li>
         </ol>
@@ -312,16 +312,16 @@ export const USER_GUIDE_DATA = {
     title: "2. Hướng Dẫn Từ Điển & Sổ Tay Từ Vựng HSK",
     content: `
       <div class="guide-step-card">
-        <strong>📚 Kho Từ Vựng Toàn Diện:</strong>
+        <strong>Kho Từ Vựng Toàn Diện:</strong>
         <p>Hơn 200+ mục từ vựng tinh hoa, phân bổ rõ ràng từ HSK 1, HSK 2, HSK 3, HSK 4, HSK 5, HSK 6 đến Học thuật Luận văn chuyên ngành IMRaD.</p>
       </div>
       <div class="guide-step-card">
-        <strong>🔍 Cách Tra Cứu &amp; Sử Dụng:</strong>
+        <strong>Cách Tra Cứu &amp; Sử Dụng:</strong>
         <ul style="padding-left: 20px; line-height: 1.6;">
           <li><strong>Bộ lọc cấp độ nhanh:</strong> Bấm vào các nút tròn <em>[Tất Cả], [HSK 1], [HSK 2], [HSK 3], [HSK 4], [HSK 5], [Học Thuật / HSK 6]</em> ở đầu trang để xem ngay các từ vựng theo trình độ.</li>
           <li><strong>Ô tìm kiếm thông minh:</strong> Gõ bất kỳ ký tự chữ Hán, Bính âm Pinyin (có dấu hoặc không dấu), Âm Hán Việt hoặc nghĩa tiếng Việt.</li>
-          <li><strong>☆ Lưu Sổ Tay:</strong> Bấm vào nút <em>"☆ Lưu Sổ Tay"</em> trên thẻ từ để lưu vào bộ sưu tập cá nhân. Sau đó, bấm nút <em>"⭐ Sổ Tay Của Tôi"</em> để ôn tập lại những từ bạn quan tâm nhất.</li>
-          <li><strong>🔊 Nghe Phát Âm:</strong> Bấm nút <em>"Nghe"</em> trên mỗi từ để nghe giọng đọc bản ngữ Bắc Kinh chuẩn xác 100%.</li>
+          <li><strong>Lưu Sổ Tay:</strong> Bấm vào nút <em>"Lưu Sổ Tay"</em> trên thẻ từ để lưu vào bộ sưu tập cá nhân. Sau đó, bấm nút <em>"Sổ Tay Của Tôi"</em> để ôn tập lại những từ bạn quan tâm nhất.</li>
+          <li><strong>Nghe Phát Âm:</strong> Bấm nút <em>"Nghe"</em> trên mỗi từ để nghe giọng đọc bản ngữ Bắc Kinh chuẩn xác 100%.</li>
           <li><strong>Tập Viết / Luyện Đọc:</strong> Bấm <em>"Tập Viết"</em> để chuyển ngay sang bảng luyện nét chữ đó, hoặc bấm <em>"Luyện Đọc"</em> để thử thách giọng phát âm AI.</li>
         </ul>
       </div>
@@ -332,11 +332,11 @@ export const USER_GUIDE_DATA = {
     title: "3. Hướng Dẫn Ôn Tập Flashcards Thông Minh SM-2",
     content: `
       <div class="guide-step-card">
-        <strong>🧠 Thuật Toán Khoa Học SuperMemo-2 (SM-2):</strong>
+        <strong>Thuật Toán Khoa Học SuperMemo-2 (SM-2):</strong>
         <p>Hệ thống tự động tính toán khoảng cách lặp lại (Spaced Repetition) dựa trên độ khó và khả năng ghi nhớ của não bộ, giúp ghi nhớ từ vựng vĩnh viễn.</p>
       </div>
       <div class="guide-step-card">
-        <strong>🃏 Cách Ôn Tập Thẻ:</strong>
+        <strong>Cách Ôn Tập Thẻ:</strong>
         <ol style="padding-left: 20px; line-height: 1.6;">
           <li>Mặt trước hiển thị Chữ Hán to và Âm Hán Việt. Hãy thử nhớ lại Bính âm và Nghĩa tiếng Việt.</li>
           <li><strong>Bấm vào thẻ</strong> để lật mặt sau 3D: Xem Bính âm Pinyin, Nghĩa chi tiết, Bộ thủ, Chiết tự câu chuyện và Câu ví dụ học thuật có nút nghe.</li>
@@ -402,11 +402,11 @@ export const USER_GUIDE_DATA = {
     title: "6. Hướng Dẫn Phòng Thi Chuẩn CBT HSK",
     content: `
       <div class="guide-step-card">
-        <strong>📝 Kiểm Định Năng Lực Trực Tuyến:</strong>
+        <strong>Kiểm Định Năng Lực Trực Tuyến:</strong>
         <p>Hệ thống cung cấp các đề thi chuẩn HSK (từ HSK 1-2, HSK 3-4 đến HSK 5-6 và Học thuật) mô phỏng chính xác giao diện thi máy tính (CBT - Computer-Based Testing) tại các trường đại học.</p>
       </div>
       <div class="guide-step-card">
-        <strong>📜 Giấy Chứng Nhận Thành Tích &amp; In PDF:</strong>
+        <strong>Giấy Chứng Nhận Thành Tích &amp; In PDF:</strong>
         <ul style="padding-left: 20px; line-height: 1.6;">
           <li>Mỗi đề thi có đồng hồ đếm ngược thời gian làm bài thực tế.</li>
           <li>Sau khi hoàn thành, bấm <strong>"Nộp Bài Chấm Điểm"</strong>: Hệ thống sẽ tự động chấm điểm và xuất Giấy chứng nhận có in họ tên học viên và mã tra cứu bảo mật.</li>
@@ -420,11 +420,11 @@ export const USER_GUIDE_DATA = {
     title: "7. Quản Lý Hồ Sơ Cá Nhân & Lưu Trữ Lịch Sử Học Tập",
     content: `
       <div class="guide-step-card">
-        <strong>👤 Hệ Thống Đa Người Học Độc Lập:</strong>
+        <strong>Hệ Thống Đa Người Học Độc Lập:</strong>
         <p>Ứng dụng cho phép tạo nhiều hồ sơ học viên trên cùng một thiết bị. Dữ liệu lộ trình học, điểm số bài thi, lịch sử làm bài và sổ tay từ vựng của mỗi người học được lưu trữ độc lập và bảo toàn vĩnh viễn.</p>
       </div>
       <div class="guide-step-card">
-        <strong>📊 Cách Quản Lý Hồ Sơ &amp; Sao Lưu Dữ Liệu:</strong>
+        <strong>Cách Quản Lý Hồ Sơ &amp; Sao Lưu Dữ Liệu:</strong>
         <ul style="padding-left: 20px; line-height: 1.6;">
           <li><strong>Đổi Người Học:</strong> Bấm vào thanh thông tin học viên ở góc phải trên cùng để chuyển đổi nhanh giữa các học viên hoặc bấm tạo thêm hồ sơ học viên mới.</li>
           <li><strong>Tùy Biến Avatar &amp; Cấp Độ:</strong> Tại tab <em>"Hồ Sơ &amp; Lịch Sử"</em>, bạn có thể chọn lại Avatar đậm chất văn hóa Trung Hoa và cập nhật mục tiêu học tập.</li>

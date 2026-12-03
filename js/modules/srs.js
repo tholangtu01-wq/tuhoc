@@ -19,7 +19,7 @@ export class SRSEngine {
     return {};
   }
 
-  getCardState(vocabId) {
+  getCardState(vocabId, now = Date.now()) {
     const cards = this.getUserCards();
     if (cards[vocabId]) return cards[vocabId];
 
@@ -29,26 +29,24 @@ export class SRSEngine {
       interval: 0,
       easeFactor: 2.5,
       lastReviewed: null,
-      dueDate: Date.now()
+      dueDate: now
     };
   }
 
-  getDueCards() {
-    const now = Date.now();
+  getDueCards(now = Date.now()) {
     return this.initialVocabList.filter(item => {
-      const state = this.getCardState(item.id);
+      const state = this.getCardState(item.id, now);
       return !state.dueDate || state.dueDate <= now;
     });
   }
 
-  getStats() {
-    const now = Date.now();
+  getStats(now = Date.now()) {
     let dueCount = 0;
     let learningCount = 0;
     let masteredCount = 0;
 
     for (const item of this.initialVocabList) {
-      const state = this.getCardState(item.id);
+      const state = this.getCardState(item.id, now);
       if (!state.dueDate || state.dueDate <= now) dueCount++;
       if (state.reps >= 3) {
         masteredCount++;

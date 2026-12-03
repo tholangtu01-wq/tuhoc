@@ -28,13 +28,19 @@ export class HanziWritingCanvas {
     this.isDrawing = false;
     this.activePointerId = null;
     this.rafPending = false;
+    this.lastPointerType = "mouse";
+    this.lastPenTime = 0;
+    this._eventsBound = false;
+    this._initialized = false;
+    this.resizeTimer = null;
 
     this.initCanvas();
     this.bindEvents();
     this.render();
+    this.ensureFontLoadedForChar(this.charToPractice);
 
     // Tự động vẽ lại khi phông chữ viết tay (LXGW WenKai / Ma Shan Zheng) hoàn tất tải
-    if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
+    if (typeof document !== "undefined" && document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
       document.fonts.ready.then(() => {
         this.render();
       }).catch(() => {});
@@ -48,14 +54,28 @@ export class HanziWritingCanvas {
     return 3.0; // gel
   }
 
-  initCanvas() {
+  initCanvas(shouldRenderAfter = this._initialized) {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
-    let width = Math.round(rect.width || 320);
-    let height = Math.round(rect.height || 320);
+    const hasValidRect = Boolean(rect && rect.width >= 60 && rect.height >= 60);
 
-    if (width < 60) width = 320;
-    if (height < 60) height = 320;
+    // Khi tab tập viết đang ẩn (rect.width <= 0), giữ nguyên kích thước logic và các nét đã viết
+    if (!hasValidRect && this._initialized && this.displayWidth >= 60 && this.displayHeight >= 60) {
+      return false;
+    }
+
+    const width = hasValidRect ? Math.round(rect.width) : 320;
+    const height = hasValidRect ? Math.round(rect.height) : 320;
+    const oldW = this.displayWidth || 0;
+    const oldH = this.displayHeight || 0;
+    const oldDpr = this.dpr || 0;
+
+    if (this._initialized && oldW === width && oldH === height && oldDpr === dpr) {
+      if (shouldRenderAfter) {
+        this.render();
+      }
+      return true;
+    }
 
     this.canvas.width = Math.floor(width * dpr);
     this.canvas.height = Math.floor(height * dpr);
@@ -68,6 +88,27 @@ export class HanziWritingCanvas {
     this.displayWidth = width;
     this.displayHeight = height;
     this.dpr = dpr;
+
+    if (oldW > 0 && oldH > 0 && (oldW !== width || oldH !== height)) {
+      const scaleX = width / oldW;
+      const scaleY = height / oldH;
+      for (const stroke of this.strokes) {
+        for (const pt of stroke) {
+          pt.x *= scaleX;
+          pt.y *= scaleY;
+        }
+      }
+      for (const pt of this.currentStroke) {
+        pt.x *= scaleX;
+        pt.y *= scaleY;
+      }
+    }
+
+    this._initialized = true;
+    if (shouldRenderAfter) {
+      this.render();
+    }
+    return true;
   }
 
   /**
@@ -138,12 +179,24 @@ export class HanziWritingCanvas {
   }
 
   bindEvents() {
-    this.lastPointerType = "mouse";
-    this.lastPenTime = 0;
+    if (this._eventsBound) return;
+    this._eventsBound = true;
+
+    const preventNativeGesture = (e) => {
+      if (e && e.cancelable !== false && typeof e.preventDefault === "function") {
+        e.preventDefault();
+      }
+    };
 
     const startDraw = (e) => {
-      const pType = e.pointerType || (e.touches ? "touch" : "mouse");
+      preventNativeGesture(e);
+      const pType = e.pointerType || (e.touches || e.changedTouches ? "touch" : "mouse");
       if (this.shouldRejectTouch(pType)) return;
+
+      // Tránh con trỏ phụ ghi đè nét đang vẽ
+      if (this.isDrawing && this.activePointerId !== null && e.pointerId !== undefined && e.pointerId !== this.activePointerId) {
+        return;
+      }
 
       if (pType === "pen") {
         this.lastPointerType = "pen";
@@ -152,7 +205,6 @@ export class HanziWritingCanvas {
         this.lastPointerType = pType;
       }
 
-      if (e.cancelable && e.preventDefault) e.preventDefault();
       this.isDrawing = true;
       this.activePointerId = e.pointerId !== undefined ? e.pointerId : null;
       const rect = this.canvas.getBoundingClientRect();
@@ -161,14 +213,15 @@ export class HanziWritingCanvas {
     };
 
     const draw = (e) => {
+      const pType = e.pointerType || (e.touches || e.changedTouches ? "touch" : "mouse");
+      if (this.isDrawing || pType === "touch") {
+        preventNativeGesture(e);
+      }
       if (!this.isDrawing) return;
       if (this.activePointerId !== null && e.pointerId !== undefined && e.pointerId !== this.activePointerId) return;
-
-      const pType = e.pointerType || (e.touches ? "touch" : "mouse");
       if (this.shouldRejectTouch(pType)) return;
       if (pType === "pen") this.lastPenTime = Date.now();
 
-      if (e.cancelable && e.preventDefault) e.preventDefault();
       const rect = this.canvas.getBoundingClientRect();
 
       // Sử dụng getCoalescedEvents để lấy toàn bộ điểm mẫu tần số cao (240Hz Apple Pencil trên iPad)
@@ -186,9 +239,18 @@ export class HanziWritingCanvas {
     };
 
     const endDraw = (e) => {
-      if (!this.isDrawing) return;
-      if (this.activePointerId !== null && e.pointerId !== undefined && e.pointerId !== this.activePointerId) return;
-      if (e.cancelable && e.preventDefault) e.preventDefault();
+      const pType = e.pointerType || (e.touches || e.changedTouches ? "touch" : "mouse");
+      const isActiveMatch = this.isDrawing && (this.activePointerId === null || e.pointerId === undefined || e.pointerId === this.activePointerId);
+
+      if (isActiveMatch || pType === "touch") {
+        preventNativeGesture(e);
+      }
+      if (pType === "pen" && (isActiveMatch || !this.isDrawing)) {
+        this.lastPointerType = "pen";
+        this.lastPenTime = Date.now();
+      }
+      if (!isActiveMatch) return;
+
       this.isDrawing = false;
       this.activePointerId = null;
 
@@ -210,6 +272,9 @@ export class HanziWritingCanvas {
 
     if (typeof window !== "undefined" && window.PointerEvent) {
       this.canvas.addEventListener("pointerdown", (e) => {
+        preventNativeGesture(e);
+        const pType = e.pointerType || "mouse";
+        if (this.shouldRejectTouch(pType)) return;
         try { this.canvas.setPointerCapture?.(e.pointerId); } catch (_) {}
         startDraw(e);
       });
@@ -220,6 +285,10 @@ export class HanziWritingCanvas {
       };
       this.canvas.addEventListener("pointerup", endPointer);
       this.canvas.addEventListener("pointercancel", endPointer);
+      this.canvas.addEventListener("lostpointercapture", endPointer);
+      // Chặn cuộn trang, phóng to và menu chọn văn bản khi chạm lòng bàn tay/ngón tay trên iPadOS Safari
+      this.canvas.addEventListener("touchstart", preventNativeGesture, { passive: false });
+      this.canvas.addEventListener("touchmove", preventNativeGesture, { passive: false });
     } else {
       this.canvas.addEventListener("mousedown", startDraw);
       window.addEventListener("mousemove", draw);
@@ -227,6 +296,7 @@ export class HanziWritingCanvas {
       this.canvas.addEventListener("touchstart", startDraw, { passive: false });
       this.canvas.addEventListener("touchmove", draw, { passive: false });
       this.canvas.addEventListener("touchend", endDraw, { passive: false });
+      this.canvas.addEventListener("touchcancel", endDraw, { passive: false });
     }
 
     if (typeof window !== "undefined" && window.addEventListener) {
@@ -235,29 +305,16 @@ export class HanziWritingCanvas {
         this.resizeTimer = setTimeout(() => this.handleResize(), 150);
       });
       window.addEventListener("orientationchange", () => {
-        setTimeout(() => this.handleResize(), 250);
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = setTimeout(() => this.handleResize(), 250);
       });
     }
   }
 
   handleResize() {
-    const oldW = this.displayWidth;
-    const oldH = this.displayHeight;
-    this.initCanvas();
-    const newW = this.displayWidth;
-    const newH = this.displayHeight;
-
-    if (oldW > 0 && oldH > 0 && (oldW !== newW || oldH !== newH)) {
-      const scaleX = newW / oldW;
-      const scaleY = newH / oldH;
-      for (const stroke of this.strokes) {
-        for (const pt of stroke) {
-          pt.x *= scaleX;
-          pt.y *= scaleY;
-        }
-      }
+    if (this.initCanvas(false)) {
+      this.render();
     }
-    this.render();
   }
 
   drawGrid() {
@@ -317,6 +374,28 @@ export class HanziWritingCanvas {
   setFontStyle(style) {
     this.fontStyle = style === "brush" ? "brush" : "kaiti";
     this.render();
+    this.ensureFontLoadedForChar(this.charToPractice);
+  }
+
+  ensureFontLoadedForChar(char) {
+    if (!char || typeof document === "undefined" || !document.fonts || typeof document.fonts.load !== "function") {
+      return;
+    }
+    try {
+      const loads = [
+        Promise.resolve(document.fonts.load('400 100px "LXGW WenKai Lite"', char))
+      ];
+      if (this.fontStyle === "brush") {
+        loads.push(Promise.resolve(document.fonts.load('400 100px "Ma Shan Zheng"', char)));
+      }
+      Promise.all(loads)
+        .then(() => {
+          if (this.charToPractice === char) {
+            this.render();
+          }
+        })
+        .catch(() => {});
+    } catch (_) {}
   }
 
   setInkColor(color) {
@@ -486,6 +565,7 @@ export class HanziWritingCanvas {
   setChar(char) {
     this.charToPractice = char;
     this.clear();
+    this.ensureFontLoadedForChar(char);
   }
 
   toggleGhost(enable) {
