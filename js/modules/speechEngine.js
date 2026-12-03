@@ -268,3 +268,70 @@ export class SpeechEngine {
     return Math.max(0, (maxLen - distance) / maxLen);
   }
 }
+
+/**
+ * Bộ bài luyện nghe phân biệt 4 thanh điệu & cặp thanh dễ nhầm (Tone Perception Drill)
+ * Thiết kế theo cơ sở tri giác ngữ âm L2 (Pelzl, 2019): tập trung cặp Thanh 1-4 và Thanh 2-3
+ */
+export const TONE_DRILL_SETS = [
+  {
+    id: "tone_ma",
+    groupLabel: "Âm tiết 'ma' (4 thanh điệu cơ bản)",
+    options: [
+      { hanzi: "妈", pinyin: "mā", tone: 1, toneLabel: "Thanh 1 (55)", meaning: "Mẹ" },
+      { hanzi: "麻", pinyin: "má", tone: 2, toneLabel: "Thanh 2 (35)", meaning: "Cây gai / Tê" },
+      { hanzi: "马", pinyin: "mǎ", tone: 3, toneLabel: "Thanh 3 (214)", meaning: "Con ngựa" },
+      { hanzi: "骂", pinyin: "mà", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Mắng" }
+    ]
+  },
+  {
+    id: "tone_shu",
+    groupLabel: "Âm tiết 'shu' (4 thanh điệu dễ nhầm)",
+    options: [
+      { hanzi: "书", pinyin: "shū", tone: 1, toneLabel: "Thanh 1 (55)", meaning: "Sách" },
+      { hanzi: "熟", pinyin: "shú", tone: 2, toneLabel: "Thanh 2 (35)", meaning: "Chín / Quen thuộc" },
+      { hanzi: "鼠", pinyin: "shǔ", tone: 3, toneLabel: "Thanh 3 (214)", meaning: "Con chuột" },
+      { hanzi: "树", pinyin: "shù", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Cái cây" }
+    ]
+  },
+  {
+    id: "tone_mai_wen",
+    groupLabel: "Cặp từ mua bán & hỏi han (Thanh 2/3/4)",
+    options: [
+      { hanzi: "买", pinyin: "mǎi", tone: 3, toneLabel: "Thanh 3 (214)", meaning: "Mua" },
+      { hanzi: "卖", pinyin: "mài", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Bán" },
+      { hanzi: "文", pinyin: "wén", tone: 2, toneLabel: "Thanh 2 (35)", meaning: "Văn chương" },
+      { hanzi: "问", pinyin: "wèn", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Hỏi" }
+    ]
+  },
+  {
+    id: "tone_tang",
+    groupLabel: "Âm tiết 'tang' (Khác biệt cao độ đầu âm)",
+    options: [
+      { hanzi: "汤", pinyin: "tāng", tone: 1, toneLabel: "Thanh 1 (55)", meaning: "Canh / Súp" },
+      { hanzi: "糖", pinyin: "táng", tone: 2, toneLabel: "Thanh 2 (35)", meaning: "Đường / Kẹo" },
+      { hanzi: "躺", pinyin: "tǎng", tone: 3, toneLabel: "Thanh 3 (214)", meaning: "Nằm nghỉ" },
+      { hanzi: "烫", pinyin: "tàng", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Nóng bỏng" }
+    ]
+  },
+  {
+    id: "tone_yi",
+    groupLabel: "Âm tiết 'yi' (Thanh 1-2-3-4 rất hay nhầm)",
+    options: [
+      { hanzi: "一", pinyin: "yī", tone: 1, toneLabel: "Thanh 1 (55)", meaning: "Số một" },
+      { hanzi: "移", pinyin: "yí", tone: 2, toneLabel: "Thanh 2 (35)", meaning: "Di chuyển" },
+      { hanzi: "椅", pinyin: "yǐ", tone: 3, toneLabel: "Thanh 3 (214)", meaning: "Cái ghế" },
+      { hanzi: "意", pinyin: "yì", tone: 4, toneLabel: "Thanh 4 (51)", meaning: "Ý nghĩa" }
+    ]
+  },
+  {
+    id: "tone_academic_pairs",
+    groupLabel: "Từ ghép hai âm tiết học thuật & đời sống",
+    options: [
+      { hanzi: "研究", pinyin: "yánjiū", tone: 2, toneLabel: "2 + 1", meaning: "Nghiên cứu" },
+      { hanzi: "实验", pinyin: "shíyàn", tone: 2, toneLabel: "2 + 4", meaning: "Thí nghiệm" },
+      { hanzi: "指导", pinyin: "zhǐdǎo", tone: 3, toneLabel: "3 + 3", meaning: "Hướng dẫn" },
+      { hanzi: "知道", pinyin: "zhīdào", tone: 1, toneLabel: "1 + 4", meaning: "Biết rõ" }
+    ]
+  }
+];

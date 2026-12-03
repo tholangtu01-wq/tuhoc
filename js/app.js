@@ -8,7 +8,7 @@ import { EXAM_SUITES } from "./data/exams.js";
 import { UserManager, LEVEL_LABELS, TARGET_LABELS } from "./modules/userManager.js";
 import { SRSEngine } from "./modules/srs.js";
 import { HanziWritingCanvas } from "./modules/writingCanvas.js";
-import { SpeechEngine } from "./modules/speechEngine.js";
+import { SpeechEngine, TONE_DRILL_SETS } from "./modules/speechEngine.js";
 import { ExamRoom } from "./modules/examRoom.js";
 import { ROADMAP_LESSONS, USER_GUIDE_DATA } from "./data/roadmapLessons.js";
 
@@ -23,6 +23,11 @@ class AppController {
     this.speechTargetIndex = 0;
     this.selectedAvatar = "🐼";
     this.currentLessonStage = "stage1";
+    this.srsRecallMode = "recognition";
+    this.writingMode = "freehand";
+    this.hanziWriterInstance = null;
+    this.writingPracticeHistory = [];
+    this.toneDrillState = { setIndex: 0, targetIndex: 0, correct: 0, total: 0, answered: false };
 
     this.initDOM();
     this.initTheme();
@@ -792,12 +797,7 @@ class AppController {
       btn.addEventListener("click", () => {
         const char = btn.getAttribute("data-char");
         this.switchTab("tabWriting");
-        if (this.writingCanvas) {
-          this.writingCanvas.setChar(char);
-          const infoEl = document.getElementById("canvasCharInfo");
-          if (infoEl) infoEl.textContent = `Chữ: ${char}`;
-          this.updateWritingCharDetails(char);
-        }
+        this.loadWritingCharacter(char);
       });
     });
 
@@ -823,6 +823,24 @@ class AppController {
       });
     }
 
+    document.querySelectorAll("#srsRecallModeBar .subbar-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#srsRecallModeBar .subbar-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        this.srsRecallMode = btn.getAttribute("data-srs-mode") || "recognition";
+        this.updateSRSView();
+      });
+    });
+
+    document.getElementById("btnWriteCurrentSRSWord")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const currentItem = this.getCurrentSRSCardItem();
+      if (!currentItem || !currentItem.hanzi) return;
+      const firstChar = currentItem.hanzi.charAt(0);
+      this.switchTab("tabWriting");
+      this.loadWritingCharacter(firstChar);
+    });
+
     document.getElementById("btnSpeakCard")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const currentItem = this.getCurrentSRSCardItem();
@@ -830,7 +848,7 @@ class AppController {
       if (currentItem) {
         this.speech.speak(
           currentItem.hanzi,
-          () => { if (btn) btn.textContent = "🔊 Đang đọc..."; },
+          () => { if (btn) btn.textContent = "Đang đọc..."; },
           () => { if (btn) btn.textContent = "Nghe Phát Âm"; }
         );
       }
@@ -843,8 +861,8 @@ class AppController {
       if (currentItem && currentItem.exampleZh) {
         this.speech.speak(
           currentItem.exampleZh,
-          () => { if (btn) btn.textContent = "🔊 Đang đọc..."; },
-          () => { if (btn) btn.textContent = "🔊 Nghe Câu Ví Dụ"; }
+          () => { if (btn) btn.textContent = "Đang đọc..."; },
+          () => { if (btn) btn.textContent = "Nghe Câu Ví Dụ"; }
         );
       }
     });
@@ -881,9 +899,29 @@ class AppController {
     const wrap = document.getElementById("flashcardWrap");
     if (wrap) wrap.classList.remove("flipped");
 
+    const frontHanziEl = document.getElementById("fcFrontHanzi");
+    const frontHvEl = document.getElementById("fcFrontHanViet");
+    const frontPromptEl = document.getElementById("fcFrontPromptHint");
+
     document.getElementById("fcFrontLevel").textContent = item.level;
-    document.getElementById("fcFrontHanzi").textContent = item.hanzi;
-    document.getElementById("fcFrontHanViet").textContent = item.hanViet;
+    if (this.srsRecallMode === "orthography") {
+      if (frontHanziEl) frontHanziEl.style.display = "none";
+      if (frontHvEl) frontHvEl.textContent = `${item.pinyin} (${item.hanViet})`;
+      if (frontPromptEl) {
+        frontPromptEl.style.display = "block";
+        frontPromptEl.textContent = item.meaning;
+      }
+    } else {
+      if (frontHanziEl) {
+        frontHanziEl.style.display = "block";
+        frontHanziEl.textContent = item.hanzi;
+      }
+      if (frontHvEl) frontHvEl.textContent = item.hanViet;
+      if (frontPromptEl) frontPromptEl.style.display = "none";
+    }
+
+    const backHanziEl = document.getElementById("fcBackHanziDisplay");
+    if (backHanziEl) backHanziEl.textContent = item.hanzi;
 
     document.getElementById("fcBackPinyin").textContent = item.pinyin;
     document.getElementById("fcBackHanViet").textContent = item.hanViet;
@@ -926,7 +964,9 @@ class AppController {
     this.writingCanvas = new HanziWritingCanvas(canvasEl, {
       char: "研",
       showGhost: true,
-      gridType: "mi"
+      gridType: "mi",
+      fontStyle: "kaiti",
+      onStrokeChange: (count) => this.updateWritingStrokeCounter(count)
     });
 
     const selectorList = document.getElementById("charSelectorList");
@@ -987,13 +1027,8 @@ class AppController {
 
       selectorList.querySelectorAll(".char-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectorList.querySelectorAll(".char-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
           const ch = btn.getAttribute("data-char");
-          this.writingCanvas.setChar(ch);
-          const infoEl = document.getElementById("canvasCharInfo");
-          if (infoEl) infoEl.textContent = `Chữ: ${ch}`;
-          this.updateWritingCharDetails(ch);
+          this.loadWritingCharacter(ch);
         });
       });
     };
@@ -1014,9 +1049,18 @@ class AppController {
       }
 
       this.updateWritingCharDetails("研");
+      this.updateWritingStrokeCounter(0);
     }
 
-    // Chọn ngòi bút viết thon gọn (Bút bi 0.5mm, Bút gel 0.7mm, Bút lông 1.0mm)
+    // Chế độ Tự Viết Apple Pencil vs Kiểm Tra Bút Thuận
+    document.querySelectorAll("#writingModeBar .subbar-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-write-mode") || "freehand";
+        this.setWritingMode(mode);
+      });
+    });
+
+    // Chọn 4 ngòi bút viết tay
     document.querySelectorAll(".btn-pen-type").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".btn-pen-type").forEach(b => b.classList.remove("active"));
@@ -1027,12 +1071,51 @@ class AppController {
           this.writingCanvas.render();
         }
         const penNames = {
-          ballpoint: "Bút bi thanh 0.5mm (Nét mảnh, đều như viết tập sách)",
-          gel: "Bút gel học sinh 0.7mm (Thon gọn, có độ nhấn nhẹ)",
-          brush: "Bút lông nhỏ 1.0mm (Nét thanh đậm linh hoạt)"
+          ballpoint: "Bút bi thanh 0.5mm",
+          gel: "Bút gel học sinh 0.7mm",
+          fountain: "Bút máy ngòi mài thanh đậm (nhạy Apple Pencil)",
+          brush: "Bút lông tiểu khải (nhạy lực nhấn và góc nghiêng)"
         };
         this.showToast(`Đã chuyển ngòi bút: ${penNames[penType] || penType}`);
       });
+    });
+
+    // Chọn màu mực viết
+    document.querySelectorAll(".ink-swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ink-swatch").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const color = btn.getAttribute("data-ink") || "#18181b";
+        this.writingCanvas?.setInkColor(color);
+        if (this.writingMode === "quiz") this.startStrokeQuiz();
+      });
+    });
+
+    // Chọn phông chữ mẫu (Khải Thư viết tay vs Thư Pháp Bút Lông)
+    document.getElementById("selectWritingFont")?.addEventListener("change", (e) => {
+      const style = e.target.value || "kaiti";
+      this.writingCanvas?.setFontStyle(style);
+      const cls = style === "brush" ? "brush-font" : "handwriting-font";
+      const heroEl = document.getElementById("detailCharHanzi");
+      if (heroEl) {
+        heroEl.classList.remove("kaiti-font", "brush-font", "handwriting-font");
+        heroEl.classList.add(cls);
+      }
+      this.showToast(style === "brush" ? "Đã đổi phông mẫu: Thư Pháp Bút Lông" : "Đã đổi phông mẫu: Khải Thư Viết Tay (Văn Khải)");
+    });
+
+    // Nút Chỉ Nhận Apple Pencil (Chống chạm tay tuyệt đối trên iPad)
+    document.getElementById("btnTogglePencilOnly")?.addEventListener("click", () => {
+      const next = !this.writingCanvas.pencilOnly;
+      this.writingCanvas.setPencilOnlyMode(next);
+      const btn = document.getElementById("btnTogglePencilOnly");
+      if (btn) {
+        btn.textContent = `Chỉ Nhận Bút (iPad): ${next ? "BẬT" : "TẮT"}`;
+        btn.classList.toggle("pencil-active", next);
+      }
+      this.showToast(next
+        ? "Đã bật chế độ Chỉ Nhận Apple Pencil (Bỏ qua tỳ tay trên màn hình iPad)"
+        : "Đã tắt chế độ Chỉ Nhận Bút (Cho phép viết bằng cả ngón tay và chuột)");
     });
 
     document.getElementById("btnSpeakWritingChar")?.addEventListener("click", () => {
@@ -1040,8 +1123,8 @@ class AppController {
       const btn = document.getElementById("btnSpeakWritingChar");
       this.speech.speak(
         ch,
-        () => { if (btn) btn.textContent = "🔊 Đang đọc..."; },
-        () => { if (btn) btn.textContent = "🔊 Nghe Phát Âm"; }
+        () => { if (btn) btn.textContent = "Đang đọc..."; },
+        () => { if (btn) btn.textContent = "Nghe Phát Âm"; }
       );
     });
 
@@ -1053,38 +1136,278 @@ class AppController {
       this.writingCanvas.toggleGhost();
       const btn = document.getElementById("btnToggleGhost");
       if (btn) btn.textContent = `Mẫu Nét Mờ: ${this.writingCanvas.showGhost ? 'BẬT' : 'TẮT'}`;
+      if (this.writingMode === "quiz" && this.hanziWriterInstance) {
+        this.writingCanvas.showGhost ? this.hanziWriterInstance.showOutline() : this.hanziWriterInstance.hideOutline();
+      }
     });
 
     document.getElementById("btnAnimateStrokes")?.addEventListener("click", () => {
-      const btn = document.getElementById("btnAnimateStrokes");
-      if (btn) btn.textContent = "⏳ Đang chạy...";
-      this.writingCanvas.playStrokeAnimation(() => {
-        if (btn) btn.textContent = "▶ Nét Mẫu";
-      });
+      this.animateCurrentCharStrokes();
     });
 
     document.getElementById("btnToggleGrid")?.addEventListener("click", () => {
-      this.writingCanvas.gridType = this.writingCanvas.gridType === "mi" ? "tian" : "mi";
-      this.writingCanvas.render();
+      const nextGrid = this.writingCanvas.toggleGrid();
       const btn = document.getElementById("btnToggleGrid");
-      if (btn) btn.textContent = `Lưới: ${this.writingCanvas.gridType === "mi" ? 'Mễ tự (米)' : 'Điền tự (田)'}`;
+      const labels = {
+        mi: "Lưới: Mễ tự (米)",
+        tian: "Lưới: Điền tự (田)",
+        hui: "Lưới: Hồi cung (回)"
+      };
+      if (btn) btn.textContent = labels[nextGrid] || "Lưới: Mễ tự (米)";
     });
 
     document.getElementById("btnUndoStroke")?.addEventListener("click", () => this.writingCanvas.undo());
-    document.getElementById("btnClearCanvas")?.addEventListener("click", () => this.writingCanvas.clear());
+    document.getElementById("btnClearCanvas")?.addEventListener("click", () => {
+      if (this.writingMode === "quiz") {
+        this.startStrokeQuiz();
+      } else {
+        this.writingCanvas.clear();
+      }
+    });
 
     document.getElementById("btnCompleteWriting")?.addEventListener("click", () => {
-      this.userManager.addXP(20, `Luyện viết chữ Hán: ${this.writingCanvas.charToPractice}`);
+      this.completeCurrentWritingChar();
+    });
+  }
 
-      // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
-      const res = this.userManager.recordDailyProgress("writing", 1);
-      if (res?.rewardGranted) {
-        this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+  loadWritingCharacter(ch) {
+    if (!ch || !this.writingCanvas) return;
+    document.querySelectorAll("#charSelectorList .char-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-char") === ch);
+    });
+    this.writingCanvas.setChar(ch);
+    const infoEl = document.getElementById("canvasCharInfo");
+    if (infoEl) infoEl.textContent = `Chữ: ${ch}`;
+    this.updateWritingCharDetails(ch);
+    this.updateWritingStrokeCounter(0);
+
+    if (this.writingMode === "quiz") {
+      this.startStrokeQuiz();
+    } else {
+      const targetEl = document.getElementById("hanziWriterTarget");
+      if (targetEl) {
+        targetEl.style.display = "none";
+        targetEl.innerHTML = "";
       }
+      this.hanziWriterInstance = null;
+    }
+  }
 
-      this.updateUserUI();
-      this.renderDailyGoal();
-      this.showToast("Xuất sắc! Đã hoàn thành luyện viết 1 chữ Hán (+20 XP)");
+  updateWritingStrokeCounter(drawnCount) {
+    const el = document.getElementById("writingStrokeCounter");
+    if (!el || !this.writingCanvas) return;
+    const ch = this.writingCanvas.charToPractice;
+    const stdStrokes = HANZI_CHAR_DETAILS[ch]?.strokes || "?";
+    el.textContent = `Nét: ${drawnCount} / ${stdStrokes}`;
+  }
+
+  setWritingMode(mode) {
+    this.writingMode = mode === "quiz" ? "quiz" : "freehand";
+    document.querySelectorAll("#writingModeBar .subbar-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-write-mode") === this.writingMode);
+    });
+
+    const quizStatus = document.getElementById("writingQuizStatus");
+    const targetEl = document.getElementById("hanziWriterTarget");
+
+    if (this.writingMode === "quiz") {
+      if (typeof window === "undefined" || typeof window.HanziWriter === "undefined") {
+        this.writingMode = "freehand";
+        document.querySelectorAll("#writingModeBar .subbar-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-write-mode") === "freehand");
+        });
+        if (quizStatus) {
+          quizStatus.style.display = "block";
+          quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+        }
+        return;
+      }
+      this.startStrokeQuiz();
+    } else {
+      if (this.hanziWriterInstance) {
+        try { this.hanziWriterInstance.cancelQuiz(); } catch (_) {}
+        this.hanziWriterInstance = null;
+      }
+      if (targetEl) {
+        targetEl.style.display = "none";
+        targetEl.innerHTML = "";
+      }
+      if (quizStatus) quizStatus.style.display = "none";
+      this.writingCanvas.showGhost = true;
+      const ghostBtn = document.getElementById("btnToggleGhost");
+      if (ghostBtn) ghostBtn.textContent = "Mẫu Nét Mờ: BẬT";
+      this.writingCanvas.render();
+    }
+  }
+
+  startStrokeQuiz() {
+    const targetEl = document.getElementById("hanziWriterTarget");
+    const quizStatus = document.getElementById("writingQuizStatus");
+    if (!targetEl || typeof window === "undefined" || typeof window.HanziWriter === "undefined") return;
+
+    const ch = this.writingCanvas.charToPractice || "研";
+    const size = Math.min(this.writingCanvas.displayWidth || 320, this.writingCanvas.displayHeight || 320);
+
+    // Giữ lưới ô tập viết hiển thị rõ trên canvas nền
+    const prevGhost = this.writingCanvas.showGhost;
+    this.writingCanvas.strokes = [];
+    this.writingCanvas.showGhost = false;
+    this.writingCanvas.render();
+    this.writingCanvas.showGhost = prevGhost;
+
+    targetEl.innerHTML = "";
+    targetEl.style.display = "flex";
+    if (quizStatus) {
+      quizStatus.style.display = "block";
+      quizStatus.textContent = `Viết chữ "${ch}" theo đúng thứ tự nét từ nét 1. Sai 2 lần hệ thống sẽ phát sáng gợi ý nét đúng.`;
+    }
+
+    try {
+      this.hanziWriterInstance = window.HanziWriter.create(targetEl, ch, {
+        width: size,
+        height: size,
+        padding: 20,
+        showOutline: prevGhost,
+        showCharacter: false,
+        strokeColor: this.writingCanvas.inkColor || "#18181b",
+        radicalColor: "#b91c1c",
+        outlineColor: "#cbd5e1",
+        highlightColor: "#b91c1c",
+        drawingWidth: 16
+      });
+
+      this.hanziWriterInstance.quiz({
+        showHintAfterMisses: 2,
+        onCorrectStroke: (data) => {
+          this.updateWritingStrokeCounter(data.strokeNum + 1);
+          if (quizStatus) {
+            quizStatus.textContent = `Chính xác nét ${data.strokeNum + 1}! Còn ${data.strokesRemaining} nét nữa.`;
+          }
+        },
+        onMistake: (data) => {
+          if (quizStatus) {
+            quizStatus.textContent = `Chưa đúng hướng nét ${data.strokeNum + 1} (Lỗi: ${data.totalMistakes}). Hãy đi theo nét từ trái sang phải / trên xuống dưới.`;
+          }
+        },
+        onComplete: (summary) => {
+          if (quizStatus) {
+            quizStatus.textContent = `Hoàn thành chữ "${ch}" chuẩn bút thuận với ${summary.totalMistakes} lỗi!`;
+          }
+          this.completeCurrentWritingChar();
+        }
+      });
+    } catch (_) {
+      this.setWritingMode("freehand");
+    }
+  }
+
+  animateCurrentCharStrokes() {
+    const btn = document.getElementById("btnAnimateStrokes");
+    const targetEl = document.getElementById("hanziWriterTarget");
+    const ch = this.writingCanvas?.charToPractice || "研";
+
+    if (typeof window !== "undefined" && typeof window.HanziWriter !== "undefined" && targetEl) {
+      if (btn) btn.textContent = "Đang chạy nét...";
+      const size = Math.min(this.writingCanvas.displayWidth || 320, this.writingCanvas.displayHeight || 320);
+      const prevGhost = this.writingCanvas.showGhost;
+
+      // Vẽ khung lưới sạch phía dưới lớp hoạt họa bút thuận
+      this.writingCanvas.showGhost = false;
+      this.writingCanvas.drawGrid();
+
+      targetEl.innerHTML = "";
+      targetEl.style.display = "flex";
+
+      try {
+        const animWriter = window.HanziWriter.create(targetEl, ch, {
+          width: size,
+          height: size,
+          padding: 20,
+          showOutline: true,
+          showCharacter: false,
+          strokeAnimationSpeed: 1.15,
+          delayBetweenStrokes: 260,
+          strokeColor: "#b91c1c",
+          radicalColor: "#0d9488",
+          outlineColor: "#cbd5e1"
+        });
+
+        animWriter.animateCharacter({
+          onComplete: () => {
+            if (btn) btn.textContent = "Nét Mẫu Bút Thuận";
+            this.writingCanvas.showGhost = prevGhost;
+            if (this.writingMode === "quiz") {
+              this.startStrokeQuiz();
+            } else {
+              targetEl.style.display = "none";
+              targetEl.innerHTML = "";
+              this.writingCanvas.render();
+            }
+          }
+        });
+        return;
+      } catch (_) {
+        this.writingCanvas.showGhost = prevGhost;
+      }
+    }
+
+    if (btn) btn.textContent = "Đang chạy...";
+    this.writingCanvas.playStrokeAnimation(() => {
+      if (btn) btn.textContent = "Nét Mẫu Bút Thuận";
+    });
+  }
+
+  completeCurrentWritingChar() {
+    const ch = this.writingCanvas?.charToPractice || "研";
+    const thumb = this.writingCanvas?.exportThumbnailDataUrl();
+    if (thumb && this.writingCanvas.strokes.length > 0) {
+      this.writingPracticeHistory.unshift({
+        char: ch,
+        dataUrl: thumb,
+        strokes: this.writingCanvas.strokes.length
+      });
+      if (this.writingPracticeHistory.length > 12) {
+        this.writingPracticeHistory.pop();
+      }
+      this.renderWritingPracticeHistory();
+    }
+
+    this.userManager.addXP(20, `Luyện viết chữ Hán: ${ch}`);
+    const res = this.userManager.recordDailyProgress("writing", 1);
+    if (res?.rewardGranted) {
+      this.showToast("Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+    }
+
+    this.updateUserUI();
+    this.renderDailyGoal();
+    this.showToast(`Hoàn thành luyện viết chữ "${ch}" (+20 XP)`);
+  }
+
+  renderWritingPracticeHistory() {
+    const box = document.getElementById("writingHistoryBox");
+    const strip = document.getElementById("writingPracticeHistory");
+    const countEl = document.getElementById("writingHistoryCount");
+    if (!box || !strip) return;
+
+    if (this.writingPracticeHistory.length === 0) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    if (countEl) countEl.textContent = `${this.writingPracticeHistory.length} chữ`;
+
+    strip.innerHTML = this.writingPracticeHistory.map(item => `
+      <button type="button" class="writing-history-item" data-char="${item.char}" title="Bấm để luyện viết lại chữ ${item.char}">
+        <img src="${item.dataUrl}" alt="${item.char}">
+        <span>${item.char} (${item.strokes} nét)</span>
+      </button>
+    `).join("");
+
+    strip.querySelectorAll(".writing-history-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        this.loadWritingCharacter(btn.getAttribute("data-char"));
+      });
     });
   }
 
@@ -1149,9 +1472,22 @@ class AppController {
     if (compEl) compEl.textContent = details.compounds || "";
   }
 
-  // ========================== TAB 5: PHÁT ÂM AI ==========================
+  // ========================== TAB 5: NGHE THANH ĐIỆU & PHÁT ÂM AI ==========================
   initSpeechTab() {
     this.renderSpeechTarget();
+    this.initToneDrill();
+
+    document.querySelectorAll("#speechModeBar .subbar-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#speechModeBar .subbar-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.getAttribute("data-speech-mode") || "production";
+        const prodEl = document.getElementById("speechProductionPanel");
+        const toneEl = document.getElementById("speechToneDrillPanel");
+        if (prodEl) prodEl.style.display = mode === "production" ? "block" : "none";
+        if (toneEl) toneEl.style.display = mode === "tone-drill" ? "block" : "none";
+      });
+    });
 
     document.querySelectorAll(".btn-speed-toggle").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1159,7 +1495,7 @@ class AppController {
         btn.classList.add("active");
         const rate = parseFloat(btn.getAttribute("data-rate")) || 1.0;
         this.speech.setSpeechRate(rate);
-        this.showToast(`Đã đổi tốc độ phát âm: ${rate === 0.75 ? "🐢 Chậm rãi 0.75x" : "🐇 Tự nhiên 1.0x"}`);
+        this.showToast(`Đã đổi tốc độ phát âm: ${rate === 0.75 ? "Chậm rãi 0.75x" : "Tự nhiên 1.0x"}`);
       });
     });
 
@@ -1192,10 +1528,9 @@ class AppController {
             if (result.isMatched) {
               this.userManager.addXP(30, `Luyện phát âm chuẩn: ${item.hanzi} (${result.similarity}%)`);
               
-              // Ghi nhận tiến độ Mục Tiêu Học Tập Hôm Nay
               const res = this.userManager.recordDailyProgress("speech", 1);
               if (res?.rewardGranted) {
-                this.showToast("🎉 Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+                this.showToast("Chúc mừng! Bạn đã hoàn thành xuất sắc Mục Tiêu Học Tập Hôm Nay (+50 XP)");
               }
 
               this.updateUserUI();
@@ -1210,6 +1545,125 @@ class AppController {
           }
         );
       });
+    }
+  }
+
+  initToneDrill() {
+    this.pickRandomToneQuestion(false);
+
+    document.getElementById("btnPlayToneDrillAudio")?.addEventListener("click", () => {
+      const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
+      const target = set?.options[this.toneDrillState.targetIndex];
+      if (target) {
+        const prevRate = this.speech.speechRate;
+        this.speech.setSpeechRate(1.0);
+        this.speech.speak(target.hanzi, null, () => this.speech.setSpeechRate(prevRate));
+      }
+    });
+
+    document.getElementById("btnPlayToneDrillSlow")?.addEventListener("click", () => {
+      const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
+      const target = set?.options[this.toneDrillState.targetIndex];
+      if (target) {
+        const prevRate = this.speech.speechRate;
+        this.speech.setSpeechRate(0.75);
+        this.speech.speak(target.hanzi, null, () => this.speech.setSpeechRate(prevRate));
+      }
+    });
+
+    document.getElementById("btnNextToneDrill")?.addEventListener("click", () => {
+      this.pickRandomToneQuestion(true);
+    });
+  }
+
+  pickRandomToneQuestion(autoPlay = false) {
+    const nextSet = Math.floor(Math.random() * TONE_DRILL_SETS.length);
+    const set = TONE_DRILL_SETS[nextSet];
+    const nextTarget = Math.floor(Math.random() * set.options.length);
+    this.toneDrillState.setIndex = nextSet;
+    this.toneDrillState.targetIndex = nextTarget;
+    this.toneDrillState.answered = false;
+    this.renderToneDrill();
+    if (autoPlay) {
+      this.speech.speak(set.options[nextTarget].hanzi);
+    }
+  }
+
+  renderToneDrill() {
+    const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
+    if (!set) return;
+
+    const groupEl = document.getElementById("toneDrillGroupLabel");
+    if (groupEl) groupEl.textContent = `${set.groupLabel} — Nghe và chọn đúng từ bạn nghe được`;
+
+    const scoreEl = document.getElementById("toneDrillScoreBadge");
+    if (scoreEl) scoreEl.textContent = `Đúng: ${this.toneDrillState.correct} / ${this.toneDrillState.total}`;
+
+    const grid = document.getElementById("toneDrillOptionsGrid");
+    const feedbackEl = document.getElementById("toneDrillFeedback");
+    if (feedbackEl) feedbackEl.style.display = "none";
+    if (!grid) return;
+
+    grid.innerHTML = set.options.map((opt, idx) => `
+      <button type="button" class="tone-option-btn" data-tone-idx="${idx}">
+        <div>
+          <div class="handwriting-font" style="font-size: 1.7rem; font-weight: 700;">${opt.hanzi}</div>
+          <div style="font-size: 0.92rem; font-weight: 700; color: var(--primary);">${opt.pinyin}</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.78rem; color: var(--ink-muted); font-weight: 700;">${opt.toneLabel}</div>
+          <div style="font-size: 0.85rem; color: var(--ink-secondary);">${opt.meaning}</div>
+        </div>
+      </button>
+    `).join("");
+
+    grid.querySelectorAll(".tone-option-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (this.toneDrillState.answered) return;
+        const chosenIdx = parseInt(btn.getAttribute("data-tone-idx"), 10);
+        this.handleToneDrillAnswer(chosenIdx);
+      });
+    });
+  }
+
+  handleToneDrillAnswer(chosenIdx) {
+    const set = TONE_DRILL_SETS[this.toneDrillState.setIndex];
+    const targetIdx = this.toneDrillState.targetIndex;
+    const target = set?.options[targetIdx];
+    const chosen = set?.options[chosenIdx];
+    if (!target || !chosen) return;
+
+    this.toneDrillState.answered = true;
+    this.toneDrillState.total += 1;
+    const isCorrect = chosenIdx === targetIdx;
+    if (isCorrect) this.toneDrillState.correct += 1;
+
+    document.querySelectorAll("#toneDrillOptionsGrid .tone-option-btn").forEach(btn => {
+      const idx = parseInt(btn.getAttribute("data-tone-idx"), 10);
+      btn.disabled = true;
+      if (idx === targetIdx) btn.classList.add("correct");
+      else if (idx === chosenIdx && !isCorrect) btn.classList.add("wrong");
+    });
+
+    const scoreEl = document.getElementById("toneDrillScoreBadge");
+    if (scoreEl) scoreEl.textContent = `Đúng: ${this.toneDrillState.correct} / ${this.toneDrillState.total}`;
+
+    const feedbackEl = document.getElementById("toneDrillFeedback");
+    if (feedbackEl) {
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = isCorrect
+        ? `Chính xác! Đáp án là ${target.hanzi} (${target.pinyin} - ${target.toneLabel}: ${target.meaning}). +15 XP.`
+        : `Chưa đúng. Âm vừa phát là ${target.hanzi} (${target.pinyin} - ${target.toneLabel}: ${target.meaning}), khác với ${chosen.hanzi} (${chosen.pinyin} - ${chosen.toneLabel}). Hãy bấm Nghe Chậm (0.75x) để so sánh!`;
+    }
+
+    if (isCorrect) {
+      this.userManager.addXP(15, `Phân biệt thanh điệu: ${target.hanzi} (${target.pinyin})`);
+      const res = this.userManager.recordDailyProgress("speech", 1);
+      if (res?.rewardGranted) {
+        this.showToast("Chúc mừng! Bạn đã hoàn thành Mục Tiêu Học Tập Hôm Nay (+50 XP)");
+      }
+      this.updateUserUI();
+      this.renderDailyGoal();
     }
   }
 
@@ -1889,7 +2343,7 @@ class AppController {
         }
         if (e.key.toLowerCase() === "b") {
           e.preventDefault();
-          const pens = ["ballpoint", "gel", "brush"];
+          const pens = ["ballpoint", "gel", "fountain", "brush"];
           const curIdx = pens.indexOf(this.writingCanvas.penType);
           const nextPen = pens[(curIdx + 1) % pens.length];
           const targetBtn = document.querySelector(`.btn-pen-type[data-pen="${nextPen}"]`);

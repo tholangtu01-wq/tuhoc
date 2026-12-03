@@ -358,40 +358,41 @@ export const USER_GUIDE_DATA = {
     title: "4. Hướng Dẫn Luyện Viết Bút Thuận Thư Pháp (米字格)",
     content: `
       <div class="guide-step-card">
-        <strong>🖌️ Nét Bút Lông Viết Tay Chân Thực:</strong>
-        <p>Bảng tập viết mô phỏng bút lông thư pháp Khải Thư truyền thống trên nền giấy xuyến chỉ có ô lưới Mễ tự cách (米字格). Nét bút nhạy với tốc độ: di chuyển chậm sẽ cho nét đậm đầy đặn, di chuyển nhanh sẽ tạo nét thanh thoát mảnh mai.</p>
+        <strong>Phông Khải Thư Viết Tay &amp; Tối Ưu Apple Pencil Trên iPad:</strong>
+        <p>Bảng viết sử dụng phông chữ viết tay Khải Thư chuẩn (LXGW WenKai / KaiTi) thay cho chữ in máy, kết hợp thu nhận tọa độ tần số cao (Coalesced Events 240Hz), làm mượt nét cong Bezier và cảm biến lực nhấn/góc nghiêng Apple Pencil.</p>
       </div>
       <div class="guide-step-card">
-        <strong>📖 Bảng Chi Tiết &amp; Dịch Nghĩa Chữ Đang Viết:</strong>
-        <p>Phía dưới bảng viết hiển thị đầy đủ: <em>Chữ Hán to, Bính âm Pinyin, Âm Hán Việt, Nghĩa tiếng Việt, Bộ thủ, Số nét, Kết cấu nét và Các từ ghép tiêu biểu</em>. Bạn hoàn toàn hiểu rõ bản chất và ý nghĩa của chữ mình đang viết!</p>
-      </div>
-      <div class="guide-step-card">
-        <strong>⚙️ Các Nút Điều Khiển:</strong>
+        <strong>Bốn Ngòi Bút &amp; Chế Độ Khóa Chạm Tay iPad:</strong>
         <ul style="padding-left: 20px; line-height: 1.6;">
-          <li><strong>Mẫu Nét Mờ:</strong> Bật / tắt mẫu chữ viết tay mờ phía dưới để bạn đồ nét theo.</li>
-          <li><strong>Lưới:</strong> Chuyển đổi giữa lưới Mễ tự cách (米) và Điền tự cách (田).</li>
-          <li><strong>Hoàn Tác Nét:</strong> Xóa nét bút vừa vẽ sai gần nhất.</li>
-          <li><strong>Xóa Bảng:</strong> Làm sạch bảng vẽ để viết lại từ đầu.</li>
-          <li><strong>Hoàn Thành:</strong> Bấm để ghi nhận hoàn thành bài tập viết và nhận <strong>+20 XP</strong>.</li>
+          <li>Chọn giữa 4 ngòi bút (Bút Bi 0.5mm, Bút Gel 0.7mm, Ngòi Mài Thanh Đậm, Bút Lông Tiểu Khải) và 3 màu mực.</li>
+          <li>Bật <strong>"Chỉ Nhận Bút (iPad)"</strong> để thoải mái tỳ cổ tay lên màn hình iPad khi viết bằng Apple Pencil.</li>
+          <li>Chuyển đổi giữa <strong>Tự Viết Apple Pencil</strong> và <strong>Kiểm Tra Bút Thuận</strong> để được chấm từng nét viết đúng thứ tự.</li>
+        </ul>
+      </div>
+      <div class="guide-step-card">
+        <strong>Ba Kiểu Ô Luyện Viết &amp; Vở Luyện Chữ:</strong>
+        <ul style="padding-left: 20px; line-height: 1.6;">
+          <li><strong>Lưới:</strong> Chuyển đổi luân phiên giữa Mễ tự cách (米), Điền tự cách (田) và Hồi cung cách (回) giúp cân đối trọng tâm chữ.</li>
+          <li><strong>Nét Mẫu Bút Thuận:</strong> Xem hoạt họa chạy từng nét đúng quy tắc từ nét đầu tới nét cuối.</li>
+          <li><strong>Hoàn Thành:</strong> Lưu ảnh chữ vừa viết vào <em>Vở Luyện Chữ Phiên Này</em> để tự đối chiếu và nhận <strong>+20 XP</strong>.</li>
         </ul>
       </div>
     `
   },
 
   speech: {
-    title: "5. Hướng Dẫn Luyện Phát Âm AI",
+    title: "5. Hướng Dẫn Nghe Phân Biệt Thanh Điệu & Phát Âm AI",
     content: `
       <div class="guide-step-card">
-        <strong>🎙️ Đánh Giá Ngữ Âm Tự Động:</strong>
-        <p>Ứng dụng tích hợp công nghệ nhận diện giọng nói Web Speech Recognition để chấm điểm độ chuẩn xác ngữ âm tiếng Trung (zh-CN) của bạn so với từ mục tiêu.</p>
+        <strong>Luyện Nghe Phân Biệt 4 Thanh Điệu:</strong>
+        <p>Kỹ năng quan trọng hàng đầu của người học tiếng Trung là phân biệt chính xác 4 thanh điệu (55 / 35 / 214 / 51). Chuyển sang mục <em>"Luyện Nghe Phân Biệt 4 Thanh Điệu"</em> để luyện nghe cặp từ tối thiểu ở tốc độ 1.0x hoặc 0.75x.</p>
       </div>
       <div class="guide-step-card">
-        <strong>🗣️ Các Bước Luyện Phát Âm:</strong>
+        <strong>Luyện Phát Âm AI (zh-CN):</strong>
         <ol style="padding-left: 20px; line-height: 1.6;">
-          <li>Bấm <strong>"Nghe Giọng Bản Ngữ"</strong> để nghe mẫu phát âm chuẩn giọng Bắc Kinh.</li>
-          <li>Bấm <strong>"Bấm Micro Luyện Đọc"</strong> và nói to rõ ràng chữ Hán hiển thị trên màn hình.</li>
-          <li>Hệ thống sẽ hiển thị kết quả phân tích: Từ máy nhận diện được, phần trăm độ khớp (%) và nhận xét sư phạm.</li>
-          <li>Đạt độ khớp cao sẽ nhận ngay <strong>+30 XP</strong> thưởng!</li>
+          <li>Bấm <strong>"Nghe Giọng Bản Ngữ"</strong> ở tốc độ chuẩn 1.0x hoặc chậm 0.75x.</li>
+          <li>Bấm <strong>"Bấm Micro Luyện Đọc"</strong> và phát âm rõ thanh điệu từ mục tiêu.</li>
+          <li>Hệ thống phân tích độ khớp (%) và thưởng <strong>+30 XP</strong> khi phát âm chuẩn.</li>
         </ol>
       </div>
     `

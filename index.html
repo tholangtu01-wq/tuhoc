@@ -16,8 +16,11 @@
   <meta name="format-detection" content="telephone=no">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261119v8">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261203v12">
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js" defer></script>
 </head>
 <body>
 
@@ -270,28 +273,42 @@
           </div>
         </div>
 
+        <!-- CHẾ ĐỘ GHI NHỚ CHỦ ĐỘNG (ACTIVE RECALL MODE) -->
+        <div class="study-subbar" id="srsRecallModeBar">
+          <span class="subbar-label">Chế độ ôn tập:</span>
+          <button type="button" class="subbar-btn active" data-srs-mode="recognition">Đọc hiểu (Chữ Hán -> Nghĩa)</button>
+          <button type="button" class="subbar-btn" data-srs-mode="orthography">Nhớ mặt chữ (Nghĩa -> Chữ Hán)</button>
+        </div>
+
         <!-- 3D FLIP FLASHCARD -->
         <div id="flashcardWrap" class="flashcard-3d-wrap" title="Bấm vào thẻ để lật mặt trước / mặt sau">
           <div class="flashcard-inner">
             <div class="card-front">
               <span class="badge-tag badge-academic" id="fcFrontLevel">Học thuật</span>
-              <div class="fc-big-hanzi hanzi-font" id="fcFrontHanzi">研究</div>
+              <div class="fc-big-hanzi handwriting-font" id="fcFrontHanzi">研究</div>
               <div class="hanviet-pill" id="fcFrontHanViet" style="font-size: 1.15rem; padding: 4px 14px;">Nghiên Cứu</div>
-              <div style="margin-top: 24px; font-size: 0.85rem; color: var(--ink-muted);">
+              <div id="fcFrontPromptHint" style="display: none; margin-top: 12px; font-size: 1rem; font-weight: 700; color: var(--ink); max-width: 88%; line-height: 1.45;"></div>
+              <div style="margin-top: 20px; font-size: 0.85rem; color: var(--ink-muted);">
                 Bấm vào thẻ để lật xem Pinyin, Nghĩa, Chiết tự &amp; Ví dụ
               </div>
             </div>
 
             <div class="card-back">
-              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 8px;">
+              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
                 <div class="pinyin-line" style="font-size: 1.4rem;">
                   <span id="fcBackPinyin">yánjiū</span>
                   <button type="button" class="btn btn-secondary btn-sm" id="btnSpeakCard" title="Phát âm tiếng Trung">
                     Nghe Phát Âm
                   </button>
                 </div>
-                <span class="hanviet-pill" id="fcBackHanViet">Nghiên Cứu</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnWriteCurrentSRSWord" title="Chuyển sang bảng tập viết từ này">
+                    Tập Viết Từ Này
+                  </button>
+                  <span class="hanviet-pill" id="fcBackHanViet">Nghiên Cứu</span>
+                </div>
               </div>
+              <div id="fcBackHanziDisplay" class="handwriting-font" style="font-size: 1.65rem; font-weight: 700; color: var(--primary); align-self: flex-start; margin-bottom: 4px;">研究</div>
 
               <div style="font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 12px;" id="fcBackMeaning">
                 Nghiên cứu, tìm hiểu sâu sắc về đề tài khoa học.
@@ -338,40 +355,65 @@
     <section id="tabWriting" class="tab-pane" role="tabpanel">
       <div class="writing-layout">
         <div class="canvas-panel">
-          <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
-            <h3 style="font-size: 1.15rem; font-weight: 800;">Luyện Viết Chữ Hán Trên Lưới Mễ Tự Cách (米字格)</h3>
-            <span class="badge-tag badge-academic" id="canvasCharInfo">Chữ: 研</span>
+          <div style="display: flex; justify-content: space-between; width: 100%; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h3 style="font-size: 1.15rem; font-weight: 800;">Luyện Viết Chữ Hán Chuẩn Khải Thư</h3>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="badge-tag" id="writingStrokeCounter" style="background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);">Nét: 0 / 9</span>
+              <span class="badge-tag badge-academic" id="canvasCharInfo">Chữ: 研</span>
+            </div>
+          </div>
+
+          <!-- CHẾ ĐỘ VIẾT: TỰ VIẾT APPLE PENCIL VS KIỂM TRA BÚT THUẬN -->
+          <div class="study-subbar" id="writingModeBar" style="margin-top: 12px; margin-bottom: 4px;">
+            <span class="subbar-label">Chế độ luyện tập:</span>
+            <button type="button" class="subbar-btn active" data-write-mode="freehand">Tự Viết Apple Pencil</button>
+            <button type="button" class="subbar-btn" data-write-mode="quiz">Kiểm Tra Bút Thuận</button>
           </div>
 
           <div class="canvas-wrapper">
             <canvas id="hanziCanvas"></canvas>
+            <div id="hanziWriterTarget" class="hanzi-writer-layer" style="display: none;"></div>
           </div>
 
-          <!-- THANH CHỌN NGÒI BÚT VIẾT THON GỌN (MÔ PHỎNG VỞ TẬP SÁCH HỌC SINH) -->
+          <!-- THANH CHỌN NGÒI BÚT, MỰC & TỐI ƯU IPAD APPLE PENCIL -->
           <div class="pen-selector-bar">
-            <span class="pen-selector-label">Ngòi Bút:</span>
-            <button type="button" class="btn-pen-type active" data-pen="ballpoint" title="Bút bi thanh 0.5mm: Nét mảnh, đều, mô phỏng viết tập sách hàng ngày">
-              🖊️ Bút Bi Thanh (0.5mm)
-            </button>
-            <button type="button" class="btn-pen-type" data-pen="gel" title="Bút gel học sinh 0.7mm: Thon gọn, có độ nhấn nhẹ tự nhiên">
-              ✒️ Bút Gel (0.7mm)
-            </button>
-            <button type="button" class="btn-pen-type" data-pen="brush" title="Bút lông nhỏ 1.0mm: Nét thanh đậm linh hoạt">
-              🖌️ Bút Lông Nhỏ (1.0mm)
+            <span class="pen-selector-label">Ngòi bút:</span>
+            <button type="button" class="btn-pen-type active" data-pen="ballpoint" title="Bút bi thanh 0.5mm: Nét mảnh, đều như viết vở tập chữ">Bút Bi 0.5mm</button>
+            <button type="button" class="btn-pen-type" data-pen="gel" title="Bút gel học sinh 0.7mm: Mượt mà, nhấn nhẹ tự nhiên">Bút Gel 0.7mm</button>
+            <button type="button" class="btn-pen-type" data-pen="fountain" title="Bút máy ngòi mài: Nét ngang thanh, nét sổ đậm, nhạy Apple Pencil">Ngòi Mài Thanh Đậm</button>
+            <button type="button" class="btn-pen-type" data-pen="brush" title="Bút lông tiểu khải: Nét thư pháp nhạy lực nhấn và góc nghiêng">Bút Lông Tiểu Khải</button>
+          </div>
+
+          <div class="pen-options-row">
+            <div class="ink-color-group">
+              <span class="pen-selector-label">Màu mực:</span>
+              <button type="button" class="ink-swatch active" data-ink="#18181b" style="background: #18181b;" title="Mực đen truyền thống" aria-label="Mực đen"></button>
+              <button type="button" class="ink-swatch" data-ink="#1d4ed8" style="background: #1d4ed8;" title="Mực xanh bút máy" aria-label="Mực xanh"></button>
+              <button type="button" class="ink-swatch" data-ink="#b91c1c" style="background: #b91c1c;" title="Mực đỏ chu sa" aria-label="Mực đỏ"></button>
+            </div>
+            <div class="font-style-group">
+              <label for="selectWritingFont" class="pen-selector-label">Phông mẫu:</label>
+              <select id="selectWritingFont" class="form-input" style="padding: 4px 10px; font-size: 0.8rem; width: auto;">
+                <option value="kaiti" selected>Khải Thư Viết Tay (Văn Khải)</option>
+                <option value="brush">Thư Pháp Bút Lông (Mã Thiện Chính)</option>
+              </select>
+            </div>
+            <button type="button" id="btnTogglePencilOnly" class="btn btn-secondary btn-sm" title="Khóa cảm ứng ngón tay/lòng bàn tay, chỉ nhận Apple Pencil trên iPad">
+              Chỉ Nhận Bút (iPad): TẮT
             </button>
           </div>
 
           <div class="canvas-controls">
-            <button type="button" id="btnToggleExpandCanvas" class="btn btn-secondary btn-sm" title="Mở rộng bảng viết (Tối ưu cho iPad & Laptop - Phím F)">
-              ⛶ Phóng To
+            <button type="button" id="btnToggleExpandCanvas" class="btn btn-secondary btn-sm" title="Mở rộng bảng viết cho iPad và Laptop (Phím F)">
+              Phóng To <span class="kbd-hint">F</span>
             </button>
             <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm" title="Bật/Tắt mẫu nét mờ (Phím G)">
               Mẫu Nét Mờ: BẬT <span class="kbd-hint">G</span>
             </button>
-            <button type="button" id="btnAnimateStrokes" class="btn btn-secondary btn-sm" title="Xem hoạt họa hướng dẫn nét bút">
-              ▶ Nét Mẫu
+            <button type="button" id="btnAnimateStrokes" class="btn btn-secondary btn-sm" title="Xem hoạt họa thứ tự từng nét bút thuận">
+              Nét Mẫu Bút Thuận
             </button>
-            <button type="button" id="btnToggleGrid" class="btn btn-secondary btn-sm" title="Đổi kiểu lưới (Phím M)">
+            <button type="button" id="btnToggleGrid" class="btn btn-secondary btn-sm" title="Đổi kiểu ô luyện viết (Phím M)">
               Lưới: Mễ tự (米) <span class="kbd-hint">M</span>
             </button>
             <button type="button" id="btnUndoStroke" class="btn btn-secondary btn-sm" title="Hoàn tác nét vừa vẽ (Ctrl+Z)">
@@ -383,6 +425,19 @@
             <button type="button" id="btnCompleteWriting" class="btn btn-teal btn-sm">
               Hoàn Thành (+20 XP)
             </button>
+          </div>
+
+          <div id="writingQuizStatus" class="writing-quiz-status" style="display: none;">
+            Chạm và kéo theo đúng thứ tự nét bút từ nét 1. Hệ thống sẽ gợi ý nếu viết lệch hướng.
+          </div>
+
+          <!-- VỞ LUYỆN CHỮ HÔM NAY (SO SÁNH CÁC LẦN VIẾT) -->
+          <div class="writing-history-box" id="writingHistoryBox" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 0.82rem; font-weight: 800; color: var(--ink-secondary); text-transform: uppercase;">Vở Luyện Chữ Phiên Này</span>
+              <span id="writingHistoryCount" style="font-size: 0.78rem; color: var(--ink-muted);">0 chữ</span>
+            </div>
+            <div id="writingPracticeHistory" class="writing-history-strip"></div>
           </div>
 
           <!-- BẢNG CHI TIẾT & DỊCH NGHĨA CHỮ ĐANG LUYỆN VIẾT -->
@@ -462,14 +517,20 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: PHÁT ÂM AI ==================== -->
+    <!-- ==================== TAB 5: NGHE THANH ĐIỆU & PHÁT ÂM AI ==================== -->
     <section id="tabSpeech" class="tab-pane" role="tabpanel">
       <div class="srs-container">
-        <div class="question-card" style="text-align: center; padding: 40px 24px;">
+        <div class="study-subbar" id="speechModeBar">
+          <span class="subbar-label">Kỹ năng ngữ âm:</span>
+          <button type="button" class="subbar-btn active" data-speech-mode="production">Luyện Phát Âm AI</button>
+          <button type="button" class="subbar-btn" data-speech-mode="tone-drill">Luyện Nghe Phân Biệt 4 Thanh Điệu</button>
+        </div>
+
+        <div id="speechProductionPanel" class="question-card" style="text-align: center; padding: 36px 24px;">
           <div style="font-size: 0.85rem; color: var(--ink-muted); text-transform: uppercase; font-weight: 800; margin-bottom: 8px;">
             Từ mục tiêu phát âm:
           </div>
-          <div class="hanzi-main hanzi-font" id="speechTargetHanzi" style="font-size: 3.8rem; margin-bottom: 6px;">研究</div>
+          <div class="hanzi-main handwriting-font" id="speechTargetHanzi" style="font-size: 3.8rem; margin-bottom: 6px;">研究</div>
           <div class="pinyin-line" style="justify-content: center; font-size: 1.6rem; margin-bottom: 8px;" id="speechTargetPinyin">yánjiū</div>
           <div class="hanviet-pill" id="speechTargetHanViet" style="font-size: 1.05rem; margin-bottom: 10px;">Nghiên Cứu</div>
           <div id="speechTargetMeaning" style="font-size: 1.02rem; color: var(--ink); margin-bottom: 24px; font-weight: 600; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.4;">
@@ -478,8 +539,8 @@
 
           <div class="audio-speed-bar" style="justify-content: center; margin-bottom: 18px;">
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Tốc Độ Phát Âm:</span>
-            <button type="button" class="btn-speed-toggle" data-rate="0.75" title="Phát âm chậm rãi 0.75x để nghe rõ từng thanh điệu">🐢 Chậm (0.75x)</button>
-            <button type="button" class="btn-speed-toggle active" data-rate="1.0" title="Phát âm tốc độ tự nhiên bản ngữ">🐇 Chuẩn (1.0x)</button>
+            <button type="button" class="btn-speed-toggle" data-rate="0.75" title="Phát âm chậm rãi 0.75x để nghe rõ từng thanh điệu">Chậm (0.75x)</button>
+            <button type="button" class="btn-speed-toggle active" data-rate="1.0" title="Phát âm tốc độ tự nhiên bản ngữ">Chuẩn (1.0x)</button>
           </div>
 
           <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;">
@@ -506,6 +567,46 @@
               Phát âm rất chuẩn xác! Ngữ điệu và âm sắc rõ ràng.
             </div>
           </div>
+        </div>
+
+        <!-- BÀI TẬP LUYỆN NGHE PHÂN BIỆT THANH ĐIỆU (TONE PERCEPTION DRILL) -->
+        <div id="speechToneDrillPanel" class="question-card" style="display: none; padding: 28px 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 2px;">Huấn Luyện Tri Giác 4 Thanh Điệu</h3>
+              <p id="toneDrillGroupLabel" style="font-size: 0.85rem; color: var(--ink-muted);">Nghe âm bản ngữ và chọn đúng thanh điệu tương ứng</p>
+            </div>
+            <span class="badge-tag badge-academic" id="toneDrillScoreBadge">Đúng: 0 / 0</span>
+          </div>
+
+          <!-- BIỂU ĐỒ CAO ĐỘ 4 THANH ĐIỆU -->
+          <div class="tone-contour-guide">
+            <div class="tone-guide-item">
+              <svg viewBox="0 0 60 36" width="52" height="30" aria-hidden="true"><line x1="8" y1="8" x2="52" y2="8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span>Thanh 1 (55)</span>
+            </div>
+            <div class="tone-guide-item">
+              <svg viewBox="0 0 60 36" width="52" height="30" aria-hidden="true"><path d="M10 24 L50 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+              <span>Thanh 2 (35)</span>
+            </div>
+            <div class="tone-guide-item">
+              <svg viewBox="0 0 60 36" width="52" height="30" aria-hidden="true"><path d="M8 18 L24 30 L52 12" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Thanh 3 (214)</span>
+            </div>
+            <div class="tone-guide-item">
+              <svg viewBox="0 0 60 36" width="52" height="30" aria-hidden="true"><path d="M10 8 L50 30" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+              <span>Thanh 4 (51)</span>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: center; gap: 12px; margin: 18px 0; flex-wrap: wrap;">
+            <button type="button" id="btnPlayToneDrillAudio" class="btn btn-primary">Nghe Âm Cần Đoán</button>
+            <button type="button" id="btnPlayToneDrillSlow" class="btn btn-secondary">Nghe Chậm (0.75x)</button>
+            <button type="button" id="btnNextToneDrill" class="btn btn-secondary">Câu Tiếp Theo</button>
+          </div>
+
+          <div id="toneDrillOptionsGrid" class="tone-options-grid"></div>
+          <div id="toneDrillFeedback" class="tone-drill-feedback" style="display: none;"></div>
         </div>
       </div>
     </section>
@@ -1210,13 +1311,13 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261119v11"></script>
+  <script type="module" src="js/app.js?v=20261203v12"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261119v11').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v=20261203v12').then(reg => {
           console.log('tiengtrungdema ServiceWorker active:', reg.scope);
           if (reg.update) reg.update();
         }).catch(err => {

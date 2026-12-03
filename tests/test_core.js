@@ -8,7 +8,7 @@ import { VOCABULARY_DATA, RADICALS_DATA } from "../js/data/vocabulary.js";
 import { EXAM_SUITES } from "../js/data/exams.js";
 import { UserManager, TARGET_LABELS, LEVEL_LABELS } from "../js/modules/userManager.js";
 import { SRSEngine } from "../js/modules/srs.js";
-import { SpeechEngine } from "../js/modules/speechEngine.js";
+import { SpeechEngine, TONE_DRILL_SETS } from "../js/modules/speechEngine.js";
 import { ROADMAP_LESSONS, USER_GUIDE_DATA } from "../js/data/roadmapLessons.js";
 
 // Mock localStorage for Node.js test environment
@@ -332,4 +332,69 @@ assert.strictEqual(importRes.studentName, userManager.currentUser.name);
 
 console.log("   -> [PASS] Cổng Quản Trị Giáo Viên (Mã PIN, Tổng quan học viên, Xuất CSV và Nhập mã đồng bộ) hoạt động xuất sắc 100%");
 
-console.log("=== TẤT CẢ 13 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
+// 14. Kiểm thử Nâng cấp Sư phạm & Tối ưu Apple Pencil / iPadOS (v3.4)
+console.log("14. Kiểm tra Phông Khải Thư, Ngòi Mài Apple Pencil, Palm Rejection & Luyện Nghe 4 Thanh Điệu...");
+
+// Kiểm tra phông chữ viết tay Khải Thư mặc định
+assert(writing.getActiveFontFamily().includes("LXGW WenKai"), "Phông chữ mặc định tập viết phải dùng LXGW WenKai (Khải Thư)");
+assert(writing.getActiveFontFamily().includes("KaiTi"), "Phải có fallback KaiTi/STKaiti cho iPadOS/Windows");
+writing.setFontStyle("brush");
+assert(writing.getActiveFontFamily().includes("Ma Shan Zheng"), "Chế độ brush phải dùng phông thư pháp Ma Shan Zheng");
+writing.setFontStyle("kaiti");
+
+// Kiểm tra 4 ngòi bút & cảm biến lực nhấn Apple Pencil
+writing.setPenType("fountain");
+assert.strictEqual(writing.penType, "fountain");
+const lightWidth = writing.computeStrokeWidth(
+  { x: 10, y: 10, pressure: 0.15, pointerType: "pen", time: 100 },
+  { x: 10, y: 20, pressure: 0.15, pointerType: "pen", time: 120, tiltFactor: 1.0 }
+);
+const heavyWidth = writing.computeStrokeWidth(
+  { x: 10, y: 10, pressure: 0.9, pointerType: "pen", time: 100 },
+  { x: 10, y: 20, pressure: 0.9, pointerType: "pen", time: 120, tiltFactor: 1.2 }
+);
+assert(heavyWidth > lightWidth, "Nhấn mạnh & nghiêng Apple Pencil phải cho nét đậm hơn nhấn nhẹ");
+
+// Kiểm tra chế độ Chỉ Nhận Bút (Palm Rejection tuyệt đối trên iPad)
+writing.setPencilOnlyMode(true);
+assert.strictEqual(writing.shouldRejectTouch("touch"), true, "Khi bật Chỉ Nhận Bút, cảm ứng tay phải bị từ chối");
+assert.strictEqual(writing.shouldRejectTouch("pen"), false, "Khi bật Chỉ Nhận Bút, Apple Pencil vẫn hoạt động bình thường");
+writing.setPencilOnlyMode(false);
+
+// Kiểm tra chu kỳ 3 kiểu ô luyện viết (Mễ tự -> Điền tự -> Hồi cung cách)
+assert.strictEqual(writing.toggleGrid("mi"), "mi");
+assert.strictEqual(writing.toggleGrid(), "tian");
+assert.strictEqual(writing.toggleGrid(), "hui");
+assert.strictEqual(writing.toggleGrid(), "mi");
+
+// Kiểm tra màu mực & callback đếm nét
+let reportedStrokes = -1;
+writing.onStrokeChange = (cnt) => { reportedStrokes = cnt; };
+writing.setInkColor("#1d4ed8");
+assert.strictEqual(writing.inkColor, "#1d4ed8");
+writing.clear();
+assert.strictEqual(reportedStrokes, 0, "Callback đếm nét phải cập nhật về 0 khi xóa bảng");
+
+// Kiểm tra bộ bài Luyện Nghe 4 Thanh Điệu
+assert(Array.isArray(TONE_DRILL_SETS) && TONE_DRILL_SETS.length >= 6, "Phải có ít nhất 6 bộ bài luyện nghe 4 thanh điệu");
+TONE_DRILL_SETS.forEach(set => {
+  assert(set.id && set.groupLabel && Array.isArray(set.options) && set.options.length === 4, `Bộ thanh điệu ${set.id} phải có đủ 4 lựa chọn`);
+  set.options.forEach(opt => {
+    assert(opt.hanzi && opt.pinyin && opt.toneLabel && opt.meaning, `Mục thanh điệu ${opt.hanzi} thiếu dữ liệu`);
+  });
+});
+
+// Kiểm tra CDN phông Khải Thư, HanziWriter và DOM IDs mới trong index.html
+assert(indexHtml.includes("lxgw-wenkai-lite-webfont"), "index.html phải nạp phông viết tay LXGW WenKai Lite");
+assert(indexHtml.includes("hanzi-writer"), "index.html phải nạp thư viện HanziWriter kiểm tra bút thuận");
+[
+  "srsRecallModeBar", "btnWriteCurrentSRSWord", "writingModeBar", "hanziWriterTarget",
+  "selectWritingFont", "btnTogglePencilOnly", "writingStrokeCounter", "writingPracticeHistory",
+  "speechModeBar", "speechToneDrillPanel", "toneDrillOptionsGrid", "btnPlayToneDrillAudio"
+].forEach(id => {
+  assert(indexHtml.includes(`id="${id}"`), `Thiếu DOM ID mới trong index.html: ${id}`);
+});
+
+console.log("   -> [PASS] Phông Khải Thư, tối ưu Apple Pencil iPadOS, 3 kiểu lưới, chấm bút thuận & luyện nghe thanh điệu đạt chuẩn 100%");
+
+console.log("=== TẤT CẢ 14 BỘ KIỂM THỬ ĐỀU ĐẠT CHUẨN 100% ===");
