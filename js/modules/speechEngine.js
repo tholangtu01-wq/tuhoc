@@ -8,13 +8,27 @@
 
 export class SpeechEngine {
   constructor() {
-    this.synth = window.speechSynthesis;
+    this.synth = typeof window !== "undefined" ? window.speechSynthesis : null;
     this.voices = [];
     this.currentVoice = null;
     this.speechRate = 0.92;
     this.recognition = null;
     this.isListening = false;
     this.currentAudio = null;
+    this.audioUnlocked = false;
+    this.preferWebSpeech = false;
+    this.remoteTimeoutId = null;
+
+    if (typeof Audio !== "undefined") {
+      try {
+        this.audioPlayer = new Audio();
+        this.audioPlayer.preload = "auto";
+      } catch (e) {
+        this.audioPlayer = null;
+      }
+    } else {
+      this.audioPlayer = null;
+    }
 
     this.initVoices();
     this.initRecognition();
@@ -22,24 +36,46 @@ export class SpeechEngine {
   }
 
   /**
-   * Mo khoa am thanh tren trinh duyet di dong / iOS / Chrome
+   * Mo khoa am thanh ngay lan cham dau tien tren iPadOS / iOS / Chrome
    */
   setupAudioUnlocker() {
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
     const unlock = () => {
+      if (this.audioUnlocked) return;
+      this.audioUnlocked = true;
       try {
-        if (typeof Audio !== "undefined") {
-          const audio = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
-          audio.play().catch(() => {});
+        if (this.audioPlayer) {
+          this.audioPlayer.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+          this.audioPlayer.volume = 0;
+          const p = this.audioPlayer.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              this.audioPlayer.pause();
+              this.audioPlayer.volume = 1;
+            }).catch(() => {
+              this.audioPlayer.volume = 1;
+            });
+          } else {
+            this.audioPlayer.volume = 1;
+          }
         }
       } catch (e) {}
-      if (typeof window.removeEventListener === "function") {
-        window.removeEventListener("click", unlock);
-        window.removeEventListener("touchstart", unlock);
+
+      // Kich hoat truoc danh sach giong noi Web Speech tren iOS/Safari
+      if (this.synth) {
+        try {
+          this.initVoices();
+          const silentUtter = new SpeechSynthesisUtterance(" ");
+          silentUtter.volume = 0;
+          silentUtter.lang = "zh-CN";
+          this.synth.speak(silentUtter);
+          this.synth.cancel();
+        } catch (e) {}
       }
     };
-    window.addEventListener("click", unlock, { once: true });
-    window.addEventListener("touchstart", unlock, { once: true });
+    window.addEventListener("pointerdown", unlock, { once: true, capture: true });
+    window.addEventListener("touchstart", unlock, { once: true, capture: true });
+    window.addEventListener("click", unlock, { once: true, capture: true });
   }
 
   initVoices() {
@@ -72,21 +108,32 @@ export class SpeechEngine {
   speak(text, onStart = null, onEnd = null) {
     if (!text) return;
     const cleanText = text.trim();
+    if (!cleanText) return;
 
     if (typeof onStart === "function") onStart();
 
     const triggerEnd = () => {
+      if (this.remoteTimeoutId) {
+        clearTimeout(this.remoteTimeoutId);
+        this.remoteTimeoutId = null;
+      }
       if (typeof onEnd === "function") {
         onEnd();
         onEnd = null;
       }
     };
 
+    if (this.remoteTimeoutId) {
+      clearTimeout(this.remoteTimeoutId);
+      this.remoteTimeoutId = null;
+    }
+
     // Dung am thanh truoc do neu dang phat
-    if (this.currentAudio) {
+    if (this.audioPlayer) {
       try {
-        this.currentAudio.pause();
-        this.currentAudio = null;
+        this.audioPlayer.onended = null;
+        this.audioPlayer.onerror = null;
+        this.audioPlayer.pause();
       } catch (e) {}
     }
 
@@ -94,54 +141,68 @@ export class SpeechEngine {
       try { this.synth.cancel(); } catch (e) {}
     }
 
-    // Danh sach cac nguon am thanh ban ngu truc tuyen
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (isOffline || this.preferWebSpeech || !this.audioPlayer) {
+      this.speakFallbackWebSpeech(cleanText, triggerEnd);
+      return;
+    }
+
+    // Dung lai 1 Audio element da duoc mo khoa de Safari/iPadOS phat ngay lan cham dau tien
     const sources = [
       `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanText)}&type=1`,
-      `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanText)}&le=zh`,
       `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encodeURIComponent(cleanText)}`
     ];
 
     let sourceIndex = 0;
 
     const tryNext = () => {
+      if (this.remoteTimeoutId) {
+        clearTimeout(this.remoteTimeoutId);
+        this.remoteTimeoutId = null;
+      }
       if (sourceIndex < sources.length) {
         const url = sources[sourceIndex++];
         try {
-          const audio = new Audio();
+          const audio = this.audioPlayer;
+          let settled = false;
+
+          const failAndAdvance = () => {
+            if (settled) return;
+            settled = true;
+            if (this.remoteTimeoutId) {
+              clearTimeout(this.remoteTimeoutId);
+              this.remoteTimeoutId = null;
+            }
+            tryNext();
+          };
+
+          audio.onended = () => {
+            if (settled) return;
+            settled = true;
+            this.currentAudio = null;
+            triggerEnd();
+          };
+
+          audio.onerror = failAndAdvance;
+
+          // Gioi han cho toi da 1200ms de khong bi tre hoac treo tren mang chan Youdao/Google
+          this.remoteTimeoutId = setTimeout(failAndAdvance, 1200);
+
           audio.src = url;
+          audio.volume = 1;
           audio.playbackRate = this.speechRate;
           this.currentAudio = audio;
 
-          let hasEnded = false;
-          audio.onended = () => {
-            if (!hasEnded) {
-              hasEnded = true;
-              this.currentAudio = null;
-              triggerEnd();
-            }
-          };
-
-          audio.onerror = () => {
-            if (!hasEnded) {
-              hasEnded = true;
-              tryNext();
-            }
-          };
-
           const p = audio.play();
           if (p !== undefined) {
-            p.catch(() => {
-              if (!hasEnded) {
-                hasEnded = true;
-                tryNext();
-              }
-            });
+            p.catch(failAndAdvance);
           }
         } catch (e) {
           tryNext();
         }
       } else {
-        // Fallback cuoi cung ve trinh doc he thong Web Speech API
+        // Ghi nho preferWebSpeech neu nguon mang bi chan, dong thoi phat ngay bang Web Speech
+        this.preferWebSpeech = true;
         this.speakFallbackWebSpeech(cleanText, triggerEnd);
       }
     };

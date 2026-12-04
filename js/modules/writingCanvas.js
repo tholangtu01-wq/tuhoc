@@ -20,7 +20,12 @@ export class HanziWritingCanvas {
     this.fontStyle = options.fontStyle || "kaiti"; // 'kaiti' (chữ viết tay chuẩn) | 'brush'
     this.inkColor = options.inkColor || "#18181b";
     this.pencilOnly = Boolean(options.pencilOnly);
+    this.widthScale = Math.max(0.5, Math.min(2.5, parseFloat(options.widthScale) || 1.0));
+    this.showStrokeNumbers = options.showStrokeNumbers !== false;
+    this.strokeData = null;
+    this.guidedStrokeIndex = 0;
     this.onStrokeChange = typeof options.onStrokeChange === "function" ? options.onStrokeChange : null;
+    this.onStrokeGuideChange = typeof options.onStrokeGuideChange === "function" ? options.onStrokeGuideChange : null;
 
     this.baseInkWidth = options.inkWidth || this.getBaseWidthForPen(this.penType);
     this.strokes = [];
@@ -261,9 +266,14 @@ export class HanziWritingCanvas {
           this.currentStroke.push({ ...p0, x: p0.x + 0.5, y: p0.y + 0.5, time: p0.time + 16 });
         }
         this.strokes.push([...this.currentStroke]);
+        const finishedStroke = this.currentStroke;
         this.currentStroke = [];
+        const guideResult = this.evaluateDrawnStroke(finishedStroke);
         this.render();
         this.notifyStrokeChange();
+        if (typeof this.onStrokeGuideChange === "function") {
+          this.onStrokeGuideChange(this.guidedStrokeIndex, this.getTotalGuidedStrokes(), guideResult);
+        }
         if (typeof window !== "undefined" && window.navigator && window.navigator.vibrate) {
           try { window.navigator.vibrate(8); } catch (_) {}
         }
@@ -433,7 +443,7 @@ export class HanziWritingCanvas {
   }
 
   /**
-   * Tính độ rộng nét bút theo loại ngòi, lực nhấn Apple Pencil, góc nghiêng và tốc độ viết
+   * Tính độ rộng nét bút theo loại ngòi, lực nhấn bút cảm ứng, góc nghiêng, tốc độ và thanh trượt độ dày
    */
   computeStrokeWidth(p1, p2) {
     const dx = p2.x - p1.x;
@@ -441,36 +451,201 @@ export class HanziWritingCanvas {
     const dist = Math.hypot(dx, dy);
     const timeDiff = Math.max(4, p2.time - p1.time);
     const speed = Math.min(4.0, dist / timeDiff);
+    const scale = this.widthScale || 1.0;
 
     let pressureFactor = 1.0;
     if (p2.pressure !== undefined && p2.pressure > 0) {
       if (p2.pointerType === "pen") {
-        // Đường cong lực nhấn tối ưu cho Apple Pencil
-        pressureFactor = 0.62 + Math.pow(Math.min(1.0, p2.pressure), 0.72) * 0.95;
+        pressureFactor = 0.58 + Math.pow(Math.min(1.0, p2.pressure), 0.68) * 1.05;
       } else {
-        pressureFactor = 0.78 + p2.pressure * 0.5;
+        pressureFactor = 0.78 + p2.pressure * 0.48;
       }
     }
 
     const tiltBoost = (this.penType === "brush" || this.penType === "fountain") ? (p2.tiltFactor || 1.0) : 1.0;
 
     if (this.penType === "ballpoint") {
-      return Math.max(1.6, Math.min(2.7, (2.25 - speed * 0.14) * pressureFactor));
+      // Bút bi 0.5mm: nét mảnh, đều, ít biến thiên
+      const w = (2.0 - speed * 0.08) * (0.9 + (pressureFactor - 1) * 0.25);
+      return Math.max(1.1, Math.min(4.5, w * scale));
     }
     if (this.penType === "fountain") {
-      // Ngòi mài thanh đậm: nét sổ/phẩy xuống đậm hơn nét ngang/hất lên
-      const directionalFactor = Math.abs(dy) >= Math.abs(dx) ? 1.18 : 0.82;
-      return Math.max(1.4, Math.min(4.8, (3.1 - speed * 0.45) * pressureFactor * directionalFactor * tiltBoost));
+      // Ngòi mài thanh đậm: nét sổ/phẩy xuống đậm rõ rệt, nét ngang/hất lên thanh mảnh
+      const isDownward = Math.abs(dy) >= Math.abs(dx) * 0.85 && dy >= -2;
+      const directionalFactor = isDownward ? 1.58 : 0.52;
+      const w = (3.2 - speed * 0.42) * pressureFactor * directionalFactor * tiltBoost;
+      return Math.max(1.0, Math.min(11.0, w * scale));
     }
     if (this.penType === "brush") {
-      return Math.max(2.2, Math.min(6.4, (4.3 - speed * 0.65) * pressureFactor * tiltBoost));
+      // Bút lông tiểu khải: nhạy lực nhấn & tốc độ cực cao
+      const w = (5.4 - speed * 0.85) * pressureFactor * tiltBoost;
+      return Math.max(1.4, Math.min(15.0, w * scale));
     }
-    // gel 0.7mm
-    return Math.max(2.1, Math.min(3.8, (3.0 - speed * 0.3) * pressureFactor));
+    // Bút gel 0.7mm: nét tròn đầy đặn, mượt mà
+    const w = (3.3 - speed * 0.22) * (0.88 + (pressureFactor - 1) * 0.45);
+    return Math.max(1.6, Math.min(7.5, w * scale));
+  }
+
+  setWidthScale(scale) {
+    this.widthScale = Math.max(0.5, Math.min(2.5, parseFloat(scale) || 1.0));
+    this.render();
+  }
+
+  setStrokeData(charData) {
+    this.strokeData = charData && Array.isArray(charData.medians) ? charData : null;
+    this.guidedStrokeIndex = 0;
+    this.render();
+    if (typeof this.onStrokeGuideChange === "function") {
+      this.onStrokeGuideChange(0, this.getTotalGuidedStrokes(), "reset");
+    }
+  }
+
+  getTotalGuidedStrokes() {
+    return this.strokeData?.medians?.length || 0;
+  }
+
+  setGuidedStrokeIndex(idx) {
+    const total = this.getTotalGuidedStrokes();
+    this.guidedStrokeIndex = Math.max(0, Math.min(total, idx));
+    this.render();
+    if (typeof this.onStrokeGuideChange === "function") {
+      this.onStrokeGuideChange(this.guidedStrokeIndex, total, "jump");
+    }
+  }
+
+  setShowStrokeNumbers(enabled) {
+    this.showStrokeNumbers = Boolean(enabled);
+    this.render();
+  }
+
+  mapMedianPoint(pt) {
+    const w = this.displayWidth || 320;
+    const h = this.displayHeight || 320;
+    const size = Math.min(w, h);
+    const pad = size * 0.12;
+    const drawSize = size - pad * 2;
+    const offsetX = (w - size) / 2 + pad;
+    const offsetY = (h - size) / 2 + pad;
+    return {
+      x: offsetX + (pt[0] / 1024) * drawSize,
+      y: offsetY + ((900 - pt[1]) / 1024) * drawSize
+    };
+  }
+
+  evaluateDrawnStroke(points) {
+    const medians = this.strokeData?.medians;
+    if (!medians || this.guidedStrokeIndex >= medians.length || !points || points.length < 2) {
+      return "free";
+    }
+    const targetMedian = medians[this.guidedStrokeIndex];
+    if (!targetMedian || targetMedian.length < 2) return "free";
+
+    const tStart = this.mapMedianPoint(targetMedian[0]);
+    const tEnd = this.mapMedianPoint(targetMedian[targetMedian.length - 1]);
+    const uStart = points[0];
+    const uEnd = points[points.length - 1];
+
+    const size = Math.min(this.displayWidth || 320, this.displayHeight || 320);
+    const maxStartDist = size * 0.24;
+    const startDist = Math.hypot(uStart.x - tStart.x, uStart.y - tStart.y);
+
+    const tVecX = tEnd.x - tStart.x;
+    const tVecY = tEnd.y - tStart.y;
+    const uVecX = uEnd.x - uStart.x;
+    const uVecY = uEnd.y - uStart.y;
+    const tLen = Math.hypot(tVecX, tVecY);
+    const uLen = Math.hypot(uVecX, uVecY);
+
+    let dirOk = true;
+    if (tLen > 12 && uLen > 8) {
+      const dot = (tVecX * uVecX + tVecY * uVecY) / (tLen * uLen);
+      dirOk = dot > 0.2;
+    }
+
+    if (startDist <= maxStartDist && dirOk) {
+      this.guidedStrokeIndex++;
+      return this.guidedStrokeIndex >= medians.length ? "completed" : "matched";
+    }
+    return "mismatch";
+  }
+
+  drawStrokeOrderGuide() {
+    if (!this.showStrokeNumbers || !this.strokeData || !Array.isArray(this.strokeData.medians)) return;
+    const medians = this.strokeData.medians;
+    if (medians.length === 0) return;
+
+    const ctx = this.ctx;
+    ctx.save();
+
+    // Vẽ đường dẫn nét kế tiếp cần viết (nét đứt + mũi tên + chấm bắt đầu nổi bật)
+    if (this.guidedStrokeIndex < medians.length) {
+      const activeMedian = medians[this.guidedStrokeIndex];
+      if (activeMedian && activeMedian.length >= 2) {
+        const mapped = activeMedian.map(p => this.mapMedianPoint(p));
+        ctx.save();
+        ctx.strokeStyle = "rgba(185, 28, 28, 0.55)";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 5]);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(mapped[0].x, mapped[0].y);
+        for (let i = 1; i < mapped.length; i++) {
+          ctx.lineTo(mapped[i].x, mapped[i].y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Mũi tên hướng cuối nét
+        const last = mapped[mapped.length - 1];
+        const prev = mapped[mapped.length - 2];
+        const angle = Math.atan2(last.y - prev.y, last.x - prev.x);
+        const headLen = 8;
+        ctx.fillStyle = "rgba(185, 28, 28, 0.78)";
+        ctx.beginPath();
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(last.x - headLen * Math.cos(angle - Math.PI / 6), last.y - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(last.x - headLen * Math.cos(angle + Math.PI / 6), last.y - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Vẽ số thứ tự 1, 2, 3... tại điểm đầu mỗi nét
+    for (let i = 0; i < medians.length; i++) {
+      const median = medians[i];
+      if (!median || median.length === 0) continue;
+      const startPt = this.mapMedianPoint(median[0]);
+      const isCurrent = i === this.guidedStrokeIndex;
+      const isDone = i < this.guidedStrokeIndex;
+
+      if (isDone) continue; // Ẩn số của nét đã viết xong để giữ bảng sạch
+
+      const radius = isCurrent ? 10 : 7.5;
+      ctx.beginPath();
+      ctx.arc(startPt.x, startPt.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = isCurrent ? "#b91c1c" : "rgba(15, 23, 42, 0.52)";
+      ctx.fill();
+
+      if (isCurrent) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `${isCurrent ? "800 11px" : "700 9px"} "Inter", "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), startPt.x, startPt.y + 0.5);
+    }
+
+    ctx.restore();
   }
 
   /**
-   * Làm mượt nét viết bằng đường cong Quadratic Bezier qua các trung điểm (Zero polygon jaggedness)
+   * Làm mượt nét viết bằng đường cong Quadratic Bezier qua các trung điểm với hiệu ứng đặc trưng từng loại bút
    */
   drawCalligraphyStroke(points) {
     if (!points || points.length < 2) return;
@@ -478,8 +653,10 @@ export class HanziWritingCanvas {
 
     ctx.save();
     ctx.strokeStyle = this.inkColor;
+    ctx.fillStyle = this.inkColor;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    ctx.globalAlpha = this.penType === "ballpoint" ? 0.88 : 1.0;
 
     if (points.length === 2) {
       ctx.beginPath();
@@ -491,9 +668,17 @@ export class HanziWritingCanvas {
       return;
     }
 
+    // Bút gel: chấm mực tròn đầu nét; Bút lông tiểu khải: vào nét hơi vuốt nhẹ (entry taper)
+    const firstWidth = this.computeStrokeWidth(points[0], points[1]);
+    if (this.penType === "gel") {
+      ctx.beginPath();
+      ctx.arc(points[0].x, points[0].y, firstWidth * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     let prevMidX = points[0].x;
     let prevMidY = points[0].y;
-    let prevWidth = this.computeStrokeWidth(points[0], points[1]);
+    let prevWidth = this.penType === "brush" ? firstWidth * 0.65 : firstWidth;
 
     for (let i = 1; i < points.length - 1; i++) {
       const curr = points[i];
@@ -501,7 +686,8 @@ export class HanziWritingCanvas {
       const midX = (curr.x + next.x) / 2;
       const midY = (curr.y + next.y) / 2;
       const targetWidth = this.computeStrokeWidth(points[i - 1], curr);
-      const smoothWidth = prevWidth * 0.45 + targetWidth * 0.55;
+      const entryBoost = (this.penType === "brush" && i <= 3) ? (0.68 + i * 0.11) : 1.0;
+      const smoothWidth = (prevWidth * 0.42 + targetWidth * 0.58) * entryBoost;
 
       ctx.beginPath();
       ctx.moveTo(prevMidX, prevMidY);
@@ -509,24 +695,57 @@ export class HanziWritingCanvas {
       ctx.lineWidth = smoothWidth;
       ctx.stroke();
 
+      // Hiệu ứng xước lông bút (bristle) khi viết nhanh bằng Bút Lông Tiểu Khải
+      if (this.penType === "brush" && smoothWidth > 4.2) {
+        const segDist = Math.hypot(curr.x - points[i - 1].x, curr.y - points[i - 1].y);
+        if (segDist > 7) {
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          ctx.lineWidth = Math.max(0.8, smoothWidth * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(prevMidX + 1.4, prevMidY - 1.2);
+          ctx.quadraticCurveTo(curr.x + 1.4, curr.y - 1.2, midX + 1.4, midY - 1.2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       prevMidX = midX;
       prevMidY = midY;
       prevWidth = smoothWidth;
     }
 
-    // Đoạn cuối vuốt gọn (tapered tail)
+    // Đoạn cuối nét
     const last = points[points.length - 1];
     const beforeLast = points[points.length - 2];
     const distTail = Math.hypot(last.x - beforeLast.x, last.y - beforeLast.y);
     const dtTail = Math.max(4, last.time - beforeLast.time);
     const tailSpeed = distTail / dtTail;
-    const tailFactor = tailSpeed > 1.2 ? 0.72 : 0.92;
 
-    ctx.beginPath();
-    ctx.moveTo(prevMidX, prevMidY);
-    ctx.lineTo(last.x, last.y);
-    ctx.lineWidth = Math.max(1.2, prevWidth * tailFactor);
-    ctx.stroke();
+    if (this.penType === "brush") {
+      // Vuốt nhọn đuôi nét đặc trưng của Bút Lông Tiểu Khải
+      const steps = 4;
+      for (let s = 0; s < steps; s++) {
+        const t1 = s / steps;
+        const t2 = (s + 1) / steps;
+        const x1 = prevMidX + (last.x - prevMidX) * t1;
+        const y1 = prevMidY + (last.y - prevMidY) * t1;
+        const x2 = prevMidX + (last.x - prevMidX) * t2;
+        const y2 = prevMidY + (last.y - prevMidY) * t2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = Math.max(0.7, prevWidth * (1 - t2 * 0.78));
+        ctx.stroke();
+      }
+    } else {
+      const tailFactor = this.penType === "gel" ? 0.98 : (tailSpeed > 1.2 ? 0.72 : 0.92);
+      ctx.beginPath();
+      ctx.moveTo(prevMidX, prevMidY);
+      ctx.lineTo(last.x, last.y);
+      ctx.lineWidth = Math.max(1.0, prevWidth * tailFactor);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -544,21 +763,32 @@ export class HanziWritingCanvas {
   render() {
     this.drawGrid();
     this.drawGhostChar();
+    this.drawStrokeOrderGuide();
     this.drawStrokes();
   }
 
   clear() {
     this.strokes = [];
     this.currentStroke = [];
+    this.guidedStrokeIndex = 0;
     this.render();
     this.notifyStrokeChange();
+    if (typeof this.onStrokeGuideChange === "function") {
+      this.onStrokeGuideChange(0, this.getTotalGuidedStrokes(), "reset");
+    }
   }
 
   undo() {
     if (this.strokes.length > 0) {
       this.strokes.pop();
+      if (this.guidedStrokeIndex > 0) {
+        this.guidedStrokeIndex = Math.max(0, Math.min(this.guidedStrokeIndex - 1, this.strokes.length));
+      }
       this.render();
       this.notifyStrokeChange();
+      if (typeof this.onStrokeGuideChange === "function") {
+        this.onStrokeGuideChange(this.guidedStrokeIndex, this.getTotalGuidedStrokes(), "undo");
+      }
     }
   }
 

@@ -540,7 +540,7 @@ class AppController {
           tabId: "tabWriting",
           module: "writing",
           label: `Luyện viết chữ ${ch}`,
-          detail: this.writingMode === "quiz" ? "Kiểm tra bút thuận" : "Tự viết Apple Pencil",
+          detail: this.writingMode === "quiz" ? "Kiểm tra bút thuận" : "Viết theo thứ tự nét",
           targetId: ch,
           subState: { mode: this.writingMode }
         });
@@ -567,7 +567,7 @@ class AppController {
             const quizStatus = document.getElementById("writingQuizStatus");
             if (quizStatus) {
               quizStatus.style.display = "block";
-              quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+              quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Viết Theo Thứ Tự Nét.";
             }
           } else if (!this.hanziWriterInstance) {
             this.startStrokeQuiz();
@@ -601,6 +601,17 @@ class AppController {
   initRoadmapTab() {
     document.getElementById("btnResumeLearning")?.addEventListener("click", () => {
       this.resumeLastPosition();
+    });
+    document.getElementById("btnStartZeroPinyin")?.addEventListener("click", () => {
+      this.openStageLesson("stage1", { restore: false });
+    });
+    document.getElementById("btnStartZeroToneDrill")?.addEventListener("click", () => {
+      this.switchTab("tabSpeech");
+      document.querySelector('#speechModeBar .subbar-btn[data-speech-mode="tonedrill"]')?.click();
+    });
+    document.getElementById("btnStartZeroWriting")?.addEventListener("click", () => {
+      this.switchTab("tabWriting");
+      this.loadWritingCharacter("一");
     });
     this.renderRoadmap();
   }
@@ -1472,7 +1483,8 @@ class AppController {
       showGhost: true,
       gridType: "mi",
       fontStyle: "kaiti",
-      onStrokeChange: (count) => this.updateWritingStrokeCounter(count)
+      onStrokeChange: (count) => this.updateWritingStrokeCounter(count),
+      onStrokeGuideChange: (idx, total, status) => this.updateStrokeGuideUI(idx, total, status)
     });
 
     const selectorList = document.getElementById("charSelectorList");
@@ -1572,12 +1584,41 @@ class AppController {
         }
         const penNames = {
           ballpoint: "Bút bi thanh 0.5mm",
-          gel: "Bút gel học sinh 0.7mm",
-          fountain: "Bút máy ngòi mài thanh đậm (nhạy Apple Pencil)",
-          brush: "Bút lông tiểu khải (nhạy lực nhấn và góc nghiêng)"
+          gel: "Bút gel 0.7mm (nét tròn đậm)",
+          fountain: "Ngòi mài thanh đậm (ngang mảnh, sổ đậm)",
+          brush: "Bút lông tiểu khải (vuốt nhọn theo lực nhấn)"
         };
         this.showToast(`Đã chuyển ngòi bút: ${penNames[penType] || penType}`);
       });
+    });
+
+    // Thanh trượt độ dày nét bút
+    const penWidthInput = document.getElementById("inputPenWidth");
+    const penWidthBadge = document.getElementById("penWidthValue");
+    if (penWidthInput) {
+      penWidthInput.addEventListener("input", () => {
+        const val = parseFloat(penWidthInput.value) || 1.0;
+        if (penWidthBadge) penWidthBadge.textContent = `${val.toFixed(1)}x`;
+        this.writingCanvas?.setWidthScale(val);
+      });
+      penWidthInput.addEventListener("change", () => {
+        const val = parseFloat(penWidthInput.value) || 1.0;
+        if (!this.isRestoring) {
+          this.progressStore.saveWritingState({ widthScale: val });
+        }
+      });
+    }
+
+    // Bật/Tắt số thứ tự nét 1, 2, 3 trên bảng viết
+    document.getElementById("btnToggleStrokeNumbers")?.addEventListener("click", () => {
+      if (!this.writingCanvas) return;
+      const next = !this.writingCanvas.showStrokeNumbers;
+      this.writingCanvas.setShowStrokeNumbers(next);
+      const btn = document.getElementById("btnToggleStrokeNumbers");
+      if (btn) btn.textContent = `Số Thứ Tự Nét: ${next ? "BẬT" : "TẮT"}`;
+      if (!this.isRestoring) {
+        this.progressStore.saveWritingState({ showStrokeNumbers: next });
+      }
     });
 
     // Chọn màu mực viết
@@ -1610,21 +1651,21 @@ class AppController {
       this.showToast(style === "brush" ? "Đã đổi phông mẫu: Thư Pháp Bút Lông" : "Đã đổi phông mẫu: Khải Thư Viết Tay (Văn Khải)");
     });
 
-    // Nút Chỉ Nhận Apple Pencil (Chống chạm tay tuyệt đối trên iPad)
+    // Nút Chỉ Nhận Bút (Chống chạm tay khi viết bằng bút cảm ứng)
     document.getElementById("btnTogglePencilOnly")?.addEventListener("click", () => {
       const next = !this.writingCanvas.pencilOnly;
       this.writingCanvas.setPencilOnlyMode(next);
       const btn = document.getElementById("btnTogglePencilOnly");
       if (btn) {
-        btn.textContent = `Chỉ Nhận Bút (iPad): ${next ? "BẬT" : "TẮT"}`;
+        btn.textContent = `Chỉ Nhận Bút: ${next ? "BẬT" : "TẮT"}`;
         btn.classList.toggle("pencil-active", next);
       }
       if (!this.isRestoring) {
         this.progressStore.saveWritingState({ pencilOnly: next });
       }
       this.showToast(next
-        ? "Đã bật chế độ Chỉ Nhận Apple Pencil (Bỏ qua tỳ tay trên màn hình iPad)"
-        : "Đã tắt chế độ Chỉ Nhận Bút (Cho phép viết bằng cả ngón tay và chuột)");
+        ? "Đã bật chế độ Chỉ Nhận Bút (bỏ qua chạm ngón tay và lòng bàn tay)"
+        : "Đã tắt chế độ Chỉ Nhận Bút (cho phép viết bằng cả ngón tay và chuột)");
     });
 
     document.getElementById("btnSpeakWritingChar")?.addEventListener("click", () => {
@@ -1679,7 +1720,7 @@ class AppController {
           const quizStatus = document.getElementById("writingQuizStatus");
           if (quizStatus) {
             quizStatus.style.display = "block";
-            quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+            quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Viết Theo Thứ Tự Nét.";
           }
           this.writingCanvas.clear();
           return;
@@ -1804,9 +1845,21 @@ class AppController {
     this.writingCanvas.setPencilOnlyMode(pencilOnly);
     const pencilBtn = document.getElementById("btnTogglePencilOnly");
     if (pencilBtn) {
-      pencilBtn.textContent = `Chỉ Nhận Bút (iPad): ${pencilOnly ? "BẬT" : "TẮT"}`;
+      pencilBtn.textContent = `Chỉ Nhận Bút: ${pencilOnly ? "BẬT" : "TẮT"}`;
       pencilBtn.classList.toggle("pencil-active", pencilOnly);
     }
+
+    const widthScale = Math.max(0.6, Math.min(2.4, parseFloat(w.widthScale) || 1.0));
+    this.writingCanvas.setWidthScale(widthScale);
+    const penWidthInput = document.getElementById("inputPenWidth");
+    const penWidthBadge = document.getElementById("penWidthValue");
+    if (penWidthInput) penWidthInput.value = String(widthScale);
+    if (penWidthBadge) penWidthBadge.textContent = `${widthScale.toFixed(1)}x`;
+
+    const showStrokeNumbers = w.showStrokeNumbers !== false;
+    this.writingCanvas.setShowStrokeNumbers(showStrokeNumbers);
+    const strokeNumBtn = document.getElementById("btnToggleStrokeNumbers");
+    if (strokeNumBtn) strokeNumBtn.textContent = `Số Thứ Tự Nét: ${showStrokeNumbers ? "BẬT" : "TẮT"}`;
 
     const showGhost = w.showGhost !== false;
     this.writingCanvas.toggleGhost(showGhost);
@@ -1822,7 +1875,7 @@ class AppController {
     if (w.mode === "quiz" && !hasHanziWriter) {
       if (quizStatusEl) {
         quizStatusEl.style.display = "block";
-        quizStatusEl.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+        quizStatusEl.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Viết Theo Thứ Tự Nét.";
       }
     } else if (this.writingMode === "freehand" && quizStatusEl) {
       quizStatusEl.style.display = "none";
@@ -1858,6 +1911,7 @@ class AppController {
     if (infoEl) infoEl.textContent = `Chữ: ${ch}`;
     this.updateWritingCharDetails(ch);
     this.updateWritingStrokeCounter(0);
+    this.loadStrokeOrderForChar(ch);
 
     if (!this.isRestoring) {
       this.progressStore.saveWritingState({ char: ch });
@@ -1887,6 +1941,61 @@ class AppController {
     }
   }
 
+  loadStrokeOrderForChar(ch) {
+    if (!this.writingCanvas) return;
+    this.writingCanvas.setStrokeData(null);
+    const hintEl = document.getElementById("writingStepHint");
+    const stepperEl = document.getElementById("writingStrokeStepper");
+    if (typeof window !== "undefined" && window.HanziWriter && typeof window.HanziWriter.loadCharacterData === "function") {
+      if (hintEl) hintEl.textContent = `Đang tải thứ tự nét cho chữ "${ch}"...`;
+      window.HanziWriter.loadCharacterData(ch).then((charData) => {
+        if (!this.writingCanvas || this.writingCanvas.charToPractice !== ch) return;
+        this.writingCanvas.setStrokeData(charData);
+      }).catch(() => {
+        if (hintEl) hintEl.textContent = `Chế độ tự viết chữ "${ch}" (ngoại tuyến).`;
+        if (stepperEl) stepperEl.innerHTML = "";
+      });
+    } else {
+      const total = HANZI_CHAR_DETAILS[ch]?.strokes || "?";
+      if (hintEl) hintEl.textContent = `Chữ "${ch}" gồm ${total} nét (ngoại tuyến).`;
+      if (stepperEl) stepperEl.innerHTML = "";
+    }
+  }
+
+  updateStrokeGuideUI(guidedIdx, total, status = "init") {
+    const hintEl = document.getElementById("writingStepHint");
+    const stepperEl = document.getElementById("writingStrokeStepper");
+    if (!hintEl || !stepperEl) return;
+
+    if (!total || total <= 0) {
+      hintEl.textContent = "Viết tự do theo mẫu chữ mờ bên dưới.";
+      stepperEl.innerHTML = "";
+      return;
+    }
+
+    if (guidedIdx >= total) {
+      hintEl.textContent = `Hoàn thành đủ ${total}/${total} nét theo đúng thứ tự! Bấm "Hoàn Thành" để lưu.`;
+    } else if (status === "mismatch") {
+      hintEl.textContent = `Gợi ý: Viết nét số ${guidedIdx + 1}/${total} trước (theo đường nét đứt và mũi tên đỏ).`;
+    } else {
+      hintEl.textContent = `Nét ${guidedIdx + 1}/${total}: Đặt bút tại số ${guidedIdx + 1} và kéo theo hướng mũi tên.`;
+    }
+
+    stepperEl.innerHTML = Array.from({ length: total }, (_, i) => {
+      const cls = i < guidedIdx ? "done" : (i === guidedIdx ? "current" : "");
+      return `<button type="button" class="stroke-step-pill ${cls}" data-step-idx="${i}" title="Xem hướng dẫn nét ${i + 1}">${i + 1}</button>`;
+    }).join("");
+
+    stepperEl.querySelectorAll(".stroke-step-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const stepIdx = parseInt(pill.getAttribute("data-step-idx"), 10);
+        if (!isNaN(stepIdx)) {
+          this.writingCanvas?.setGuidedStrokeIndex(stepIdx);
+        }
+      });
+    });
+  }
+
   updateWritingStrokeCounter(drawnCount) {
     const el = document.getElementById("writingStrokeCounter");
     if (!el || !this.writingCanvas) return;
@@ -1912,7 +2021,7 @@ class AppController {
         });
         if (quizStatus) {
           quizStatus.style.display = "block";
-          quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+          quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Viết Theo Thứ Tự Nét.";
         }
         if (!this.isRestoring) {
           this.progressStore.saveWritingState({ mode: "freehand" });
@@ -1954,7 +2063,7 @@ class AppController {
           tabId: "tabWriting",
           module: "writing",
           label: `Luyện viết chữ ${ch}`,
-          detail: "Tự viết Apple Pencil",
+          detail: "Viết theo thứ tự nét",
           targetId: ch,
           subState: { mode: "freehand" }
         });
@@ -1969,7 +2078,7 @@ class AppController {
       this.setWritingMode("freehand");
       if (quizStatus) {
         quizStatus.style.display = "block";
-        quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Tự Viết Apple Pencil.";
+        quizStatus.textContent = "Đang ngoại tuyến hoặc chưa tải xong dữ liệu bút thuận. Chuyển về chế độ Viết Theo Thứ Tự Nét.";
       }
       return;
     }
@@ -2010,7 +2119,7 @@ class AppController {
           this.setWritingMode("freehand", { preserveStatus: true });
           if (quizStatus) {
             quizStatus.style.display = "block";
-            quizStatus.textContent = `Không tải được dữ liệu bút thuận cho chữ "${ch}" khi ngoại tuyến. Đã chuyển về chế độ Tự Viết Apple Pencil.`;
+            quizStatus.textContent = `Không tải được dữ liệu bút thuận cho chữ "${ch}" khi ngoại tuyến. Đã chuyển về chế độ Viết Theo Thứ Tự Nét.`;
           }
         }
       });
@@ -3168,7 +3277,13 @@ class AppController {
         });
       });
 
-      // Gắn sự kiện phát âm
+      // Gắn sự kiện phát âm cho thẻ Pinyin & từ vựng
+      bodyEl.querySelectorAll(".pinyin-audio-chip[data-speak]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const txt = chip.getAttribute("data-speak");
+          if (txt) this.speech.speak(txt);
+        });
+      });
       bodyEl.querySelectorAll(".btn-lesson-speak").forEach(btn => {
         btn.addEventListener("click", () => {
           const txt = btn.getAttribute("data-text");

@@ -56,6 +56,12 @@
   --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Chan double-tap zoom tren iPadOS/iOS khi bam nhanh nut phat am va thao tac */
+html, body, button, [role="button"], a, input, select, .btn, .vocab-card, .char-btn, .subbar-btn, .tab-btn, .guide-tab-btn, .btn-pen-type, .ink-swatch, .stroke-step-pill {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 [data-theme="dark"] {
   --canvas: #090d16;
   --surface: #0f172a;
@@ -2944,4 +2950,130 @@ body {
   border: 1px solid var(--border);
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+
+/* ==================== UNIFIED WRITING GUIDE, PEN WIDTH & ZERO-TO-HSK ROADMAP ==================== */
+.stroke-guide-panel {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.writing-step-hint {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.stroke-stepper-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.stroke-step-pill {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.stroke-step-pill.done {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.stroke-step-pill.current {
+  background: var(--primary-fill);
+  border-color: var(--primary-fill);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.pen-width-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pen-width-group input[type="range"] {
+  width: 96px;
+  accent-color: var(--primary-fill);
+  cursor: pointer;
+}
+
+.pen-width-badge {
+  min-width: 36px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+}
+
+.roadmap-quickstart-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pinyin-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.pinyin-audio-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.pinyin-audio-chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pinyin-audio-chip .py-syl {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pinyin-audio-chip .py-hz {
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.pinyin-audio-chip .py-note {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
 }

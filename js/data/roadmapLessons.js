@@ -11,15 +11,17 @@ export const ROADMAP_LESSONS = {
       {
         title: "1. Hệ thống 4 Thanh Điệu (四声) & Quy Tắc Biến Điệu",
         content: `
-          <p>Tiếng Trung chuẩn gồm 4 thanh điệu chính và 1 thanh nhẹ:</p>
-          <ul style="padding-left: 20px; margin: 8px 0; line-height: 1.6;">
-            <li><strong>Thanh 1 (Âm Bình - ā):</strong> Cao và đều (độ cao 55). Ví dụ: <em>mā (妈 - Mẹ)</em></li>
-            <li><strong>Thanh 2 (Dương Bình - á):</strong> Lên giọng từ trung bình lên cao (độ cao 35). Ví dụ: <em>má (麻 - Cây gai)</em></li>
-            <li><strong>Thanh 3 (Thượng Thanh - ǎ):</strong> Xuống trầm rồi hơi nhấc lên (độ cao 214). Ví dụ: <em>mǎ (马 - Con ngựa)</em></li>
-            <li><strong>Thanh 4 (Khứ Thanh - à):</strong> Rơi dứt khoát từ cao nhất xuống thấp nhất (độ cao 51). Ví dụ: <em>mà (骂 - Mắng)</em></li>
-            <li><strong>Thanh nhẹ (Khinh thanh):</strong> Đọc nhẹ và ngắn. Ví dụ: <em>ma (吗 - Trợ từ nghi vấn)</em></li>
-          </ul>
+          <p>Tiếng Trung chuẩn gồm 4 thanh điệu chính và 1 thanh nhẹ. Bấm vào từng thẻ bên dưới để nghe giọng đọc chuẩn:</p>
+          <div class="pinyin-audio-grid">
+            <button type="button" class="pinyin-audio-chip" data-speak="妈"><span class="py-syl">mā (Thanh 1)</span><span class="py-hz hanzi-font">妈 - Mẹ</span><span class="py-note">Cao, đều (55)</span></button>
+            <button type="button" class="pinyin-audio-chip" data-speak="麻"><span class="py-syl">má (Thanh 2)</span><span class="py-hz hanzi-font">麻 - Gai</span><span class="py-note">Đi lên (35)</span></button>
+            <button type="button" class="pinyin-audio-chip" data-speak="马"><span class="py-syl">mǎ (Thanh 3)</span><span class="py-hz hanzi-font">马 - Ngựa</span><span class="py-note">Xuống rồi lên (214)</span></button>
+            <button type="button" class="pinyin-audio-chip" data-speak="骂"><span class="py-syl">mà (Thanh 4)</span><span class="py-hz hanzi-font">骂 - Mắng</span><span class="py-note">Rơi mạnh (51)</span></button>
+            <button type="button" class="pinyin-audio-chip" data-speak="你好"><span class="py-syl">ní hǎo</span><span class="py-hz hanzi-font">你好 - Xin chào</span><span class="py-note">Biến điệu 3+3</span></button>
+            <button type="button" class="pinyin-audio-chip" data-speak="谢谢"><span class="py-syl">xièxie</span><span class="py-hz hanzi-font">谢谢 - Cảm ơn</span><span class="py-note">Thanh nhẹ cuối</span></button>
+          </div>
           <p style="margin-top: 8px;"><strong>Quy tắc biến điệu quan trọng:</strong> Khi hai thanh 3 đi liền nhau, chữ đầu bắt buộc biến thành thanh 2 (Ví dụ: <em>nǐ + hǎo = ní hǎo</em>; <em>kě + yǐ = ké yǐ</em>).</p>
+          <p style="margin-top: 6px;"><strong>7 Quy tắc viết chữ cơ bản cho người mới:</strong> Ngang trước sổ sau (十), Phẩy trước mác sau (人), Trên trước dưới sau (三), Trái trước phải sau (好), Ngoài trước trong sau (同), Vào trước đóng sau (国), Giữa trước hai bên sau (小).</p>
         `
       },
       {
@@ -358,15 +360,16 @@ export const USER_GUIDE_DATA = {
     title: "4. Hướng Dẫn Luyện Viết Bút Thuận Thư Pháp (米字格)",
     content: `
       <div class="guide-step-card">
-        <strong>Phông Khải Thư Viết Tay &amp; Tối Ưu Apple Pencil Trên iPad:</strong>
-        <p>Bảng viết sử dụng phông chữ viết tay Khải Thư chuẩn (LXGW WenKai / KaiTi) thay cho chữ in máy, kết hợp thu nhận tọa độ tần số cao (Coalesced Events 240Hz), làm mượt nét cong Bezier và cảm biến lực nhấn/góc nghiêng Apple Pencil.</p>
+        <strong>Phông Khải Thư Viết Tay &amp; Tối Ưu Bút Cảm Ứng:</strong>
+        <p>Bảng viết sử dụng phông chữ viết tay Khải Thư chuẩn (LXGW WenKai / KaiTi) kết hợp thu nhận tọa độ tần số cao (240Hz), làm mượt nét cong Bezier và cảm biến lực nhấn/góc nghiêng bút cảm ứng.</p>
       </div>
       <div class="guide-step-card">
-        <strong>Bốn Ngòi Bút &amp; Chế Độ Khóa Chạm Tay iPad:</strong>
+        <strong>Hướng Dẫn Số Thứ Tự Nét, Độ Dày &amp; 4 Ngòi Bút:</strong>
         <ul style="padding-left: 20px; line-height: 1.6;">
-          <li>Chọn giữa 4 ngòi bút (Bút Bi 0.5mm, Bút Gel 0.7mm, Ngòi Mài Thanh Đậm, Bút Lông Tiểu Khải) và 3 màu mực.</li>
-          <li>Bật <strong>"Chỉ Nhận Bút (iPad)"</strong> để thoải mái tỳ cổ tay lên màn hình iPad khi viết bằng Apple Pencil.</li>
-          <li>Chuyển đổi giữa <strong>Tự Viết Apple Pencil</strong> và <strong>Kiểm Tra Bút Thuận</strong> để được chấm từng nét viết đúng thứ tự.</li>
+          <li>Hiển thị trực tiếp số thứ tự nét <strong>1, 2, 3...</strong> và đường nét đứt chỉ hướng cho từng nét cần viết.</li>
+          <li>Chọn giữa 4 ngòi bút có hiệu ứng riêng biệt (Bút Bi 0.5mm, Bút Gel 0.7mm, Ngòi Mài Thanh Đậm, Bút Lông Tiểu Khải), tùy chỉnh <strong>thanh trượt độ dày nét</strong> và 3 màu mực.</li>
+          <li>Bật <strong>"Chỉ Nhận Bút"</strong> để thoải mái tỳ cổ tay lên màn hình khi viết bằng bút cảm ứng.</li>
+          <li>Chuyển đổi giữa <strong>Viết Theo Thứ Tự Nét</strong> và <strong>Kiểm Tra Bút Thuận</strong> để chấm điểm chính xác từng nét.</li>
         </ul>
       </div>
       <div class="guide-step-card">

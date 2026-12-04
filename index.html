@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261203v12">
+  <link rel="stylesheet" href="css/styles.css?v=20261205v1">
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js" defer></script>
 </head>
 <body>
@@ -172,31 +172,36 @@
         </div>
       </div>
 
-      <!-- HƯỚNG DẪN TỪNG BƯỚC ĐI THEO LỘ TRÌNH -->
+      <!-- HƯỚNG DẪN TỪNG BƯỚC ĐI THEO LỘ TRÌNH (TỪ SỐ 0 ĐẾN HSK 6) -->
       <div class="roadmap-guide-card">
-        <div class="roadmap-guide-header">
-          <h3 style="font-size: 1.05rem; font-weight: 800; margin: 0;">Hướng Dẫn Từng Bước Đi Theo Lộ Trình Cá Nhân Hóa Của Bạn</h3>
+        <div class="roadmap-guide-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin: 0;">Lộ Trình Tự Học Từ Số 0 (Dành Cho Người Mới Bắt Đầu)</h3>
+          <div class="roadmap-quickstart-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStartZeroPinyin">1. Học Pinyin &amp; Thanh Điệu</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStartZeroToneDrill">2. Luyện Nghe 4 Thanh</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStartZeroWriting">3. Viết Chữ Đầu Tiên</button>
+          </div>
         </div>
         <div class="roadmap-guide-steps">
           <div class="guide-step-card">
-            <div class="step-badge">Bước 1</div>
-            <div class="step-title">Học Bài Học Chặng</div>
-            <p class="step-desc">Nhấn <strong>"Học Ngay"</strong> ở chặng đang mở để học kiến thức ngữ âm, ngữ pháp và làm bài tập trắc nghiệm.</p>
+            <div class="step-badge">Giai đoạn 1</div>
+            <div class="step-title">Làm Chủ Pinyin &amp; 4 Thanh Điệu</div>
+            <p class="step-desc">Bấm <strong>"Học Bài Học Chặng"</strong> ở Chặng 1 để nghe phát âm mẫu 4 thanh điệu (ā á ǎ à), thanh nhẹ và 5 bộ thủ cơ bản.</p>
           </div>
           <div class="guide-step-card">
-            <div class="step-badge">Bước 2</div>
-            <div class="step-title">Luyện Viết &amp; Phát Âm</div>
-            <p class="step-desc">Vào tab Luyện Viết (nét bút viết tay chuẩn) và Phát Âm AI để tăng phản xạ nghe nói thực tế.</p>
+            <div class="step-badge">Giai đoạn 2</div>
+            <div class="step-title">Nạp Từ Vựng &amp; Viết Theo Thứ Tự Nét</div>
+            <p class="step-desc">Học 5–10 từ HSK 1 mỗi ngày ở tab <strong>Từ Điển</strong>, sau đó qua tab <strong>Luyện Viết</strong> tập viết theo số thứ tự nét 1, 2, 3...</p>
           </div>
           <div class="guide-step-card">
-            <div class="step-badge">Bước 3</div>
-            <div class="step-title">Hoàn Thành Bài Tập Chặng</div>
-            <p class="step-desc">Hoàn thành bài tập trong bài học để đạt 100% tiến độ và kích hoạt trạng thái sẵn sàng thi nâng cấp.</p>
+            <div class="step-badge">Giai đoạn 3</div>
+            <div class="step-title">Nghe Phản Xạ &amp; Ôn Tập SM-2</div>
+            <p class="step-desc">Lật thẻ <strong>Flashcards SM-2</strong> mỗi ngày để não bộ ghi nhớ dài hạn và luyện <strong>Nghe Thanh Điệu</strong> phân biệt âm gần giống.</p>
           </div>
           <div class="guide-step-card highlight">
-            <div class="step-badge">Bước 4</div>
-            <div class="step-title" style="color: var(--primary);">Vượt Qua Bài Test Nâng Cấp</div>
-            <p class="step-desc">Làm <strong>Bài Test Nâng Cấp (Checkpoint Test)</strong> đạt từ 70% trở lên để hệ thống tự động kiểm tra và nâng cấp lộ trình của bạn lên chặng cao hơn!</p>
+            <div class="step-badge">Giai đoạn 4</div>
+            <div class="step-title" style="color: var(--primary);">Kiểm Tra &amp; Mở Khóa Chặng Mới</div>
+            <p class="step-desc">Hoàn thành bài học chặng và làm <strong>Bài Test Nâng Cấp</strong> đạt từ 70% trở lên để tự động mở khóa HSK 2 – HSK 6.</p>
           </div>
         </div>
       </div>
@@ -371,11 +376,17 @@
             </div>
           </div>
 
-          <!-- CHẾ ĐỘ VIẾT: TỰ VIẾT APPLE PENCIL VS KIỂM TRA BÚT THUẬN -->
+          <!-- CHẾ ĐỘ LUYỆN VIẾT THỐNG NHẤT KÈM THỨ TỰ NÉT -->
           <div class="study-subbar" id="writingModeBar" style="margin-top: 12px; margin-bottom: 4px;">
-            <span class="subbar-label">Chế độ luyện tập:</span>
-            <button type="button" class="subbar-btn active" data-write-mode="freehand">Tự Viết Apple Pencil</button>
+            <span class="subbar-label">Chế độ luyện viết:</span>
+            <button type="button" class="subbar-btn active" data-write-mode="freehand">Viết Theo Thứ Tự Nét</button>
             <button type="button" class="subbar-btn" data-write-mode="quiz">Kiểm Tra Bút Thuận</button>
+          </div>
+
+          <!-- THANH HƯỚNG DẪN SỐ THỨ TỰ NÉT -->
+          <div class="stroke-guide-panel" id="strokeGuidePanel">
+            <div class="writing-step-hint" id="writingStepHint">Đang tải thứ tự nét chữ...</div>
+            <div class="stroke-stepper-bar" id="writingStrokeStepper"></div>
           </div>
 
           <div class="canvas-wrapper">
@@ -383,13 +394,13 @@
             <div id="hanziWriterTarget" class="hanzi-writer-layer" style="display: none;"></div>
           </div>
 
-          <!-- THANH CHỌN NGÒI BÚT, MỰC & TỐI ƯU IPAD APPLE PENCIL -->
+          <!-- THANH CHỌN NGÒI BÚT, ĐỘ DÀY NÉT & MÀU MỰC -->
           <div class="pen-selector-bar">
             <span class="pen-selector-label">Ngòi bút:</span>
-            <button type="button" class="btn-pen-type active" data-pen="ballpoint" title="Bút bi thanh 0.5mm: Nét mảnh, đều như viết vở tập chữ">Bút Bi 0.5mm</button>
-            <button type="button" class="btn-pen-type" data-pen="gel" title="Bút gel học sinh 0.7mm: Mượt mà, nhấn nhẹ tự nhiên">Bút Gel 0.7mm</button>
-            <button type="button" class="btn-pen-type" data-pen="fountain" title="Bút máy ngòi mài: Nét ngang thanh, nét sổ đậm, nhạy Apple Pencil">Ngòi Mài Thanh Đậm</button>
-            <button type="button" class="btn-pen-type" data-pen="brush" title="Bút lông tiểu khải: Nét thư pháp nhạy lực nhấn và góc nghiêng">Bút Lông Tiểu Khải</button>
+            <button type="button" class="btn-pen-type active" data-pen="ballpoint" title="Bút bi 0.5mm: Nét mảnh, đều, sắc nét">Bút Bi 0.5mm</button>
+            <button type="button" class="btn-pen-type" data-pen="gel" title="Bút gel 0.7mm: Mực đậm mượt, tròn nét">Bút Gel 0.7mm</button>
+            <button type="button" class="btn-pen-type" data-pen="fountain" title="Ngòi mài: Nét ngang thanh mảnh, nét sổ đậm rõ rệt">Ngòi Mài Thanh Đậm</button>
+            <button type="button" class="btn-pen-type" data-pen="brush" title="Bút lông tiểu khải: Đầu nét thon, đuôi vuốt nhọn theo lực nhấn">Bút Lông Tiểu Khải</button>
           </div>
 
           <div class="pen-options-row">
@@ -399,6 +410,11 @@
               <button type="button" class="ink-swatch" data-ink="#1d4ed8" style="background: #1d4ed8;" title="Mực xanh bút máy" aria-label="Mực xanh"></button>
               <button type="button" class="ink-swatch" data-ink="#b91c1c" style="background: #b91c1c;" title="Mực đỏ chu sa" aria-label="Mực đỏ"></button>
             </div>
+            <div class="pen-width-group">
+              <label for="inputPenWidth" class="pen-selector-label">Độ dày:</label>
+              <input type="range" id="inputPenWidth" min="0.6" max="2.4" step="0.1" value="1.0" title="Điều chỉnh độ dày nét bút">
+              <span id="penWidthValue" class="pen-width-badge">1.0x</span>
+            </div>
             <div class="font-style-group">
               <label for="selectWritingFont" class="pen-selector-label">Phông mẫu:</label>
               <select id="selectWritingFont" class="form-input form-input-sm" style="font-size: 0.82rem; width: auto;">
@@ -406,8 +422,8 @@
                 <option value="brush">Thư Pháp Bút Lông (Mã Thiện Chính)</option>
               </select>
             </div>
-            <button type="button" id="btnTogglePencilOnly" class="btn btn-secondary btn-sm" title="Khóa cảm ứng ngón tay/lòng bàn tay, chỉ nhận Apple Pencil trên iPad">
-              Chỉ Nhận Bút (iPad): TẮT
+            <button type="button" id="btnTogglePencilOnly" class="btn btn-secondary btn-sm" title="Khóa chạm ngón tay và lòng bàn tay, chỉ nhận bút cảm ứng">
+              Chỉ Nhận Bút: TẮT
             </button>
           </div>
 
@@ -417,6 +433,9 @@
             </button>
             <button type="button" id="btnToggleGhost" class="btn btn-secondary btn-sm" title="Bật/Tắt mẫu nét mờ (Phím G)">
               Mẫu Nét Mờ: BẬT <span class="kbd-hint">G</span>
+            </button>
+            <button type="button" id="btnToggleStrokeNumbers" class="btn btn-secondary btn-sm" title="Bật/Tắt số thứ tự nét 1, 2, 3 trên bảng viết">
+              Số Thứ Tự Nét: BẬT
             </button>
             <button type="button" id="btnAnimateStrokes" class="btn btn-secondary btn-sm" title="Xem hoạt họa thứ tự từng nét bút thuận">
               Nét Mẫu Bút Thuận
@@ -1304,7 +1323,7 @@
   <div id="toastContainer"></div>
 
   <!-- CORE CONTROLLER -->
-  <script type="module" src="js/app.js?v=20261203v12"></script>
+  <script type="module" src="js/app.js?v=20261205v1"></script>
 
   <!-- SERVICE WORKER REGISTRATION (OFFLINE PWA) -->
   <script>
